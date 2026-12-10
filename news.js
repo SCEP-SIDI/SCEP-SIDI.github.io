@@ -1,0 +1,65 @@
+/* Le hameau : « Quoi de neuf » + notifications, partagé par les deux applis */
+window.HameauNews=(()=>{
+let o=null,uid='',open=false,unseen=0;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GROUPS=['Réunions','Tâches','Journal','Photos','Dépenses','Remboursements','Matériel'];
+const ago=iso=>{const s=(Date.now()-new Date(iso))/1000;if(s<90)return 'à l’instant';if(s<3600)return 'il y a '+Math.round(s/60)+' min';if(s<86400)return 'il y a '+Math.round(s/3600)+' h';const d=Math.round(s/86400);return d<2?'hier':d<7?'il y a '+d+' jours':new Date(iso).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function css(){if(document.getElementById('hn-css'))return;const s=document.createElement('style');s.id='hn-css';s.textContent=`
+.hn-bell{position:relative;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.hn-bell b{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:#e8893a;color:#2a1405;font-size:12px;line-height:20px}
+.hn-bd{position:fixed;inset:0;background:rgba(10,15,18,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto}
+.hn{background:var(--bg,#fff);color:var(--ink,#1b2226);border-radius:18px;width:min(620px,100%);margin:auto 0;box-shadow:0 20px 60px rgba(0,0,0,.35);font:16px/1.5 Inter,system-ui,sans-serif}
+.hn header{background:#2f3d45;color:#fff;border-radius:18px 18px 0 0;padding:18px 20px}.hn h2{margin:0;font:800 26px/1.1 Archivo,Inter,sans-serif}
+.hn header p{margin:4px 0 0;opacity:.8;font-size:14px}.hn-b{padding:6px 20px 4px;max-height:60vh;overflow-y:auto}
+.hn h3{font-size:14px;color:var(--mute,#5b6870);margin:16px 0 4px;font-weight:700}.hn ul{list-style:none;margin:0;padding:0}
+.hn li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px 0;border-top:1px solid var(--line,#e1e6e9)}
+.hn li small{color:var(--mute,#5b6870);font-size:12px;white-space:nowrap}.hn li a{grid-column:1/-1;font-size:13px;color:inherit}
+.hn .ph{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.hn .ph img{width:64px;height:64px;object-fit:cover;border-radius:8px;background:var(--soft,#f1f4f5)}
+.hn-f{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:14px 20px 18px;border-top:1px solid var(--line,#e1e6e9)}
+.hn-f button{min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line,#e1e6e9);background:var(--bg,#fff);color:var(--ink,#1b2226);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+.hn-f .ok{background:#e8893a;border-color:#e8893a;color:#2a1405}.hn-m{font-size:13px;color:var(--mute,#5b6870);margin:0;flex-basis:100%}.hn-m:empty{display:none}
+.hn-e{color:var(--mute,#5b6870);padding:14px 0}`;document.head.appendChild(s)}
+function bell(){const m=o.mount&&document.querySelector(o.mount);if(!m)return;let b=m.querySelector('.hn-bell');if(!b){b=document.createElement('button');b.className='hn-bell';b.type='button';b.onclick=()=>check(true);m.appendChild(b)}b.innerHTML='Quoi de neuf'+(unseen?`<b>${unseen}</b>`:'')}
+async function seen(){if(uid)await o.sb.from('kv').upsert({coll:'seen',id:uid,data:{at:new Date().toISOString()},updated_at:new Date().toISOString()})}
+async function check(force){if(!o||open)return;
+ const {data:s}=await o.sb.from('kv').select('data').eq('coll','seen').eq('id',uid).maybeSingle();const last=s?.data?.at||null;
+ let q=o.sb.from('kv').select('id,data,updated_at').eq('coll','activity').order('updated_at',{ascending:false}).limit(force?60:200);
+ if(last&&!force)q=q.gt('updated_at',last);
+ const {data:rows,error}=await q;if(error)return;
+ const me=o.getMe?.()||'';let items=(rows||[]).map(r=>({...r.data,id:r.id,at:r.data.at||r.updated_at})).filter(a=>a.text);
+ const fresh=items.filter(a=>(!last||a.at>last)&&a.by!==me);unseen=fresh.length;bell();
+ if(force){show(items.slice(0,60),last,true);return}
+ if(!last){await seen();if(items.length)show(items.slice(0,15),null,false);return}
+ if(fresh.length)show(fresh,last,false)}
+async function show(items,last,all){open=true;const g={};items.forEach(a=>{(g[a.group||'Autres']??=[]).push(a)});
+ const order=[...GROUPS,...Object.keys(g).filter(k=>!GROUPS.includes(k))].filter(k=>g[k]);
+ const bd=document.createElement('div');bd.className='hn-bd';bd.setAttribute('role','dialog');bd.setAttribute('aria-modal','true');
+ bd.innerHTML=`<div class="hn"><header><h2>Quoi de neuf ?</h2><p>${all?'Les dernières nouvelles du hameau':last?'Depuis ta dernière visite, '+esc(ago(last)):'Bienvenue ! Voici les dernières nouvelles'}</p></header>
+ <div class="hn-b">${order.length?order.map(k=>`<h3>${esc(k)} (${g[k].length})</h3><ul>${g[k].map(a=>`<li><span>${esc(a.text)}</span><small>${esc(ago(a.at))}</small>${a.photos?.length?`<span class="ph">${a.photos.slice(0,6).map(p=>`<img data-hp="${esc(p)}" alt="Photo">`).join('')}</span>`:''}${a.url&&a.url.startsWith('/')?`<a href="${esc(a.url)}">${a.app==='comptes'?'Voir dans les comptes':'Voir dans le chantier'} →</a>`:''}</li>`).join('')}</ul>`).join(''):'<p class="hn-e">Rien de nouveau pour l’instant.</p>'}</div>
+ <div class="hn-f"><button type="button" class="np" hidden>Recevoir les notifications sur ce téléphone</button><span></span><button type="button" class="ok">OK, j’ai vu</button><p class="hn-m"></p></div></div>`;
+ document.body.appendChild(bd);const close=async()=>{bd.remove();open=false;await seen();unseen=0;bell()};
+ bd.querySelector('.ok').onclick=close;bd.addEventListener('click',e=>{if(e.target===bd)close()});document.addEventListener('keydown',function k(e){if(e.key==='Escape'&&document.body.contains(bd)){document.removeEventListener('keydown',k);close()}});
+ bd.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{seen();open=false;bd.remove()}));
+ const np=bd.querySelector('.np'),m=bd.querySelector('.hn-m');
+ if((pushOk()&&Notification.permission!=='granted')||(isIOS&&!standalone)){np.hidden=false;np.onclick=()=>enablePush(m,np)}
+ bd.querySelector('.ok').focus();
+ const ps=[...bd.querySelectorAll('[data-hp]')];if(ps.length){const {data}=await o.sb.storage.from('tickets').createSignedUrls([...new Set(ps.map(i=>i.dataset.hp))],3600);const u={};(data||[]).forEach(r=>{if(r.signedUrl)u[r.path]=r.signedUrl});ps.forEach(i=>{if(u[i.dataset.hp])i.src=u[i.dataset.hp]})}}
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function subscribe(){const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});await navigator.serviceWorker.ready;
+ let sub=await reg.pushManager.getSubscription();
+ if(!sub){const {data,error}=await o.sb.functions.invoke('notify',{body:{op:'key'}});if(error||!data?.key)throw new Error('Le service de notifications ne répond pas.');sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(data.key)})}
+ const j=sub.toJSON();const {error}=await o.sb.from('push_subs').upsert({endpoint:j.endpoint,user_id:uid,person:o.getMe?.()||'',sub:j});if(error)throw error}
+async function enablePush(m,btn){const say=t=>{if(m)m.textContent=t};
+ if(isIOS&&!standalone){say('Sur iPhone : touche Partager puis « Sur l’écran d’accueil », ouvre l’appli depuis l’icône, puis réessaie ici.');return}
+ if(!pushOk()){say('Ce navigateur ne gère pas les notifications.');return}
+ try{const p=await Notification.requestPermission();if(p!=='granted'){say('Notifications refusées. Tu peux les autoriser dans les réglages du navigateur pour ce site.');return}
+  await subscribe();say('Notifications activées sur cet appareil ✓');if(btn)btn.hidden=true}catch(e){say('Impossible d’activer les notifications : '+(e.message||e))}}
+async function log(e){if(!o||!e||!e.text)return;const at=new Date().toISOString(),id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+ const {error}=await o.sb.from('kv').upsert({coll:'activity',id,data:{...e,app:o.app,by:o.getMe?.()||'',at},updated_at:at});
+ if(!error)o.sb.functions.invoke('notify',{body:{id}}).catch(()=>{})}
+async function init(opts){if(o)return;o=opts;css();try{const {data}=await o.sb.auth.getUser();uid=data?.user?.id||''}catch(_){}
+ bell();if(pushOk()&&Notification.permission==='granted'&&!(isIOS&&!standalone))subscribe().catch(()=>{});
+ setTimeout(()=>check(false),400)}
+return {init,log,check,enablePush}})();
