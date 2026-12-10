@@ -59,7 +59,7 @@ async function enablePush(m,btn){const say=t=>{if(m)m.textContent=t};
 async function log(e){if(!o||!e||!e.text)return;const at=new Date().toISOString(),id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
  const {error}=await o.sb.from('kv').upsert({coll:'activity',id,data:{...e,app:o.app,by:('by' in e)?e.by:(o.getMe?.()||''),at},updated_at:at});
  if(!error)o.sb.functions.invoke('notify',{body:{id}}).catch(()=>{})}
-async function init(opts){if(o)return;o=opts;css();try{const {data}=await o.sb.auth.getUser();uid=data?.user?.id||''}catch(_){}
+async function init(opts){if(o)return;o=opts;css();if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});try{const {data}=await o.sb.auth.getUser();uid=data?.user?.id||''}catch(_){}
  bell();if(pushOk()&&Notification.permission==='granted'&&!(isIOS&&!standalone))subscribe().catch(()=>{});
  setTimeout(()=>check(false),400)}
 return {init,log,check,enablePush}})();
