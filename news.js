@@ -2,7 +2,7 @@
 window.HameauNews=(()=>{
 let o=null,uid='',open=false,unseen=0;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const GROUPS=['Réunions','Tâches','Journal','Photos','Dépenses','Remboursements','Matériel'];
+const GROUPS=['Rappels','Appels de fonds','Votes','Réunions','Tâches','Journal','Photos','Dépenses','Remboursements','Budget','Matériel','Outillage'];
 const ago=iso=>{const s=(Date.now()-new Date(iso))/1000;if(s<90)return 'à l’instant';if(s<3600)return 'il y a '+Math.round(s/60)+' min';if(s<86400)return 'il y a '+Math.round(s/3600)+' h';const d=Math.round(s/86400);return d<2?'hier':d<7?'il y a '+d+' jours':new Date(iso).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
 const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -28,7 +28,7 @@ async function check(force){if(!o||open)return;
  let q=o.sb.from('kv').select('id,data,updated_at').eq('coll','activity').order('updated_at',{ascending:false}).limit(force?60:200);
  if(last&&!force)q=q.gt('updated_at',last);
  const {data:rows,error}=await q;if(error)return;
- const me=o.getMe?.()||'';let items=(rows||[]).map(r=>({...r.data,id:r.id,at:r.data.at||r.updated_at})).filter(a=>a.text);
+ const me=o.getMe?.()||'';let items=(rows||[]).map(r=>({...r.data,id:r.id,at:r.data.at||r.updated_at})).filter(a=>a.text&&(!a.to||!a.to.length||a.to.includes(me)));
  const fresh=items.filter(a=>(!last||a.at>last)&&a.by!==me);unseen=fresh.length;bell();
  if(force){show(items.slice(0,60),last,true);return}
  if(!last){await seen();if(items.length)show(items.slice(0,15),null,false);return}
@@ -57,7 +57,7 @@ async function enablePush(m,btn){const say=t=>{if(m)m.textContent=t};
  try{const p=await Notification.requestPermission();if(p!=='granted'){say('Notifications refusées. Tu peux les autoriser dans les réglages du navigateur pour ce site.');return}
   await subscribe();say('Notifications activées sur cet appareil ✓');if(btn)btn.hidden=true}catch(e){say('Impossible d’activer les notifications : '+(e.message||e))}}
 async function log(e){if(!o||!e||!e.text)return;const at=new Date().toISOString(),id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
- const {error}=await o.sb.from('kv').upsert({coll:'activity',id,data:{...e,app:o.app,by:o.getMe?.()||'',at},updated_at:at});
+ const {error}=await o.sb.from('kv').upsert({coll:'activity',id,data:{...e,app:o.app,by:('by' in e)?e.by:(o.getMe?.()||''),at},updated_at:at});
  if(!error)o.sb.functions.invoke('notify',{body:{id}}).catch(()=>{})}
 async function init(opts){if(o)return;o=opts;css();try{const {data}=await o.sb.auth.getUser();uid=data?.user?.id||''}catch(_){}
  bell();if(pushOk()&&Notification.permission==='granted'&&!(isIOS&&!standalone))subscribe().catch(()=>{});
