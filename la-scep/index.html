@@ -88,6 +88,8 @@ body.modal .fab{display:none}
 .err{color:var(--warn);font-size:14px;margin:0}
 .toast{position:fixed;left:16px;right:92px;bottom:calc(var(--botH) + 24px);background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;font-weight:600;z-index:70;display:none}
 .toast.on{display:block}
+.off{position:fixed;left:0;right:0;top:calc(var(--topH) + env(safe-area-inset-top));z-index:18;background:var(--warn);color:#fff;font-size:13px;font-weight:600;text-align:center;padding:6px 12px}.off.ok{background:var(--acc);color:var(--acc-ink)}.off[hidden]{display:none}
+.inst{display:flex;gap:12px;align-items:center;background:var(--acc-soft);border:1px solid var(--acc);border-radius:18px;padding:14px 16px}.inst p{margin:0;flex:1;font-size:14px}.inst b{display:block;font-size:16px}.inst button{flex:none;height:40px;border-radius:12px;border:0;padding:0 14px;font-weight:700}.inst .y{background:var(--acc);color:var(--acc-ink)}.inst .n{background:none;color:var(--mute)}
 @media (min-width:900px){
  :root{--botH:0px}
  .sp{display:block}.brand{display:block}.addtop{display:inline-flex;align-items:center}
@@ -144,6 +146,7 @@ body.modal .fab{display:none}
 <div class="wheel" id="wheel" hidden></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></div>
 <div class="toast" id="toast" role="status"></div>
+<div class="off" id="off" role="status" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="/comptes-hameau/config.js"></script>
@@ -154,7 +157,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CFG=window.HAMEAU||{};
 const sb=window.supabase.createClient(CFG.url,CFG.key);
-const SV='4';
+const SV='5';
 const APPS={comptes:'/comptes-hameau/',chantier:'/chantier-hameau/',vie:'/vie-hameau/'};
 const IC={
  accueil:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -168,7 +171,7 @@ const SECTIONS=[
  {id:'argent',label:'Argent',subs:[['soldes','Soldes','comptes','bilan'],['depenses','Dépenses','comptes','depenses'],['quotidien','Quotidien','comptes','quotidien'],['travaux','Travaux','comptes','travaux'],['charges','Charges','comptes','charges'],['budget','Budget','comptes','budget'],['appels','Appels de fonds','comptes','appels'],['stocks','Stocks','vie','stocks'],['materiel','Matériel','chantier','materiel'],['outils','Outillage','comptes','outils']]},
  {id:'chantier',label:'Chantier',subs:[['taches','Tâches','chantier','taches'],['photos','Avancement','chantier','photos'],['planning','Planning','chantier','planning'],['weekends','Week-ends','chantier','weekends'],['journal','Journal','chantier','journal'],['zones','Vue d’ensemble','chantier','avancement']]},
  {id:'vie',label:'Vie',subs:[['presences','Présences','vie','calendrier'],['repas','Repas et courses','vie','repas'],['corvees','Corvées','vie','corvees'],['covoit','Covoiturage','vie','trajets'],['documents','Documents','vie','documents'],['artisans','Artisans','vie','artisans'],['invites','Fiche invités','vie','accueil']]},
- {id:'decider',label:'Décider',subs:[['reunions','Réunions','chantier','reunions'],['votes','Votes','comptes','votes'],['decisions','Décisions','vie','decisions']]}];
+ {id:'decider',label:'Décider',subs:[['sondages','Sondages','vie','sondages'],['reunions','Réunions','chantier','reunions'],['votes','Votes','comptes','votes'],['decisions','Décisions','vie','decisions']]}];
 const EXTRA=[['reglages','Réglages','comptes','reglages'],['historique','Historique des remises à zéro','comptes','historique']];
 const secOf=id=>SECTIONS.find(s=>s.id===id);
 let route={sec:'accueil',sub:''},cfg=null,me='',myLot='',D={},frames={},ready={},pending={},lastSub={};
@@ -192,7 +195,8 @@ function parse(h){const [a,b]=(h||'').replace(/^#/,'').split('/');if(a==='plus')
 function go(sec,sub,opt){const h='#'+sec+(sub?'/'+sub:'');if(location.hash!==h)location.hash=h;else apply(opt)}
 addEventListener('hashchange',()=>apply());
 function target(){if(route.sec==='plus')return EXTRA.find(x=>x[0]===route.sub);const s=secOf(route.sec);return s?.subs.find(x=>x[0]===route.sub)}
-function apply(){route=parse(location.hash);if(route.sec!=='plus'&&route.sub)lastSub[route.sec]=route.sub;drawNav();closeAll();
+function apply(){if(location.hash.startsWith('#open:')){const u=decodeURIComponent(location.hash.slice(6));history.replaceState(null,'','#accueil');openUrl(u);if(location.hash!=='#accueil')return}
+ route=parse(location.hash);if(route.sec!=='plus'&&route.sub)lastSub[route.sec]=route.sub;drawNav();closeAll();
  const t=target();$('#home').classList.toggle('on',!t);
  for(const k in frames)frames[k].classList.toggle('on',!!t&&t[2]===k);
  if(!t){$('#loading').classList.remove('on');renderHome();return}
@@ -208,8 +212,8 @@ addEventListener('message',e=>{if(e.origin!==location.origin||!e.data?.scep)retu
  if(d.type==='modal')document.body.classList.toggle('modal',!!d.open);
  if(d.type==='state'&&stateCb[d.id]){stateCb[d.id](d.data);delete stateCb[d.id]}});
 function findSub(app,view){for(const s of SECTIONS)for(const x of s.subs)if(x[2]===app&&x[3]===view)return [s.id,x[0]];const ex=EXTRA.find(x=>x[2]===app&&x[3]===view);return ex?['plus',ex[0]]:null}
-function openUrl(url){const m=/^\/(comptes|chantier|vie)-hameau\/?#?([a-z]*)/.exec(url||'');if(!m){if(/^\/la-scep/.test(url||''))location.hash=(url.split('#')[1]||'');return}
- const r=findSub(m[1],m[2])||findSub(m[1],{comptes:'bilan',chantier:'taches',vie:'repas'}[m[1]]);if(r)go(r[0],r[1])}
+function openUrl(url,ref){const m=/^\/(comptes|chantier|vie)-hameau\/?#?([a-z]*)/.exec(url||'');if(!m){if(/^\/la-scep/.test(url||''))location.hash=(url.split('#')[1]||'');return}
+ const r=findSub(m[1],m[2])||findSub(m[1],{comptes:'bilan',chantier:'taches',vie:'calendrier'}[m[1]]);if(r){go(r[0],r[1]);if(ref&&ref.c&&ref.id)send(m[1],{type:'add',what:'open',opt:ref})}}
 const stateCb={};let sid=0;
 function askState(){return new Promise(res=>{const id=++sid;stateCb[id]=res;send('comptes',{type:'state',id});setTimeout(()=>{if(stateCb[id]){delete stateCb[id];res(null)}},6000)})}
 
@@ -242,7 +246,7 @@ $('#bWho').onclick=()=>{const s=sheet(`<h2>${esc(nm(me)||'Moi')}</h2><div class=
  <button data-m="historique">Historique des remises à zéro</button>
  <button data-m="stock">Espace photos et documents<small id="stoTxt">…</small></button>
  <button data-m="out">Déconnexion</button></div>
- <p class="sub">Anciennes adresses : <a href="/comptes-hameau/" target="_blank">comptes</a> · <a href="/chantier-hameau/" target="_blank">chantier</a> · <a href="/vie-hameau/" target="_blank">vie</a></p>`);
+ <p class="sub">Anciennes adresses : <a href="/comptes-hameau/?classic=1" target="_blank">comptes</a> · <a href="/chantier-hameau/?classic=1" target="_blank">chantier</a> · <a href="/vie-hameau/?classic=1" target="_blank">vie</a></p>`);
  storage().then(t=>{const el=$('#stoTxt');if(el)el.textContent=t});
  s.querySelector('.menu').onclick=async e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
   if(m==='reglages'||m==='pw'||m==='pwa')return go('plus','reglages');
@@ -266,6 +270,7 @@ function index(){const o=[],add=(k,t,m,go,c)=>o.push({k,t,m,go,c,s:norm(t+' '+m)
  for(const p of D.vh_pros||[])add('Artisan',p.name||p.title||'',(p.trade||p.job||'')+' '+(p.phone||''),'vie|artisans');
  for(const m of D.ch_meet||[])add('Réunion',m.title,m.agenda||'','decider|reunions');
  for(const v of D.votes||[])add('Vote',v.q,'','decider|votes');
+ for(const p of D.vh_polls||[])add('Sondage',p.q,(p.opts||[]).join(' · '),'decider|sondages');
  for(const d of D.vh_dec||[])add('Décision',d.title||d.text||'',d.note||'','decider|decisions');
  for(const c of D.vh_chores||[])add('Corvée',c.name,c.note||'','vie|corvees');
  for(const s of D.vh_stock||[])add('Stock',s.name,s.note||'','argent|stocks');
@@ -273,8 +278,8 @@ function index(){const o=[],add=(k,t,m,go,c)=>o.push({k,t,m,go,c,s:norm(t+' '+m)
  return o.filter(x=>x.t)}
 
 // ---------- données pour l'accueil et la recherche
-const COLLS=['expenses','ch_tasks','vh_chores','votes','vote_ans','ch_meet','ch_meetans','ch_we','ch_wereg','ch_dispo','vh_stays','vh_meals','vh_rides','vh_docs','vh_pros','vh_dec','vh_stock','ch_mat'];
-async function load(){const {data,error}=await sb.from('kv').select('coll,id,data').in('coll',COLLS);if(error){console.error(error);return}
+const COLLS=['vh_polls','vh_pollans','expenses','ch_tasks','vh_chores','votes','vote_ans','ch_meet','ch_meetans','ch_we','ch_wereg','ch_dispo','vh_stays','vh_meals','vh_rides','vh_docs','vh_pros','vh_dec','vh_stock','ch_mat'];
+async function load(){const {data,error}=await sb.from('kv').select('coll,id,data').in('coll',COLLS);if(error){const o={};for(const c of COLLS){try{o[c]=(JSON.parse(localStorage.getItem('hameau-kv-'+c)||'[]')).map(([id,d])=>({id,...d}))}catch(_){o[c]=[]}}D={...D,...o};if(route.sec==='accueil')renderHome();return}
  const o={};for(const c of COLLS)o[c]=[];for(const r of data||[])o[r.coll].push({id:r.id,...r.data});D={...D,...o};if(route.sec==='accueil')renderHome()}
 let meteo=null;
 async function loadMeteo(){if(meteo&&Date.now()-meteo.t<3*36e5)return;try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=44.14&longitude=3.70&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=Europe%2FParis&forecast_days=8');const j=await r.json();meteo={t:Date.now(),d:j.daily};renderHome()}catch(_){}}
@@ -303,6 +308,7 @@ function renderHome(){if(route.sec!=='accueil')return;const el=$('#home');if(!cf
  // attend ma réponse
  const W=[];const now=today();
  for(const m of D.ch_meet||[])if(m.status==='sondage'&&!(D.ch_meetans||[]).some(a=>a.meet===m.id&&a.person===me))W.push(['Réunion',`${m.title} : indique tes dispos`,'decider|reunions']);
+ for(const p of D.vh_polls||[])if(!p.closed&&!(D.vh_pollans||[]).some(a=>a.poll===p.id&&a.person===me))W.push(['Sondage',p.q,'decider|sondages']);
  for(const v of D.votes||[])if(v.status!=='clos'&&!(D.vote_ans||[]).some(a=>a.vote===v.id&&a.person===me))W.push(['Vote',v.q+(v.due?' · jusqu’au '+new Date(v.due+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):''),'decider|votes']);
  for(const w of D.ch_we||[])if((w.end||w.start)>=now&&!(D.ch_wereg||[]).some(r=>r.id===w.id+'_'+me&&r.state))W.push(['Week-end',`${w.title} : tu viens ?`,'chantier|weekends']);
  h+=`<section class="card"><p class="lab">Attend ma réponse</p>${W.length?`<ul class="rows">${W.map(([k,t,g])=>`<li><button class="r" data-go="${g}"><span class="k">${k}</span><span class="t"><b>${esc(t)}</b></span><span aria-hidden="true">›</span></button></li>`).join('')}</ul>`:'<p class="empty">Tu as répondu à tout.</p>'}</section>`;
@@ -313,7 +319,22 @@ function renderHome(){if(route.sec!=='accueil')return;const el=$('#home');if(!cf
   const wx=meteo?.d?.time?meteo.d.time.indexOf(d):-1,wt=wx>=0?`${Math.round(meteo.d.temperature_2m_max[wx])}° ${WXT(meteo.d.weather_code[wx])}`:'';
   const who=[...pr].filter(mem).map(nm);if(!who.length&&!ml?.cook?.length&&!we&&i>2)return '';
   return `<div class="day"><div class="d"><small>${new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short'})}</small><b>${+d.slice(8)}</b></div><div class="x"><b>${who.length?esc(who.join(', ')):'Personne de prévu'}</b>${g?` <span class="sub">+ ${g} invité${g>1?'s':''}</span>`:''}${we?`<div class="sub" style="margin:0">🔨 ${esc(we.title)}</div>`:''}<div class="sub" style="margin:0">${ml?.cook?.length?'Repas : '+esc(ml.cook.map(nm).join(', '))+(ml.menu?' · '+esc(ml.menu):''):''}</div></div><div class="w">${wt}</div></div>`}).join('')}<button class="lnk" data-go="vie|presences">Indiquer ma présence →</button></section>`;
- h+='</div>';el.innerHTML=h}
+ h+='</div>';el.innerHTML=instHtml()+h}
+
+// ---------- installation sur l’écran d’accueil
+let dip=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;renderHome()});
+function instHtml(){try{if(standalone()||localStorage.getItem('scep-inst-no'))return ''}catch(_){}
+ if(dip)return `<div class="inst" style="max-width:1100px;margin:0 auto 14px"><p><b>Installer La Scep</b>Elle s’ouvrira comme une vraie appli, depuis l’écran d’accueil.</p><button class="y" data-inst="y">Installer</button><button class="n" data-inst="n" aria-label="Plus tard">Plus tard</button></div>`;
+ if(isIOS)return `<div class="inst" style="max-width:1100px;margin:0 auto 14px"><p><b>Mettre La Scep sur l’écran d’accueil</b>Dans Safari : touche le bouton Partager, puis « Sur l’écran d’accueil ». C’est aussi nécessaire pour recevoir les notifications.</p><button class="n" data-inst="n">OK</button></div>`;
+ return ''}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-inst]');if(!b)return;if(b.dataset.inst==='y'&&dip){dip.prompt();try{await dip.userChoice}catch(_){}dip=null}else{try{localStorage.setItem('scep-inst-no','1')}catch(_){}}renderHome()});
+// ---------- hors réseau
+function offTick(){let q=0;try{q=(JSON.parse(localStorage.getItem('hameau-q')||'[]')||[]).length}catch(_){}const el=$('#off'),on=navigator.onLine;
+ if(!on){el.hidden=false;el.className='off';el.textContent='Hors réseau'+(q?' · '+q+' modification'+(q>1?'s':'')+' en attente, envoi automatique au retour du réseau':' · tu peux continuer, tout sera envoyé au retour du réseau')}
+ else if(q){el.hidden=false;el.className='off ok';el.textContent='Envoi de '+q+' modification'+(q>1?'s':'')+'…'}
+ else{if(!el.hidden&&el.classList.contains('ok')){el.textContent='Tout est envoyé ✓';setTimeout(()=>{el.hidden=true},1500)}else el.hidden=true}}
+addEventListener('online',()=>{offTick();load()});addEventListener('offline',offTick);setInterval(offTick,3000);
 
 // ---------- démarrage
 $('#lg').addEventListener('submit',async e=>{e.preventDefault();const f=e.target.elements,mode=e.submitter?.value||'in',em=f.email.value.trim().toLowerCase(),pw=f.pw.value,er=$('#lgErr');er.textContent='';
@@ -332,7 +353,7 @@ async function start(){let {data:{session}}=await sb.auth.getSession();
  $('#whoN').textContent=m.name.split(/\s|&/)[0];$('#av').textContent=m.name.slice(0,2).toUpperCase();
  sb.from('admins').select('email').eq('email',email).maybeSingle().then(({data})=>{isAdmin=!!data}).catch(()=>{});
  apply();
- window.HameauNews?.init({sb,app:'scep',getMe:()=>me,mount:'#hnMount',onCount:n=>{const b=$('#bBadge');b.hidden=!n;b.textContent=n>9?'9+':n},onLink:u=>openUrl(u)});
+ window.HameauNews?.init({sb,app:'scep',getMe:()=>me,mount:'#hnMount',onCount:n=>{const b=$('#bBadge');b.hidden=!n;b.textContent=n>9?'9+':n},onLink:(u,r)=>openUrl(u,r)});
  $('#bBell').onclick=()=>window.HameauNews?.check(true);
  frame('comptes');setTimeout(()=>{frame('chantier');frame('vie')},1500);
  setTimeout(loadMoney,1200);load();loadMeteo();
