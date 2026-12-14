@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La Scep · invités</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2E6A4E">
+<link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F7F4,#101412);--card:light-dark(#FFFFFF,#171d1a);--ink:light-dark(#1C2320,#E8EEEA);--mute:light-dark(#5B645F,#9DAAA3);--line:light-dark(#E2E6E1,#2A332E);--soft:light-dark(#EEF1ED,#1E2622);--acc:light-dark(#2E6A4E,#6FC79A);--acc-ink:light-dark(#FFFFFF,#0f1f17);--acc-soft:light-dark(#E6F0EA,#1d3328);--warn:light-dark(#B5541F,#F0A070)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--acc);color:var(--acc-ink);padding:calc(14px + env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;gap:10px}
+header h1{margin:0;font-size:20px;flex:1}
+header button{border:1px solid rgba(255,255,255,.4);background:transparent;color:inherit;border-radius:18px;height:36px;padding:0 12px;font-size:14px;font-weight:600}
+main{max-width:760px;margin:0 auto;padding:16px 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 6px;font-size:20px}h3{margin:0 0 4px;font-size:16px}
+.sub{color:var(--mute);font-size:14px;margin:4px 0 0}
+.t{white-space:pre-wrap;margin:6px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 18px;border:0;border-radius:14px;background:var(--acc);color:var(--acc-ink);font-weight:700;text-decoration:none}
+.ghost{background:var(--soft);color:var(--ink)}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}
+input[type=text],input[inputmode]{height:52px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);font-size:18px}
+.code{letter-spacing:.4em;font-size:26px!important;text-align:center;font-weight:800}
+.err{color:var(--warn);font-size:14px;margin:0}
+nav.bot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav.bot button{height:64px;border:0;background:none;font-size:12px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav.bot button.on{color:var(--acc)}
+nav.bot svg{width:22px;height:22px}
+.frise{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scroll-snap-type:x proximity}
+.frise img,.ph0{flex:none;width:140px;height:110px;object-fit:cover;border-radius:10px;background:var(--soft);scroll-snap-align:start}
+.zone{border-top:1px solid var(--line);padding:10px 0}
+.zone>button{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:4px 0;min-height:44px}
+.zone>button b{flex:1}
+.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:6px}.bar i{display:block;height:6px;background:var(--acc)}
+.task{background:var(--soft);border-radius:12px;padding:10px 12px;margin:8px 0}
+.pill{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;background:var(--card)}
+.cks{display:grid;gap:6px;margin-top:8px}
+.ck{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:6px 12px;text-align:left}
+.ck.on{color:var(--mute);text-decoration:line-through}
+.ck span{font-size:18px;flex:none}
+.shop{list-style:none;margin:8px 0 0;padding:0}.shop li{padding:10px 0;border-top:1px solid var(--line)}
+.row{display:flex;gap:8px}.row input{flex:1}
+.fab{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:30px;border:0;background:var(--acc);color:var(--acc-ink);box-shadow:0 8px 20px rgba(46,106,78,.38);font-size:30px;z-index:7}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(90px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;font-weight:600;display:none;z-index:9}.toast.on{display:block}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1 id="ti">La Scep</h1><button id="out" hidden>Quitter</button></header>
+<main id="m"><p class="sub">Chargement…</p></main>
+<nav class="bot" id="nav" hidden></nav>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<button class="fab" id="fab" aria-label="Ajouter une photo" hidden>+</button>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+<script src="/comptes-hameau/config.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C=window.HAMEAU||{},sb=window.supabase.createClient(C.url,C.key);
+let tt;const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2800)};
+const link=t=>esc(t).replace(/https:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/(?:\+33|0)[1-9](?:[ .-]?\d{2}){4}/g,p=>`<a href="tel:${p.replace(/[^\d+]/g,'')}">${p}</a>`);
+const ZONES=[['a-tom','Appart Tom','Appartements'],['a-flo','Appart Flo','Appartements'],['a-antho','Appart Antho','Appartements'],['a-alex','Appart Alexandre & Megan','Appartements'],['a-clem','Appart Clément & Aurélie','Appartements'],['a-val','Appart Val','Appartements'],['c-salle','Salle commune','Parties communes'],['c-jardin','Jardin','Parties communes'],['b-toit','Toiture','Bâtiment entier'],['b-facade','Façade','Bâtiment entier'],['b-reseaux','Réseaux (eau, élec, assainissement)','Bâtiment entier']];
+const fd=(d,o)=>d?new Date(d+'T12:00').toLocaleDateString('fr-FR',o||{day:'numeric',month:'short'}):'';
+const IC={b:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',p:'<rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/>',c:'<path d="m14 7 3-3 3 3-3 3"/><path d="M15.5 8.5 5 19l-1-1L14.5 7.5"/><path d="M3 21h8"/>',s:'<path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M6 6 5 3H2"/>'};
+const TABS=[['b','Bienvenue'],['p','Photos'],['c','Chantier'],['s','Courses']];
+let D=null,tab='b',open={},urls={},uid='';
+
+async function joinView(msg){$('#nav').hidden=true;$('#fab').hidden=true;$('#out').hidden=true;$('#ti').textContent='La Scep';
+ $('#m').innerHTML=`<section class="card"><h2>Bienvenue au hameau</h2><p class="sub">Entre le code à 6 chiffres que t’a donné la personne qui t’invite, et ton prénom.</p>
+ <form id="jf" style="display:grid;gap:12px;margin-top:12px"><label>Code d’invitation<input class="code" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••"></label>
+ <label>Ton prénom<input type="text" name="name" maxlength="40" autocomplete="given-name"></label><p class="err" id="je">${esc(msg||'')}</p><button class="btn">Entrer</button></form>
+ <p class="sub" style="margin-top:14px">Tu fais partie de la copro ? <a href="/la-scep/">Ouvre La Scep</a>.</p></section>`;
+ $('#jf').onsubmit=async e=>{e.preventDefault();const f=e.target.elements,b=e.target.querySelector('button');b.disabled=true;$('#je').textContent='';
+  try{const r=await fetch(C.url+'/functions/v1/guest-join',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.key},body:JSON.stringify({code:f.code.value,name:f.name.value})});const j=await r.json();
+   if(!r.ok||!j.access_token){$('#je').textContent=j.error||'Impossible d’entrer pour l’instant.';return}
+   await sb.auth.setSession({access_token:j.access_token,refresh_token:j.refresh_token});start()}
+  catch(x){$('#je').textContent='Pas de réseau ? Réessaie dans un instant.'}finally{b.disabled=false}}}
+
+function nav(){$('#nav').hidden=false;$('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${tab===k?'on':''}" data-t="${k}"${tab===k?' aria-current="page"':''}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${l}</button>`).join('');$('#fab').hidden=tab!=='p'}
+$('#nav').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;render();scrollTo(0,0)};
+
+function allPhotos(){const o=[];for(const t of D.tasks||[])for(const p of t.photos||[])o.push({p:p?.p||p,d:t.end||t.start||'',l:t.title});for(const x of D.logs||[])for(const p of x.photos||[])o.push({p:p?.p||p,d:x.date||'',l:x.text||''});return o.filter(x=>typeof x.p==='string')}
+async function signed(paths){const need=[...new Set(paths)].filter(p=>!urls[p]);for(let i=0;i<need.length;i+=100){const {data}=await sb.storage.from('tickets').createSignedUrls(need.slice(i,i+100),3600);(data||[]).forEach(r=>{if(r.signedUrl)urls[r.path]=r.signedUrl})}
+ document.querySelectorAll('img[data-p]').forEach(i=>{if(urls[i.dataset.p])i.src=urls[i.dataset.p]})}
+const monday=d=>{const x=new Date(d+'T12:00'),w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return x.toISOString().slice(0,10)};
+const addD=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+
+function render(){nav();const m=$('#m');let h='';
+ if(tab==='b'){const w=D.welcome||{};const S=[['venir','🚗','Comment venir'],['dormir','🛏️','Où dormir'],['regles','🏡','Règles de la maison'],['apporter','🎒','Quoi apporter'],['wifi','📶','Wi-Fi'],['contacts','📞','Contacts'],['pratique','🧭','Infos pratiques']];
+  h=`<section class="card"><h2>${esc(w.titre||'Bienvenue au hameau')}</h2><p class="t">${esc(w.intro||'')}</p><p class="sub">Bonjour ${esc(D.me)} ! Ici tu peux voir les photos du chantier, ce qui avance, aider en cochant ce que tu as fait et ajouter des courses.</p></section>`+
+   S.filter(([x])=>w[x]||(x==='venir'&&w.maps)).map(([x,i,t])=>`<section class="card"><h3><span aria-hidden="true">${i}</span> ${t}</h3><p class="t">${link(w[x]||'')}</p>${x==='venir'&&/^https:\/\//.test(w.maps||'')?`<p><a class="btn" href="${esc(w.maps)}" target="_blank" rel="noopener">Ouvrir l’itinéraire</a></p>`:''}</section>`).join('')}
+ else if(tab==='p'){const ph=allPhotos(),G={};for(const x of ph){const we=(D.we||[]).find(w=>x.d&&addD(w.start,-1)<=x.d&&x.d<=addD(w.end||w.start,1));const k=we?'w'+we.id:x.d?'s'+monday(x.d):'z';(G[k]??={t:we?we.title+' · '+fd(we.start):x.d?'Semaine du '+fd(monday(x.d),{day:'numeric',month:'long'}):'Sans date',d:we?we.start:x.d||'',l:[]}).l.push(x)}
+  const gs=Object.values(G).sort((a,b)=>(b.d||'').localeCompare(a.d||''));
+  h=`<section class="card"><h2>Avancement en photos</h2><p class="sub">${ph.length} photo${ph.length>1?'s':''}. Touche + pour ajouter les tiennes.</p></section>`+(gs.length?gs.map(g=>`<section class="card"><h3>${esc(g.t)}</h3><p class="sub">${g.l.length} photo${g.l.length>1?'s':''}</p><div class="frise">${g.l.map(x=>`<img data-p="${esc(x.p)}" alt="${esc(x.l)}" loading="lazy">`).join('')}</div></section>`).join(''):'<p class="sub">Pas encore de photos.</p>');
+  setTimeout(()=>signed(ph.map(x=>x.p)),0)}
+ else if(tab==='c'){const T=D.tasks||[],mn=id=>(D.members||[]).find(m=>m.id===id)?.name||'';
+  h=`<section class="card"><h2>Plan du hameau</h2><p class="sub">Touche une partie du hameau pour voir ses tâches. Si tu as aidé, coche les cases de ce que tu as fait.</p></section>`;
+  for(const g of ['Appartements','Parties communes','Bâtiment entier']){h+=`<section class="card"><h3>${g}</h3>`+ZONES.filter(z=>z[2]===g).map(([id,name])=>{const l=T.filter(t=>t.zone===id),dn=l.filter(t=>t.status==='done').length,o=open[id];
+   return `<div class="zone"><button data-z="${id}" aria-expanded="${!!o}"><b>${esc(name)}</b><span class="sub" style="margin:0">${l.length?dn+'/'+l.length+' finies':'rien de prévu'}</span><span aria-hidden="true">${o?'▾':'▸'}</span></button>${l.length?`<div class="bar"><i style="width:${Math.round(dn*100/l.length)}%"></i></div>`:''}
+   ${o?l.sort((a,b)=>(a.status==='done')-(b.status==='done')).map(t=>{const cs=t.checks||[];return `<div class="task"><b>${esc(t.title)}</b> <span class="pill">${t.status==='done'?'Fini':t.status==='doing'?'En cours':'À faire'}</span>${(t.who||[]).length?`<p class="sub">${esc(t.who.map(mn).filter(Boolean).join(', '))}</p>`:''}${cs.length?`<div class="cks">${cs.map((c,i)=>`<button class="ck${c.d?' on':''}" data-ck="${esc(t.id)}" data-i="${i}" aria-pressed="${!!c.d}"><span aria-hidden="true">${c.d?'☑':'☐'}</span>${esc(c.t)}</button>`).join('')}</div>`:''}</div>`}).join(''):''}</div>`}).join('')+`</section>`}}
+ else{const S=D.shop||[];h=`<section class="card"><h2>Liste de courses</h2><p class="sub">Ajoute ce qui manque : tout le monde le verra.</p><form id="sf" class="row" style="margin-top:10px"><input type="text" name="n" maxlength="80" placeholder="Pain, café, piles…" aria-label="Article à ajouter"><button class="btn">Ajouter</button></form>
+  ${S.length?`<ul class="shop">${S.map(x=>`<li>${esc(x.name)}${x.qty?' · '+esc(x.qty):''}</li>`).join('')}</ul>`:'<p class="sub">La liste est vide.</p>'}</section>`}
+ m.innerHTML=h;
+ if(tab==='s')$('#sf').onsubmit=async e=>{e.preventDefault();const v=e.target.elements.n.value.trim();if(!v)return;const {error}=await sb.rpc('guest_shop_add',{p_name:v});if(error)return toast('Impossible d’ajouter : '+error.message);toast('Ajouté à la liste');await load()}}
+
+$('#m').addEventListener('click',async e=>{const z=e.target.closest('[data-z]');if(z){open[z.dataset.z]=!open[z.dataset.z];render();return}
+ const c=e.target.closest('[data-ck]');if(c){c.disabled=true;const {data,error}=await sb.rpc('guest_check',{p_id:c.dataset.ck,p_i:+c.dataset.i});if(error){toast(error.message);c.disabled=false;return}
+  const t=D.tasks.find(x=>x.id===c.dataset.ck);if(t&&data){t.checks=data.checks;t.status=data.status}render();if(data?.status==='done')toast('Tâche finie, bravo !')}});
+
+async function shrink(file){if(!file.type.startsWith('image/')||file.size<350000)return file;try{const bm=await createImageBitmap(file);const k=Math.min(1,2000/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);const tb=(t,q)=>new Promise(r=>c.toBlob(b=>r(b),t,q));let b=await tb('image/webp',.82);if(!b||b.type!=='image/webp')b=await tb('image/jpeg',.82);return b&&b.size<file.size?b:file}catch(_){return file}}
+$('#fab').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const txt=(prompt('Un petit mot avec ta photo ? (facultatif)')||'').trim();let n=0;
+ for(const f of fs){toast('Envoi de la photo '+(++n)+'/'+fs.length+'…');const b=await shrink(f),ext=b.type==='image/webp'?'webp':b.type==='image/png'?'png':'jpg',path=`guests/${uid}/${new Date().getFullYear()}/${crypto.randomUUID()}.${ext}`;
+  const {error}=await sb.storage.from('tickets').upload(path,b,{contentType:b.type||'image/jpeg'});if(error){toast('Envoi impossible : '+error.message);return}
+  const r=await sb.rpc('guest_photo',{p_path:path,p_text:txt});if(r.error){toast(r.error.message);return}}
+ toast(fs.length>1?'Photos ajoutées, merci !':'Photo ajoutée, merci !');await load()};
+$('#out').onclick=async()=>{if(!confirm('Quitter ? Il te faudra un nouveau code pour revenir.'))return;await sb.auth.signOut();location.reload()};
+
+async function load(){const {data,error}=await sb.rpc('guest_data');if(error||!data){return false}D=data;$('#ti').textContent='La Scep · '+data.me;render();return true}
+async function start(){const {data:{session}}=await sb.auth.getSession();if(!session)return joinView();uid=session.user.id;
+ const {data:mem}=await sb.rpc('is_member');if(mem){location.replace('/la-scep/');return}
+ $('#out').hidden=false;if(!await load()){await sb.auth.signOut();joinView('Ton accès invité a été retiré ou n’existe plus. Demande un nouveau code.')}}
+start();
+</script>
+</body>
+</html>
