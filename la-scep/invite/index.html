@@ -22,13 +22,13 @@ main{max-width:760px;margin:0 auto;padding:16px 14px}
 h2{margin:0 0 6px;font-size:20px}h3{margin:0 0 4px;font-size:16px}
 .sub{color:var(--mute);font-size:14px;margin:4px 0 0}
 .t{white-space:pre-wrap;margin:6px 0 0}
-.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 18px;border:0;border-radius:14px;background:var(--acc);color:var(--acc-ink);font-weight:700;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 18px;border:0;border-radius:14px;background:var(--acc);color:var(--acc-ink);font-weight:700;text-decoration:none}.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
 .ghost{background:var(--soft);color:var(--ink)}
 label{display:grid;gap:4px;font-weight:600;font-size:14px}
 input[type=text],input[inputmode]{height:52px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);font-size:18px}
 .code{letter-spacing:.4em;font-size:26px!important;text-align:center;font-weight:800}
 .err{color:var(--warn);font-size:14px;margin:0}
-nav.bot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav.bot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:6}
 nav.bot button{height:64px;border:0;background:none;font-size:12px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 nav.bot button.on{color:var(--acc)}
 nav.bot svg{width:22px;height:22px}
@@ -68,8 +68,8 @@ let tt;const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on')
 const link=t=>esc(t).replace(/https:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/(?:\+33|0)[1-9](?:[ .-]?\d{2}){4}/g,p=>`<a href="tel:${p.replace(/[^\d+]/g,'')}">${p}</a>`);
 const ZONES=[['a-tom','Appart Tom','Appartements'],['a-flo','Appart Flo','Appartements'],['a-antho','Appart Antho','Appartements'],['a-alex','Appart Alexandre & Megan','Appartements'],['a-clem','Appart Clément & Aurélie','Appartements'],['a-val','Appart Val','Appartements'],['c-salle','Salle commune','Parties communes'],['c-jardin','Jardin','Parties communes'],['b-toit','Toiture','Bâtiment entier'],['b-facade','Façade','Bâtiment entier'],['b-reseaux','Réseaux (eau, élec, assainissement)','Bâtiment entier']];
 const fd=(d,o)=>d?new Date(d+'T12:00').toLocaleDateString('fr-FR',o||{day:'numeric',month:'short'}):'';
-const IC={b:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',p:'<rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/>',c:'<path d="m14 7 3-3 3 3-3 3"/><path d="M15.5 8.5 5 19l-1-1L14.5 7.5"/><path d="M3 21h8"/>',s:'<path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M6 6 5 3H2"/>'};
-const TABS=[['b','Bienvenue'],['p','Photos'],['c','Chantier'],['s','Courses']];
+const IC={b:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',p:'<rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/>',c:'<path d="m14 7 3-3 3 3-3 3"/><path d="M15.5 8.5 5 19l-1-1L14.5 7.5"/><path d="M3 21h8"/>',s:'<path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M6 6 5 3H2"/>',r:'<path d="M5 17h14v-5l-2-5H7l-2 5z"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/><path d="M5 12h14"/>'};
+const TABS=[['b','Bienvenue'],['p','Photos'],['c','Chantier'],['s','Courses'],['r','Trajets']];
 let D=null,tab='b',open={},urls={},uid='';
 
 async function joinView(msg){$('#nav').hidden=true;$('#fab').hidden=true;$('#out').hidden=true;$('#ti').textContent='La Scep';
@@ -94,7 +94,7 @@ const addD=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return 
 
 function render(){nav();const m=$('#m');let h='';
  if(tab==='b'){const w=D.welcome||{};const S=[['venir','🚗','Comment venir'],['dormir','🛏️','Où dormir'],['regles','🏡','Règles de la maison'],['apporter','🎒','Quoi apporter'],['wifi','📶','Wi-Fi'],['contacts','📞','Contacts'],['pratique','🧭','Infos pratiques']];
-  h=`<section class="card"><h2>${esc(w.titre||'Bienvenue au hameau')}</h2><p class="t">${esc(w.intro||'')}</p><p class="sub">Bonjour ${esc(D.me)} ! Ici tu peux voir les photos du chantier, ce qui avance, aider en cochant ce que tu as fait et ajouter des courses.</p></section>`+
+  h=`<section class="card"><h2>${esc(w.titre||'Bienvenue au hameau')}</h2><p class="t">${esc(w.intro||'')}</p><p class="sub">Bonjour ${esc(D.me)} ! Ici tu peux voir les photos du chantier, ce qui avance, aider en cochant ce que tu as fait, ajouter des courses et monter dans un covoiturage.</p></section>`+
    S.filter(([x])=>w[x]||(x==='venir'&&w.maps)).map(([x,i,t])=>`<section class="card"><h3><span aria-hidden="true">${i}</span> ${t}</h3><p class="t">${link(w[x]||'')}</p>${x==='venir'&&/^https:\/\//.test(w.maps||'')?`<p><a class="btn" href="${esc(w.maps)}" target="_blank" rel="noopener">Ouvrir l’itinéraire</a></p>`:''}</section>`).join('')}
  else if(tab==='p'){const ph=allPhotos(),G={};for(const x of ph){const we=(D.we||[]).find(w=>x.d&&addD(w.start,-1)<=x.d&&x.d<=addD(w.end||w.start,1));const k=we?'w'+we.id:x.d?'s'+monday(x.d):'z';(G[k]??={t:we?we.title+' · '+fd(we.start):x.d?'Semaine du '+fd(monday(x.d),{day:'numeric',month:'long'}):'Sans date',d:we?we.start:x.d||'',l:[]}).l.push(x)}
   const gs=Object.values(G).sort((a,b)=>(b.d||'').localeCompare(a.d||''));
@@ -105,12 +105,15 @@ function render(){nav();const m=$('#m');let h='';
   for(const g of ['Appartements','Parties communes','Bâtiment entier']){h+=`<section class="card"><h3>${g}</h3>`+ZONES.filter(z=>z[2]===g).map(([id,name])=>{const l=T.filter(t=>t.zone===id),dn=l.filter(t=>t.status==='done').length,o=open[id];
    return `<div class="zone"><button data-z="${id}" aria-expanded="${!!o}"><b>${esc(name)}</b><span class="sub" style="margin:0">${l.length?dn+'/'+l.length+' finies':'rien de prévu'}</span><span aria-hidden="true">${o?'▾':'▸'}</span></button>${l.length?`<div class="bar"><i style="width:${Math.round(dn*100/l.length)}%"></i></div>`:''}
    ${o?l.sort((a,b)=>(a.status==='done')-(b.status==='done')).map(t=>{const cs=t.checks||[];return `<div class="task"><b>${esc(t.title)}</b> <span class="pill">${t.status==='done'?'Fini':t.status==='doing'?'En cours':'À faire'}</span>${(t.who||[]).length?`<p class="sub">${esc(t.who.map(mn).filter(Boolean).join(', '))}</p>`:''}${cs.length?`<div class="cks">${cs.map((c,i)=>`<button class="ck${c.d?' on':''}" data-ck="${esc(t.id)}" data-i="${i}" aria-pressed="${!!c.d}"><span aria-hidden="true">${c.d?'☑':'☐'}</span>${esc(c.t)}</button>`).join('')}</div>`:''}</div>`}).join(''):''}</div>`}).join('')+`</section>`}}
+ else if(tab==='r'){const L=(D.rides||[]).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))),mn=id=>(D.members||[]).find(m=>m.id===id)?.name||'?';
+  h=`<section class="card"><h2>Covoiturage</h2><p class="sub">Les trajets proposés par les gens du hameau. S’il reste de la place, tu peux monter : le conducteur est prévenu.</p></section>`+(L.length?L.map(r=>{const gp=r.gpass||[],mine=gp.some(x=>x.u===uid),left=(+r.seats||0)-(r.pass||[]).length-gp.length,who=[...(r.pass||[]).map(mn),...gp.map(x=>x.n)];return `<section class="card"><h3>${r.dir==='retour'?'Le hameau → '+esc(r.city):esc(r.city)+' → le hameau'}</h3><p class="sub">${esc(fd(r.date,{weekday:'long',day:'numeric',month:'long'}))}${r.time?' vers '+esc(r.time.replace(':','h')):''}</p><p>🚗 ${esc(mn(r.driver))} · <b>${left>0?left+' place'+(left>1?'s':'')+' libre'+(left>1?'s':''):'complet'}</b>${who.length?' · avec '+esc(who.join(', ')):''}</p>${r.note?`<p class="sub">${esc(r.note)}</p>`:''}<p style="margin-top:8px">${mine?`<button class="btn ghost" data-rd="${esc(r.id)}" data-j="0">Je ne viens plus</button>`:left>0?`<button class="btn" data-rd="${esc(r.id)}" data-j="1">Je monte</button>`:''}</p></section>`}).join(''):'<p class="sub" style="padding:0 4px">Aucun trajet prévu pour l’instant.</p>')}
  else{const S=D.shop||[];h=`<section class="card"><h2>Liste de courses</h2><p class="sub">Ajoute ce qui manque : tout le monde le verra.</p><form id="sf" class="row" style="margin-top:10px"><input type="text" name="n" maxlength="80" placeholder="Pain, café, piles…" aria-label="Article à ajouter"><button class="btn">Ajouter</button></form>
   ${S.length?`<ul class="shop">${S.map(x=>`<li>${esc(x.name)}${x.qty?' · '+esc(x.qty):''}</li>`).join('')}</ul>`:'<p class="sub">La liste est vide.</p>'}</section>`}
  m.innerHTML=h;
  if(tab==='s')$('#sf').onsubmit=async e=>{e.preventDefault();const v=e.target.elements.n.value.trim();if(!v)return;const {error}=await sb.rpc('guest_shop_add',{p_name:v});if(error)return toast('Impossible d’ajouter : '+error.message);toast('Ajouté à la liste');await load()}}
 
 $('#m').addEventListener('click',async e=>{const z=e.target.closest('[data-z]');if(z){open[z.dataset.z]=!open[z.dataset.z];render();return}
+ const rd=e.target.closest('[data-rd]');if(rd){rd.disabled=true;const {error}=await sb.rpc('guest_ride',{p_id:rd.dataset.rd,p_join:rd.dataset.j==='1'});if(error){toast(error.message);rd.disabled=false;return}toast(rd.dataset.j==='1'?'C’est noté, tu montes !':'C’est noté');await load();return}
  const c=e.target.closest('[data-ck]');if(c){c.disabled=true;const {data,error}=await sb.rpc('guest_check',{p_id:c.dataset.ck,p_i:+c.dataset.i});if(error){toast(error.message);c.disabled=false;return}
   const t=D.tasks.find(x=>x.id===c.dataset.ck);if(t&&data){t.checks=data.checks;t.status=data.status}render();if(data?.status==='done')toast('Tâche finie, bravo !')}});
 
