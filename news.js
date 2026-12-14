@@ -66,8 +66,9 @@ async function enablePush(m,btn){const say=t=>{if(m)m.textContent=t};
  try{const p=await Notification.requestPermission();if(p!=='granted'){say('Notifications refusées. Tu peux les autoriser dans les réglages du navigateur pour ce site.');return}
   await subscribe();say('Notifications activées sur cet appareil ✓');if(btn)btn.hidden=true}catch(e){say('Impossible d’activer les notifications : '+(e.message||e))}}
 async function log(e){if(!o||!e||!e.text)return;const at=new Date().toISOString(),id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+ let qh=false;try{const h=+new Intl.DateTimeFormat('fr-FR',{hour:'numeric',hourCycle:'h23',timeZone:'Europe/Paris'}).format(new Date());qh=(h>=22||h<8)&&!e.urgent&&!/⚠️/.test(e.text)}catch(_){}if(qh)e={...e,quiet:true};
  const {error}=await o.sb.from('kv').upsert({coll:'activity',id,data:{...e,app:o.app,by:('by' in e)?e.by:(o.getMe?.()||''),at},updated_at:at});
- if(!error)o.sb.functions.invoke('notify',{body:{id}}).catch(()=>{})}
+ if(!error&&!qh)o.sb.functions.invoke('notify',{body:{id}}).catch(()=>{})}
 async function init(opts){if(o)return;o=opts;if(window.SCEP_EMBED){try{const {data}=await o.sb.auth.getUser();uid=data?.user?.id||''}catch(_){}return}css();if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});try{const {data}=await o.sb.auth.getUser();uid=data?.user?.id||''}catch(_){}
  bell();if(pushOk()&&Notification.permission==='granted'&&!(isIOS&&!standalone))subscribe().catch(()=>{});
  setTimeout(()=>check(false),400)}
