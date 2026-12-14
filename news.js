@@ -32,10 +32,10 @@ async function check(force){if(!o||open)return;
  const {data:rows,error}=await q;if(error)return;
  const me=o.getMe?.()||'';let items=(rows||[]).map(r=>({...r.data,id:r.id,at:r.data.at||r.updated_at})).filter(a=>a.text&&(!a.to||!a.to.length||a.to.includes(me)));
  const fresh=items.filter(a=>(!last||a.at>last)&&a.by!==me);unseen=fresh.length;bell();
- if(force){show(items.slice(0,60),last,true);return}
+ if(force){show(fresh,last,false,items.slice(0,60));return}
  if(!last){await seen();if(items.length)show(items.slice(0,15),null,false);return}
  if(fresh.length)show(fresh,last,false)}
-async function show(items,last,all){open=true;const g={};items.forEach(a=>{(g[a.group||'Autres']??=[]).push(a)});
+async function show(items,last,all,hist){open=true;const g={};items.forEach(a=>{(g[a.group||'Autres']??=[]).push(a)});
 const SECT=[['Rappels',['Rappels']],['Argent',['Dépenses','Remboursements','Budget','Appels de fonds','Outillage']],['Chantier',['Tâches','Journal','Photos','Matériel','Week-ends']],['Vie',['Corvées','Repas','Courses','Séjours','Présences','Covoiturage','Stocks','Documents','Artisans']],['Décider',['Sondages','Votes','Réunions','Décisions']]];
  const secOf=a=>(SECT.find(([,l])=>l.includes(a.group))||[{comptes:'Argent',chantier:'Chantier',vie:'Vie'}[a.app]||'Autres'])[0];
  const S={};items.forEach(a=>{(S[secOf(a)]??=[]).push(a)});const so=[...SECT.map(x=>x[0]),'Autres'].filter(k=>S[k]);const many=items.length>8;
@@ -44,11 +44,12 @@ const SECT=[['Rappels',['Rappels']],['Argent',['Dépenses','Remboursements','Bud
  const secHtml=k=>{const l=S[k],sub={};l.forEach(a=>{sub[a.group||'Autres']=(sub[a.group||'Autres']||0)+1});return `<details class="hn-s"${!many||k==='Rappels'?' open':''}><summary><b>${esc(k)}</b><span class="hn-n">${l.length}</span><small>${Object.entries(sub).map(([w,n])=>pl(n,w)).join(' · ')}</small></summary><ul>${l.slice(0,6).map(li).join('')}</ul>${l.length>6?`<ul class="hn-more" hidden>${l.slice(6).map(li).join('')}</ul><button type="button" class="hn-mb">Voir les ${l.length-6} autres</button>`:''}</details>`};
  const bd=document.createElement('div');bd.className='hn-bd';bd.setAttribute('role','dialog');bd.setAttribute('aria-modal','true');
  bd.innerHTML=`<div class="hn"><header><h2>Quoi de neuf ?</h2><p>${all?'Les dernières nouvelles du hameau':last?'Depuis ta dernière visite, '+esc(ago(last)):'Bienvenue ! Voici les dernières nouvelles'}</p></header>
- <div class="hn-b">${so.length?(many?`<p class="hn-m" style="margin:10px 0 0">${items.length} nouveautés, rangées par rubrique. Touche une rubrique pour l’ouvrir.</p>`:'')+so.map(secHtml).join(''):'<p class="hn-e">Rien de nouveau pour l’instant.</p>'}</div>
+ <div class="hn-b">${so.length?(many?`<p class="hn-m" style="margin:10px 0 0">${items.length} nouveautés, rangées par rubrique. Touche une rubrique pour l’ouvrir.</p>`:'')+so.map(secHtml).join(''):`<p class="hn-e">${last?'Rien de nouveau depuis ta dernière visite.':'Rien de nouveau pour l’instant.'}</p>${hist&&hist.length?'<button type="button" class="hn-mb hn-h">Revoir les dernières nouvelles</button>':''}`}</div>
  <div class="hn-f"><button type="button" class="np" hidden>Recevoir les notifications sur ce téléphone</button><span></span><button type="button" class="ok">OK, j’ai vu</button><p class="hn-m"></p></div></div>`;
  document.body.appendChild(bd);const close=async()=>{bd.remove();open=false;await seen();unseen=0;bell()};
  bd.querySelector('.ok').onclick=close;bd.addEventListener('click',e=>{if(e.target===bd)close()});document.addEventListener('keydown',function k(e){if(e.key==='Escape'&&document.body.contains(bd)){document.removeEventListener('keydown',k);close()}});
- bd.querySelectorAll('.hn-mb').forEach(b=>b.onclick=()=>{b.previousElementSibling.hidden=false;b.remove()});
+ const hb=bd.querySelector('.hn-h');if(hb)hb.onclick=()=>{bd.remove();open=false;show(hist,last,true)};
+ bd.querySelectorAll('.hn-mb:not(.hn-h)').forEach(b=>b.onclick=()=>{b.previousElementSibling.hidden=false;b.remove()});
  bd.querySelectorAll('a').forEach(a=>a.addEventListener('click',ev=>{if(o.onLink){ev.preventDefault();let r=null;try{r=a.dataset.ref?JSON.parse(a.dataset.ref):null}catch(_){}o.onLink(a.getAttribute('href'),r)}seen();open=false;bd.remove();unseen=0;bell()}));
  const np=bd.querySelector('.np'),m=bd.querySelector('.hn-m');
  if((pushOk()&&Notification.permission!=='granted')||(isIOS&&!standalone)){np.hidden=false;np.onclick=()=>enablePush(m,np)}
