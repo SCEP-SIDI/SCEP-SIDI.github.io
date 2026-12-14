@@ -157,7 +157,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CFG=window.HAMEAU||{};
 const sb=window.supabase.createClient(CFG.url,CFG.key);
-const SV='5';
+const SV='6';
 const APPS={comptes:'/comptes-hameau/',chantier:'/chantier-hameau/',vie:'/vie-hameau/'};
 const IC={
  accueil:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -348,7 +348,7 @@ async function start(){let {data:{session}}=await sb.auth.getSession();
  let {data:c}=await sb.from('kv').select('data').eq('coll','config').eq('id','main').maybeSingle();
  if(!c){try{c={data:JSON.parse(localStorage.getItem('hameau-kv-config')||'{}')?.main}}catch(_){}}
  cfg=c?.data||null;const m=mems().find(x=>(x.email||'').toLowerCase()===email);
- if(!m){$('#login').hidden=false;$('#lgErr').textContent=`L’adresse ${email} n’est pas encore dans la liste de la copro. Demande à Alexandre de l’ajouter.`;return}
+ if(!m){try{const {data:g}=await sb.rpc('is_guest');if(g){location.replace('/la-scep/invite/');return}}catch(_){}$('#login').hidden=false;$('#lgErr').textContent=`L’adresse ${email} n’est pas encore dans la liste de la copro. Demande à Alexandre de l’ajouter.`;return}
  me=m.id;myLot=m.lot;try{localStorage.setItem('hameau-me',me)}catch(_){}
  $('#whoN').textContent=m.name.split(/\s|&/)[0];$('#av').textContent=m.name.slice(0,2).toUpperCase();
  sb.from('admins').select('email').eq('email',email).maybeSingle().then(({data})=>{isAdmin=!!data}).catch(()=>{});
