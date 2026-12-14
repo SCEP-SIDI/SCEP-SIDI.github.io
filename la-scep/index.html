@@ -166,7 +166,7 @@ const SECTIONS=[
  {id:'accueil',label:'Accueil',title:'Pour moi',subs:[]},
  {id:'argent',label:'Argent',subs:[['soldes','Soldes','comptes','bilan'],['depenses','Dépenses','comptes','depenses'],['quotidien','Quotidien','comptes','quotidien'],['travaux','Travaux','comptes','travaux'],['charges','Charges','comptes','charges'],['budget','Budget','comptes','budget'],['appels','Appels de fonds','comptes','appels'],['stocks','Stocks','vie','stocks'],['materiel','Matériel','chantier','materiel'],['outils','Outillage','comptes','outils']]},
  {id:'chantier',label:'Chantier',subs:[['taches','Tâches','chantier','taches'],['photos','Avancement','chantier','photos'],['planning','Planning','chantier','planning'],['weekends','Week-ends','chantier','weekends'],['journal','Journal','chantier','journal'],['zones','Vue d’ensemble','chantier','avancement']]},
- {id:'vie',label:'Vie',subs:[['presences','Présences','chantier','presences'],['sejours','Séjours et lits','vie','sejours'],['repas','Repas et courses','vie','repas'],['corvees','Corvées','vie','corvees'],['covoit','Covoiturage','vie','trajets'],['documents','Documents','vie','documents'],['artisans','Artisans','vie','artisans'],['invites','Fiche invités','vie','accueil']]},
+ {id:'vie',label:'Vie',subs:[['presences','Présences','vie','calendrier'],['repas','Repas et courses','vie','repas'],['corvees','Corvées','vie','corvees'],['covoit','Covoiturage','vie','trajets'],['documents','Documents','vie','documents'],['artisans','Artisans','vie','artisans'],['invites','Fiche invités','vie','accueil']]},
  {id:'decider',label:'Décider',subs:[['reunions','Réunions','chantier','reunions'],['votes','Votes','comptes','votes'],['decisions','Décisions','vie','decisions']]}];
 const EXTRA=[['reglages','Réglages','comptes','reglages'],['historique','Historique des remises à zéro','comptes','historique']];
 const secOf=id=>SECTIONS.find(s=>s.id===id);
@@ -217,7 +217,7 @@ document.addEventListener('click',e=>{const n=e.target.closest('[data-sec]');if(
  const g=e.target.closest('[data-go]');if(g){const [a,b,w,opt]=g.dataset.go.split('|');go(a,b);if(w){const t=SECTIONS.find(s=>s.id===a)?.subs.find(x=>x[0]===b);if(t)send(t[2],{type:'add',what:w,opt:opt?JSON.parse(opt):{}})}}});
 
 // ---------- roue du +
-const WH=[['Dépense','#2E6A4E','argent','depenses','depense'],['Courses','#B5541F','vie','repas','courses'],['Tâche','#2C4A6B','chantier','taches','tache'],['Journal','#6B5B8A','chantier','journal','journal'],['Photo','#8C7B66','chantier','photos','photo'],['Présence','#3E7C86','vie','presences','']];
+const WH=[['Dépense','#2E6A4E','argent','depenses','depense'],['Courses','#B5541F','vie','repas','courses'],['Tâche','#2C4A6B','chantier','taches','tache'],['Journal','#6B5B8A','chantier','journal','journal'],['Photo','#8C7B66','chantier','photos','photo'],['Présence','#3E7C86','vie','presences','presence']];
 function openWheel(x,y){const W=innerWidth,H=innerHeight,cx=Math.max(40,Math.min(W-40,x)),cy=Math.max(100,Math.min(H-40,y));
  const near=cx<150||cx>W-150||cy<220||cy>H-220,D=Math.PI/180,base=near?Math.atan2(Math.sign(H/2-cy)||1,Math.sign(W/2-cx)||1):Math.atan2(H/2-cy,W/2-cx);
  const pos=near?[[96,-45],[96,0],[96,45],[180,-35],[180,0],[180,35]]:[[112,-100],[112,-60],[112,-20],[112,20],[112,60],[112,100]];
