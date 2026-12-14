@@ -36,11 +36,11 @@ async function check(force){if(!o||open)return;
  if(!last){await seen();if(items.length)show(items.slice(0,15),null,false);return}
  if(fresh.length)show(fresh,last,false)}
 async function show(items,last,all){open=true;const g={};items.forEach(a=>{(g[a.group||'Autres']??=[]).push(a)});
-const SECT=[['Rappels',['Rappels']],['Argent',['Dépenses','Remboursements','Budget','Appels de fonds','Outillage']],['Chantier',['Tâches','Journal','Photos','Matériel','Week-ends']],['Vie',['Corvées','Repas','Courses','Séjours','Présences','Covoiturage','Stocks','Documents','Artisans']],['Décider',['Votes','Réunions','Décisions']]];
+const SECT=[['Rappels',['Rappels']],['Argent',['Dépenses','Remboursements','Budget','Appels de fonds','Outillage']],['Chantier',['Tâches','Journal','Photos','Matériel','Week-ends']],['Vie',['Corvées','Repas','Courses','Séjours','Présences','Covoiturage','Stocks','Documents','Artisans']],['Décider',['Sondages','Votes','Réunions','Décisions']]];
  const secOf=a=>(SECT.find(([,l])=>l.includes(a.group))||[{comptes:'Argent',chantier:'Chantier',vie:'Vie'}[a.app]||'Autres'])[0];
  const S={};items.forEach(a=>{(S[secOf(a)]??=[]).push(a)});const so=[...SECT.map(x=>x[0]),'Autres'].filter(k=>S[k]);const many=items.length>8;
  const pl=(n,w)=>{w=w.toLowerCase();return n+' '+(n>1?(/s$/.test(w)?w:/al$/.test(w)?w.replace(/al$/,'aux'):w+'s'):w)};
- const li=a=>`<li><span><b class="hn-t">${esc(a.group||'')}</b> ${esc(a.text)}</span><small>${esc(ago(a.at))}</small>${a.photos?.length?`<span class="ph">${a.photos.slice(0,6).map(p=>`<img data-hp="${esc(p)}" alt="Photo">`).join('')}</span>`:''}${a.url&&a.url.startsWith('/')?`<a href="${esc(a.url)}">${o.onLink?'Ouvrir':({comptes:'Voir dans les comptes',vie:'Voir dans la vie du hameau'})[a.app]||'Voir dans le chantier'} →</a>`:''}</li>`;
+ const li=a=>`<li><span><b class="hn-t">${esc(a.group||'')}</b> ${esc(a.text)}</span><small>${esc(ago(a.at))}</small>${a.photos?.length?`<span class="ph">${a.photos.slice(0,6).map(p=>`<img data-hp="${esc(p)}" alt="Photo">`).join('')}</span>`:''}${a.url&&a.url.startsWith('/')?`<a href="${esc(a.url)}"${a.ref?` data-ref="${esc(JSON.stringify(a.ref))}"`:''}>${o.onLink?'Ouvrir':({comptes:'Voir dans les comptes',vie:'Voir dans la vie du hameau'})[a.app]||'Voir dans le chantier'} →</a>`:''}</li>`;
  const secHtml=k=>{const l=S[k],sub={};l.forEach(a=>{sub[a.group||'Autres']=(sub[a.group||'Autres']||0)+1});return `<details class="hn-s"${!many||k==='Rappels'?' open':''}><summary><b>${esc(k)}</b><span class="hn-n">${l.length}</span><small>${Object.entries(sub).map(([w,n])=>pl(n,w)).join(' · ')}</small></summary><ul>${l.slice(0,6).map(li).join('')}</ul>${l.length>6?`<ul class="hn-more" hidden>${l.slice(6).map(li).join('')}</ul><button type="button" class="hn-mb">Voir les ${l.length-6} autres</button>`:''}</details>`};
  const bd=document.createElement('div');bd.className='hn-bd';bd.setAttribute('role','dialog');bd.setAttribute('aria-modal','true');
  bd.innerHTML=`<div class="hn"><header><h2>Quoi de neuf ?</h2><p>${all?'Les dernières nouvelles du hameau':last?'Depuis ta dernière visite, '+esc(ago(last)):'Bienvenue ! Voici les dernières nouvelles'}</p></header>
@@ -49,7 +49,7 @@ const SECT=[['Rappels',['Rappels']],['Argent',['Dépenses','Remboursements','Bud
  document.body.appendChild(bd);const close=async()=>{bd.remove();open=false;await seen();unseen=0;bell()};
  bd.querySelector('.ok').onclick=close;bd.addEventListener('click',e=>{if(e.target===bd)close()});document.addEventListener('keydown',function k(e){if(e.key==='Escape'&&document.body.contains(bd)){document.removeEventListener('keydown',k);close()}});
  bd.querySelectorAll('.hn-mb').forEach(b=>b.onclick=()=>{b.previousElementSibling.hidden=false;b.remove()});
- bd.querySelectorAll('a').forEach(a=>a.addEventListener('click',ev=>{if(o.onLink){ev.preventDefault();o.onLink(a.getAttribute('href'))}seen();open=false;bd.remove();unseen=0;bell()}));
+ bd.querySelectorAll('a').forEach(a=>a.addEventListener('click',ev=>{if(o.onLink){ev.preventDefault();let r=null;try{r=a.dataset.ref?JSON.parse(a.dataset.ref):null}catch(_){}o.onLink(a.getAttribute('href'),r)}seen();open=false;bd.remove();unseen=0;bell()}));
  const np=bd.querySelector('.np'),m=bd.querySelector('.hn-m');
  if((pushOk()&&Notification.permission!=='granted')||(isIOS&&!standalone)){np.hidden=false;np.onclick=()=>enablePush(m,np)}
  bd.querySelector('.ok').focus();
