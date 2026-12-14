@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head>
+<head><script src="/scep-demo.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>La Scep</title>
@@ -131,6 +131,7 @@ body.modal .fab{display:none}
 <p class="err" id="lgErr"></p>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" style="width:auto;padding:0 20px;margin:0" name="go" value="in">Se connecter</button><button class="btn" style="width:auto;padding:0 20px;margin:0;background:var(--soft);color:var(--ink)" name="go" value="up">Créer mon compte</button></div>
 <p class="sub">Première fois ? Choisis un mot de passe (6 caractères minimum) et appuie sur « Créer mon compte ». Mot de passe oublié ? Demande à Alexandre un mot de passe provisoire.</p>
+<p class="sub"><a href="/la-scep/?demo=1">Découvrir l’appli avec une démo</a> (fausses données, sans compte)</p>
 </form>
 </div>
 
@@ -173,7 +174,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CFG=window.HAMEAU||{};
 const sb=window.supabase.createClient(CFG.url,CFG.key);
-const SV='14';
+const SV='15';
 const APPS={comptes:'/comptes-hameau/',chantier:'/chantier-hameau/',vie:'/vie-hameau/'};
 const IC={
  accueil:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -281,7 +282,7 @@ function sheet(html){const s=$('#sheet');s.innerHTML='<div class="grab"></div>'+
 async function setColor(c){const {data:r,error}=await sb.from('kv').select('data').eq('coll','config').eq('id','main').maybeSingle();if(error||!r)throw error||new Error('config');const d=r.data;d.members=(d.members||[]).map(m=>m.id===me?{...m,color:c}:m);
  const {error:e2}=await sb.from('kv').upsert({coll:'config',id:'main',data:d,updated_at:new Date().toISOString()});if(e2)throw e2;cfg=d;$('#av').style.background=c;renderHome()}
 
-const ZN={'a-tom':'Appart Tom','a-flo':'Appart Flo','a-antho':'Appart Antho','a-alex':'Appart Alexandre & Megan','a-clem':'Appart Clément & Aurélie','a-val':'Appart Val','c-salle':'Salle commune','c-jardin':'Jardin','b-toit':'Toiture','b-facade':'Façade','b-reseaux':'Réseaux','x-admin':'Administratif','x-vie':'Vie commune'};
+const ZN=Object.assign({'a-tom':'Appart Tom','a-flo':'Appart Flo','a-antho':'Appart Antho','a-alex':'Appart Alexandre & Megan','a-clem':'Appart Clément & Aurélie','a-val':'Appart Val','c-salle':'Salle commune','c-jardin':'Jardin','b-toit':'Toiture','b-facade':'Façade','b-reseaux':'Réseaux','x-admin':'Administratif','x-vie':'Vie commune'},window.SCEP_DEMO_ZN||{});
 const parisH=()=>+new Intl.DateTimeFormat('fr-FR',{hour:'numeric',hourCycle:'h23',timeZone:'Europe/Paris'}).format(new Date());
 async function nudges(){try{const h=parisH();if(h<9||h>=21||!me||!cfg)return;const T=today();if(localStorage.getItem('scep-nudge')===T)return;localStorage.setItem('scep-nudge',T);
  const R=mems().filter(m=>!m.occ).map(m=>m.id),now=T,L=[];
@@ -336,6 +337,7 @@ $('#bWho').onclick=()=>{const s=sheet(`<h2>${esc(nm(me)||'Moi')}</h2><div class=
  ${isAdmin?'<button data-m="pwa">Mots de passe des membres<small>admin</small></button>':''}
  <button data-m="notif">Notifications<small>${window.HameauNews?.pushOk?.()&&Notification.permission==='granted'?'activées':'à activer'}</small></button>
  <button data-m="guide">Présentation de l’appli<small>3 écrans pour découvrir La Scep</small></button>
+ <button data-m="demo">Démo et visite guidée<small>essayer toute l’appli avec de fausses données</small></button>
  <button data-m="xlsx">Sauvegarde Excel<small>toutes les données dans un fichier</small></button>
  <button data-m="json">Sauvegarde complète<small>fichier technique (JSON) pour tout restaurer</small></button>
  <button data-m="historique">Historique des remises à zéro</button>
@@ -349,6 +351,7 @@ $('#bWho').onclick=()=>{const s=sheet(`<h2>${esc(nm(me)||'Moi')}</h2><div class=
   if(m==='historique')return go('plus','historique');
   if(m==='xlsx'||m==='json'){closeAll();exportXlsx(m==='json').catch(x=>toast(x.message||'Échec de la sauvegarde'));return}
   if(m==='guide'){closeAll();return guide()}
+  if(m==='demo'){closeAll();if(window.SCEP_DEMO_TOUR)return window.SCEP_DEMO_TOUR(0);window.open('/la-scep/?demo=1','_blank','noopener');return}
   if(m==='notif'){closeAll();const sh=sheet('<h2>Notifications</h2><p class="sub" id="nMsg">Autorise les notifications quand le téléphone te le demande.</p>');await window.HameauNews.enablePush(sh.querySelector('#nMsg'));return}
   if(m==='stock')return;
   if(m==='out'){await sb.auth.signOut();location.reload()}}};
