@@ -21,7 +21,7 @@ function css(){if(document.getElementById('hn-css'))return;const s=document.crea
 .hn-f button{min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line,#e1e6e9);background:var(--bg,#fff);color:var(--ink,#1b2226);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
 .hn-f .ok{background:#e8893a;border-color:#e8893a;color:#2a1405}.hn-m{font-size:13px;color:var(--mute,#5b6870);margin:0;flex-basis:100%}.hn-m:empty{display:none}
 .hn-e{color:var(--mute,#5b6870);padding:14px 0}`;document.head.appendChild(s)}
-function bell(){const m=o.mount&&document.querySelector(o.mount);if(!m)return;let b=m.querySelector('.hn-bell');if(!b){b=document.createElement('button');b.className='hn-bell';b.type='button';b.onclick=()=>check(true);m.appendChild(b)}b.innerHTML='Quoi de neuf'+(unseen?`<b>${unseen}</b>`:'')}
+function bell(){o.onCount?.(unseen);const m=o.mount&&document.querySelector(o.mount);if(!m)return;let b=m.querySelector('.hn-bell');if(!b){b=document.createElement('button');b.className='hn-bell';b.type='button';b.onclick=()=>check(true);m.appendChild(b)}b.innerHTML='Quoi de neuf'+(unseen?`<b>${unseen}</b>`:'')}
 async function seen(){if(uid)await o.sb.from('kv').upsert({coll:'seen',id:uid,data:{at:new Date().toISOString()},updated_at:new Date().toISOString()})}
 async function check(force){if(!o||open)return;
  const {data:s}=await o.sb.from('kv').select('data').eq('coll','seen').eq('id',uid).maybeSingle();const last=s?.data?.at||null;
@@ -37,11 +37,11 @@ async function show(items,last,all){open=true;const g={};items.forEach(a=>{(g[a.
  const order=[...GROUPS,...Object.keys(g).filter(k=>!GROUPS.includes(k))].filter(k=>g[k]);
  const bd=document.createElement('div');bd.className='hn-bd';bd.setAttribute('role','dialog');bd.setAttribute('aria-modal','true');
  bd.innerHTML=`<div class="hn"><header><h2>Quoi de neuf ?</h2><p>${all?'Les dernières nouvelles du hameau':last?'Depuis ta dernière visite, '+esc(ago(last)):'Bienvenue ! Voici les dernières nouvelles'}</p></header>
- <div class="hn-b">${order.length?order.map(k=>`<h3>${esc(k)} (${g[k].length})</h3><ul>${g[k].map(a=>`<li><span>${esc(a.text)}</span><small>${esc(ago(a.at))}</small>${a.photos?.length?`<span class="ph">${a.photos.slice(0,6).map(p=>`<img data-hp="${esc(p)}" alt="Photo">`).join('')}</span>`:''}${a.url&&a.url.startsWith('/')?`<a href="${esc(a.url)}">${({comptes:'Voir dans les comptes',vie:'Voir dans la vie du hameau'})[a.app]||'Voir dans le chantier'} →</a>`:''}</li>`).join('')}</ul>`).join(''):'<p class="hn-e">Rien de nouveau pour l’instant.</p>'}</div>
+ <div class="hn-b">${order.length?order.map(k=>`<h3>${esc(k)} (${g[k].length})</h3><ul>${g[k].map(a=>`<li><span>${esc(a.text)}</span><small>${esc(ago(a.at))}</small>${a.photos?.length?`<span class="ph">${a.photos.slice(0,6).map(p=>`<img data-hp="${esc(p)}" alt="Photo">`).join('')}</span>`:''}${a.url&&a.url.startsWith('/')?`<a href="${esc(a.url)}">${o.onLink?'Ouvrir':({comptes:'Voir dans les comptes',vie:'Voir dans la vie du hameau'})[a.app]||'Voir dans le chantier'} →</a>`:''}</li>`).join('')}</ul>`).join(''):'<p class="hn-e">Rien de nouveau pour l’instant.</p>'}</div>
  <div class="hn-f"><button type="button" class="np" hidden>Recevoir les notifications sur ce téléphone</button><span></span><button type="button" class="ok">OK, j’ai vu</button><p class="hn-m"></p></div></div>`;
  document.body.appendChild(bd);const close=async()=>{bd.remove();open=false;await seen();unseen=0;bell()};
  bd.querySelector('.ok').onclick=close;bd.addEventListener('click',e=>{if(e.target===bd)close()});document.addEventListener('keydown',function k(e){if(e.key==='Escape'&&document.body.contains(bd)){document.removeEventListener('keydown',k);close()}});
- bd.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{seen();open=false;bd.remove()}));
+ bd.querySelectorAll('a').forEach(a=>a.addEventListener('click',ev=>{if(o.onLink){ev.preventDefault();o.onLink(a.getAttribute('href'))}seen();open=false;bd.remove();unseen=0;bell()}));
  const np=bd.querySelector('.np'),m=bd.querySelector('.hn-m');
  if((pushOk()&&Notification.permission!=='granted')||(isIOS&&!standalone)){np.hidden=false;np.onclick=()=>enablePush(m,np)}
  bd.querySelector('.ok').focus();
@@ -59,7 +59,7 @@ async function enablePush(m,btn){const say=t=>{if(m)m.textContent=t};
 async function log(e){if(!o||!e||!e.text)return;const at=new Date().toISOString(),id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
  const {error}=await o.sb.from('kv').upsert({coll:'activity',id,data:{...e,app:o.app,by:('by' in e)?e.by:(o.getMe?.()||''),at},updated_at:at});
  if(!error)o.sb.functions.invoke('notify',{body:{id}}).catch(()=>{})}
-async function init(opts){if(o)return;o=opts;css();if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});try{const {data}=await o.sb.auth.getUser();uid=data?.user?.id||''}catch(_){}
+async function init(opts){if(o)return;o=opts;if(window.SCEP_EMBED){try{const {data}=await o.sb.auth.getUser();uid=data?.user?.id||''}catch(_){}return}css();if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});try{const {data}=await o.sb.auth.getUser();uid=data?.user?.id||''}catch(_){}
  bell();if(pushOk()&&Notification.permission==='granted'&&!(isIOS&&!standalone))subscribe().catch(()=>{});
  setTimeout(()=>check(false),400)}
-return {init,log,check,enablePush}})();
+return {init,log,check,enablePush,pushOk,get unseen(){return unseen}}})();
