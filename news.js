@@ -11,7 +11,7 @@ function css(){if(document.getElementById('hn-css'))return;const s=document.crea
 .hn-bell b{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:#e8893a;color:#2a1405;font-size:12px;line-height:20px}
 .hn-bd{position:fixed;inset:0;background:rgba(10,15,18,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto}
 .hn{background:var(--bg,#fff);color:var(--ink,#1b2226);border-radius:18px;width:min(620px,100%);margin:auto 0;box-shadow:0 20px 60px rgba(0,0,0,.35);font:16px/1.5 Inter,system-ui,sans-serif}
-.hn header{background:#2f3d45;color:#fff;border-radius:18px 18px 0 0;padding:18px 20px}.hn h2{margin:0;font:800 26px/1.1 Archivo,Inter,sans-serif}
+.hn header{background:#2E6A4E;color:#fff;border-radius:18px 18px 0 0;padding:18px 20px}.hn h2{margin:0;font:800 26px/1.1 Archivo,Inter,sans-serif}
 .hn header p{margin:4px 0 0;opacity:.8;font-size:14px}.hn-b{padding:6px 20px 4px;max-height:60vh;overflow-y:auto}
 .hn h3{font-size:14px;color:var(--mute,#5b6870);margin:16px 0 4px;font-weight:700}.hn ul{list-style:none;margin:0;padding:0}
 .hn li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px 0;border-top:1px solid var(--line,#e1e6e9)}
@@ -19,8 +19,10 @@ function css(){if(document.getElementById('hn-css'))return;const s=document.crea
 .hn .ph{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.hn .ph img{width:64px;height:64px;object-fit:cover;border-radius:8px;background:var(--soft,#f1f4f5)}
 .hn-f{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:14px 20px 18px;border-top:1px solid var(--line,#e1e6e9)}
 .hn-f button{min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line,#e1e6e9);background:var(--bg,#fff);color:var(--ink,#1b2226);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
-.hn-f .ok{background:#e8893a;border-color:#e8893a;color:#2a1405}.hn-m{font-size:13px;color:var(--mute,#5b6870);margin:0;flex-basis:100%}.hn-m:empty{display:none}
-.hn-e{color:var(--mute,#5b6870);padding:14px 0}`;document.head.appendChild(s)}
+.hn-f .ok{background:#2E6A4E;border-color:#2E6A4E;color:#fff}.hn-m{font-size:13px;color:var(--mute,#5b6870);margin:0;flex-basis:100%}.hn-m:empty{display:none}
+.hn-e{color:var(--mute,#5b6870);padding:14px 0}
+.hn-s{border:1px solid var(--line,#e1e6e9);border-radius:12px;margin:10px 0;padding:0 12px}.hn-s summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:12px 0;cursor:pointer;list-style:none}.hn-s summary::-webkit-details-marker{display:none}.hn-s summary::after{content:'›';margin-left:auto;font-size:20px;transform:rotate(90deg);transition:transform .15s}.hn-s:not([open]) summary::after{transform:none}.hn-s summary b{font-size:17px}.hn-s summary small{flex-basis:100%;color:var(--mute,#5b6870);font-size:13px;order:3}.hn-n{min-width:22px;padding:0 7px;border-radius:999px;background:#2E6A4E;color:#fff;font-size:12px;font-weight:700;line-height:22px;text-align:center}
+.hn-t{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--mute,#5b6870);margin-right:4px}.hn-mb{width:100%;min-height:44px;margin:0 0 10px;border:1px dashed var(--line,#e1e6e9);border-radius:10px;background:none;color:inherit;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}`;document.head.appendChild(s)}
 function bell(){o.onCount?.(unseen);const m=o.mount&&document.querySelector(o.mount);if(!m)return;let b=m.querySelector('.hn-bell');if(!b){b=document.createElement('button');b.className='hn-bell';b.type='button';b.onclick=()=>check(true);m.appendChild(b)}b.innerHTML='Quoi de neuf'+(unseen?`<b>${unseen}</b>`:'')}
 async function seen(){if(uid)await o.sb.from('kv').upsert({coll:'seen',id:uid,data:{at:new Date().toISOString()},updated_at:new Date().toISOString()})}
 async function check(force){if(!o||open)return;
@@ -34,13 +36,19 @@ async function check(force){if(!o||open)return;
  if(!last){await seen();if(items.length)show(items.slice(0,15),null,false);return}
  if(fresh.length)show(fresh,last,false)}
 async function show(items,last,all){open=true;const g={};items.forEach(a=>{(g[a.group||'Autres']??=[]).push(a)});
- const order=[...GROUPS,...Object.keys(g).filter(k=>!GROUPS.includes(k))].filter(k=>g[k]);
+const SECT=[['Rappels',['Rappels']],['Argent',['Dépenses','Remboursements','Budget','Appels de fonds','Outillage']],['Chantier',['Tâches','Journal','Photos','Matériel','Week-ends']],['Vie',['Corvées','Repas','Courses','Séjours','Présences','Covoiturage','Stocks','Documents','Artisans']],['Décider',['Votes','Réunions','Décisions']]];
+ const secOf=a=>(SECT.find(([,l])=>l.includes(a.group))||[{comptes:'Argent',chantier:'Chantier',vie:'Vie'}[a.app]||'Autres'])[0];
+ const S={};items.forEach(a=>{(S[secOf(a)]??=[]).push(a)});const so=[...SECT.map(x=>x[0]),'Autres'].filter(k=>S[k]);const many=items.length>8;
+ const pl=(n,w)=>{w=w.toLowerCase();return n+' '+(n>1?(/s$/.test(w)?w:/al$/.test(w)?w.replace(/al$/,'aux'):w+'s'):w)};
+ const li=a=>`<li><span><b class="hn-t">${esc(a.group||'')}</b> ${esc(a.text)}</span><small>${esc(ago(a.at))}</small>${a.photos?.length?`<span class="ph">${a.photos.slice(0,6).map(p=>`<img data-hp="${esc(p)}" alt="Photo">`).join('')}</span>`:''}${a.url&&a.url.startsWith('/')?`<a href="${esc(a.url)}">${o.onLink?'Ouvrir':({comptes:'Voir dans les comptes',vie:'Voir dans la vie du hameau'})[a.app]||'Voir dans le chantier'} →</a>`:''}</li>`;
+ const secHtml=k=>{const l=S[k],sub={};l.forEach(a=>{sub[a.group||'Autres']=(sub[a.group||'Autres']||0)+1});return `<details class="hn-s"${!many||k==='Rappels'?' open':''}><summary><b>${esc(k)}</b><span class="hn-n">${l.length}</span><small>${Object.entries(sub).map(([w,n])=>pl(n,w)).join(' · ')}</small></summary><ul>${l.slice(0,6).map(li).join('')}</ul>${l.length>6?`<ul class="hn-more" hidden>${l.slice(6).map(li).join('')}</ul><button type="button" class="hn-mb">Voir les ${l.length-6} autres</button>`:''}</details>`};
  const bd=document.createElement('div');bd.className='hn-bd';bd.setAttribute('role','dialog');bd.setAttribute('aria-modal','true');
  bd.innerHTML=`<div class="hn"><header><h2>Quoi de neuf ?</h2><p>${all?'Les dernières nouvelles du hameau':last?'Depuis ta dernière visite, '+esc(ago(last)):'Bienvenue ! Voici les dernières nouvelles'}</p></header>
- <div class="hn-b">${order.length?order.map(k=>`<h3>${esc(k)} (${g[k].length})</h3><ul>${g[k].map(a=>`<li><span>${esc(a.text)}</span><small>${esc(ago(a.at))}</small>${a.photos?.length?`<span class="ph">${a.photos.slice(0,6).map(p=>`<img data-hp="${esc(p)}" alt="Photo">`).join('')}</span>`:''}${a.url&&a.url.startsWith('/')?`<a href="${esc(a.url)}">${o.onLink?'Ouvrir':({comptes:'Voir dans les comptes',vie:'Voir dans la vie du hameau'})[a.app]||'Voir dans le chantier'} →</a>`:''}</li>`).join('')}</ul>`).join(''):'<p class="hn-e">Rien de nouveau pour l’instant.</p>'}</div>
+ <div class="hn-b">${so.length?(many?`<p class="hn-m" style="margin:10px 0 0">${items.length} nouveautés, rangées par rubrique. Touche une rubrique pour l’ouvrir.</p>`:'')+so.map(secHtml).join(''):'<p class="hn-e">Rien de nouveau pour l’instant.</p>'}</div>
  <div class="hn-f"><button type="button" class="np" hidden>Recevoir les notifications sur ce téléphone</button><span></span><button type="button" class="ok">OK, j’ai vu</button><p class="hn-m"></p></div></div>`;
  document.body.appendChild(bd);const close=async()=>{bd.remove();open=false;await seen();unseen=0;bell()};
  bd.querySelector('.ok').onclick=close;bd.addEventListener('click',e=>{if(e.target===bd)close()});document.addEventListener('keydown',function k(e){if(e.key==='Escape'&&document.body.contains(bd)){document.removeEventListener('keydown',k);close()}});
+ bd.querySelectorAll('.hn-mb').forEach(b=>b.onclick=()=>{b.previousElementSibling.hidden=false;b.remove()});
  bd.querySelectorAll('a').forEach(a=>a.addEventListener('click',ev=>{if(o.onLink){ev.preventDefault();o.onLink(a.getAttribute('href'))}seen();open=false;bd.remove();unseen=0;bell()}));
  const np=bd.querySelector('.np'),m=bd.querySelector('.hn-m');
  if((pushOk()&&Notification.permission!=='granted')||(isIOS&&!standalone)){np.hidden=false;np.onclick=()=>enablePush(m,np)}
