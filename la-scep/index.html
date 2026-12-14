@@ -173,7 +173,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CFG=window.HAMEAU||{};
 const sb=window.supabase.createClient(CFG.url,CFG.key);
-const SV='12';
+const SV='13';
 const APPS={comptes:'/comptes-hameau/',chantier:'/chantier-hameau/',vie:'/vie-hameau/'};
 const IC={
  accueil:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -281,6 +281,44 @@ function sheet(html){const s=$('#sheet');s.innerHTML='<div class="grab"></div>'+
 async function setColor(c){const {data:r,error}=await sb.from('kv').select('data').eq('coll','config').eq('id','main').maybeSingle();if(error||!r)throw error||new Error('config');const d=r.data;d.members=(d.members||[]).map(m=>m.id===me?{...m,color:c}:m);
  const {error:e2}=await sb.from('kv').upsert({coll:'config',id:'main',data:d,updated_at:new Date().toISOString()});if(e2)throw e2;cfg=d;$('#av').style.background=c;renderHome()}
 
+const ZN={'a-tom':'Appart Tom','a-flo':'Appart Flo','a-antho':'Appart Antho','a-alex':'Appart Alexandre & Megan','a-clem':'Appart Clément & Aurélie','a-val':'Appart Val','c-salle':'Salle commune','c-jardin':'Jardin','b-toit':'Toiture','b-facade':'Façade','b-reseaux':'Réseaux','x-admin':'Administratif','x-vie':'Vie commune'};
+const parisH=()=>+new Intl.DateTimeFormat('fr-FR',{hour:'numeric',hourCycle:'h23',timeZone:'Europe/Paris'}).format(new Date());
+async function nudges(){try{const h=parisH();if(h<9||h>=21||!me||!cfg)return;const T=today();if(localStorage.getItem('scep-nudge')===T)return;localStorage.setItem('scep-nudge',T);
+ const R=mems().filter(m=>!m.occ).map(m=>m.id),now=T,L=[];
+ for(const v of D.votes||[])if(v.status!=='clos')L.push(['votes',v.id,`le vote « ${v.q} »`,(D.vote_ans||[]).filter(a=>a.vote===v.id).map(a=>a.person),'/comptes-hameau/#votes']);
+ for(const p of D.vh_polls||[])if(!p.closed)L.push(['vh_polls',p.id,`le sondage « ${p.q} »`,(D.vh_pollans||[]).filter(a=>a.poll===p.id).map(a=>a.person),'/vie-hameau/#sondages']);
+ for(const m of D.ch_meet||[])if(m.status==='sondage')L.push(['ch_meet',m.id,`les dates de la réunion « ${m.title} »`,(D.ch_meetans||[]).filter(a=>a.meet===m.id).map(a=>a.person),'/chantier-hameau/#reunions']);
+ for(const w of D.ch_we||[])if((w.end||w.start)>=now)L.push(['ch_we',w.id,`le week-end « ${w.title} »`,R.filter(p=>(D.ch_wereg||[]).some(r=>r.id===w.id+'_'+p&&r.state)),'/chantier-hameau/#weekends']);
+ for(const b of D.ch_buy||[])if(b.status==='vote')L.push(['ch_buy',b.id,`l’achat « ${b.title} »`,(D.ch_buyans||[]).filter(a=>a.buy===b.id).map(a=>a.person),'/chantier-hameau/#materiel']);
+ const days=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+ for(const [c,id,lab,ans,url] of L){const miss=R.filter(p=>!ans.includes(p));if(!miss.length)continue;const k=c+'_'+id,nd=(D.nudge||[]).find(x=>x.id===k);
+  if(!nd){await sb.from('kv').upsert({coll:'nudge',id:k,data:{first:now,last:now},updated_at:new Date().toISOString()});continue}
+  if(days(nd.last,now)<3)continue;await sb.from('kv').upsert({coll:'nudge',id:k,data:{...nd,id:undefined,last:now},updated_at:new Date().toISOString()});
+  window.HameauNews?.log({group:'Rappels',text:`Petit rappel : tu n’as pas encore répondu pour ${lab}`,url,to:miss,by:''})}}catch(_){}}
+async function morning(){try{const h=parisH();if(h<8||!me)return;const T=today();if(localStorage.getItem('scep-morning')===T)return;localStorage.setItem('scep-morning',T);
+ const {error}=await sb.from('kv').insert({coll:'quietsum',id:T,data:{by:me},updated_at:new Date().toISOString()});if(error)return;
+ const since=new Date(Date.now()-14*36e5).toISOString(),{data:A}=await sb.from('kv').select('data').eq('coll','activity').gt('updated_at',since).limit(300);
+ const q=(A||[]).map(r=>r.data).filter(a=>a&&a.quiet);if(!q.length)return;const g={};q.forEach(a=>g[a.group||'Autre']=(g[a.group||'Autre']||0)+1);
+ window.HameauNews?.log({group:'Rappels',text:`Pendant la nuit : ${q.length} nouveauté${q.length>1?'s':''} (${Object.entries(g).map(([k,n])=>n+' '+k.toLowerCase()).join(', ')}). Ouvre « Quoi de neuf » pour les voir.`,url:'/la-scep/#accueil',by:''})}catch(_){}}
+async function exportXlsx(json){toast('Préparation de la sauvegarde…');let rows=[];for(let f=0;;f+=1000){const {data,error}=await sb.from('kv').select('coll,id,data,updated_at').range(f,f+999);if(error)throw error;rows=rows.concat(data||[]);if(!data||data.length<1000)break}
+ const dl=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},30000)};
+ if(json){dl(new Blob([JSON.stringify({app:'La Scep',at:new Date().toISOString(),rows},null,1)],{type:'application/json'}),`la-scep-sauvegarde-${today()}.json`);return toast('Sauvegarde téléchargée')}
+ if(!window.XLSX)await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=res;s.onerror=()=>rej(new Error('Impossible de charger l’outil Excel (réseau ?)'));document.head.appendChild(s)});
+ const C=c=>rows.filter(r=>r.coll===c).map(r=>({id:r.id,...r.data})),eu=c=>Math.round(c)/100,ST={todo:'À faire',doing:'En cours',done:'Fini'};
+ const sh={
+  'Dépenses':C('expenses').sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(e=>({Date:e.date,Page:e.page,Type:e.kind==='transfer'?'Remboursement':'Dépense',Intitulé:e.title||'',Catégorie:e.cat||'','Montant (€)':eu(e.amount||0),'Payé par':nm(e.payer),'Pour':e.kind==='transfer'?nm(e.to):(e.parts||[]).length?e.parts.map(nm).join(', '):'Tout le monde',Période:e.period||''})),
+  'Tâches':C('ch_tasks').map(t=>({Zone:ZN[t.zone]||t.zone||'',Tâche:t.title,Statut:ST[t.status]||'À faire','Avancement %':t.status==='done'?100:(t.checks||[]).length?Math.round(t.checks.filter(x=>x.d).length*100/t.checks.length):(t.prog||0),Urgence:t.urg==='urgent'?'Urgente':t.urg==='haute'?'Importante':'',Facile:t.easy?'oui':'',Qui:(t.who||[]).map(nm).join(', '),Début:t.start||'',Fin:t.end||'',Notes:t.notes||''})),
+  'Journal':C('ch_log').sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(l=>({Date:l.date,Zone:ZN[l.zone]||l.zone||'',Texte:l.text||'',Qui:(l.who||[]).map(nm).join(', '),Photos:(l.photos||[]).length})),
+  'Séjours':C('vh_stays').sort((a,b)=>(a.from||'').localeCompare(b.from||'')).map(x=>({Personne:nm(x.person),Arrivée:x.from,'Dernière nuit':x.to||x.from,Invités:x.guests||0})),
+  'Présences':C('ch_dispo').sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(x=>({Personne:nm(x.person),Date:x.date,État:x.state,Chantier:x.work?'oui':''})),
+  'Matériel':C('ch_mat').map(m=>({Article:m.name,Quantité:m.qty||'',Acheteur:m.buyer?nm(m.buyer):'','Pour le':m.due||'',Acheté:m.done?'oui':'non',Notes:m.notes||''})),
+  'Votes':C('votes').map(v=>{const an=C('vote_ans').filter(a=>a.vote===v.id);return {Question:v.q,Statut:v.status,Options:(v.opts||[]).map((o,i)=>o+' : '+an.filter(a=>a.choice===i).length).join(' | '),Votants:an.length}}),
+  'Réunions':C('ch_meet').map(m=>({Réunion:m.title,Statut:m.status,Date:m.chosen||'',Lieu:m.place||'',Ordre:m.agenda||''})),
+  'Problèmes':C('vh_issues').map(x=>({Problème:x.title,Où:x.where||'',Urgence:x.urg,Statut:x.status,'Signalé par':nm(x.by),Détails:x.desc||''})),
+  'Membres':(cfg?.members||[]).map(m=>({Prénom:m.name,Appartement:(cfg.lots||[]).find(l=>l.id===m.lot)?.name||'',Occasionnel:m.occ?'oui':''}))};
+ const wb=XLSX.utils.book_new();for(const [n,a] of Object.entries(sh))XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(a.length?a:[{'(vide)':''}]),n.slice(0,31));
+ XLSX.writeFile(wb,`la-scep-sauvegarde-${today()}.xlsx`);toast('Sauvegarde Excel téléchargée')}
+
 // ---------- premier lancement
 const GUIDE=[['👋','Bienvenue dans La Scep','Tout le hameau au même endroit. En bas, cinq sections : <b>Accueil</b> (ce qui t’attend), <b>Argent</b>, <b>Chantier</b>, <b>Vie</b> et <b>Décider</b>. Une pastille orange sur une section veut dire que quelque chose t’y attend.'],
  ['➕','Pour ajouter, le bouton +','En bas à droite : une dépense, une tâche, une photo, une réunion, tes présences… Dans chaque page, le bouton vert en haut ajoute aussi. Le petit <b>i</b> à côté d’un titre explique la page.'],
@@ -298,6 +336,8 @@ $('#bWho').onclick=()=>{const s=sheet(`<h2>${esc(nm(me)||'Moi')}</h2><div class=
  ${isAdmin?'<button data-m="pwa">Mots de passe des membres<small>admin</small></button>':''}
  <button data-m="notif">Notifications<small>${window.HameauNews?.pushOk?.()&&Notification.permission==='granted'?'activées':'à activer'}</small></button>
  <button data-m="guide">Présentation de l’appli<small>3 écrans pour découvrir La Scep</small></button>
+ <button data-m="xlsx">Sauvegarde Excel<small>toutes les données dans un fichier</small></button>
+ <button data-m="json">Sauvegarde complète<small>fichier technique (JSON) pour tout restaurer</small></button>
  <button data-m="historique">Historique des remises à zéro</button>
  <button data-m="stock">Espace photos et documents<small id="stoTxt">…</small></button>
  <button data-m="out">Déconnexion</button></div>
@@ -307,6 +347,7 @@ $('#bWho').onclick=()=>{const s=sheet(`<h2>${esc(nm(me)||'Moi')}</h2><div class=
   if(m==='color'){closeAll();const sh=sheet(`<h2>Ma couleur</h2><p class="sub">Elle apparaît à côté de ton prénom : accueil, présences, corvées, tâches.</p><div class="swa">${PAL.map(c=>`<button data-col="${c}" style="--c:${c}" class="${c===pcol(me)?'on':''}" aria-label="Couleur ${c}"></button>`).join('')}</div>`);sh.onclick=async e=>{const b=e.target.closest('[data-col]');if(!b)return;try{await setColor(b.dataset.col);closeAll();toast('Couleur enregistrée')}catch(x){toast('Impossible d’enregistrer la couleur')}};return}
   if(m==='reglages'||m==='pw'||m==='pwa')return go('plus','reglages');
   if(m==='historique')return go('plus','historique');
+  if(m==='xlsx'||m==='json'){closeAll();exportXlsx(m==='json').catch(x=>toast(x.message||'Échec de la sauvegarde'));return}
   if(m==='guide'){closeAll();return guide()}
   if(m==='notif'){closeAll();const sh=sheet('<h2>Notifications</h2><p class="sub" id="nMsg">Autorise les notifications quand le téléphone te le demande.</p>');await window.HameauNews.enablePush(sh.querySelector('#nMsg'));return}
   if(m==='stock')return;
@@ -334,7 +375,7 @@ function index(){const o=[],add=(k,t,m,go,c)=>o.push({k,t,m,go,c,s:norm(t+' '+m)
  return o.filter(x=>x.t)}
 
 // ---------- données pour l'accueil et la recherche
-const COLLS=['vh_polls','vh_pollans','expenses','ch_tasks','vh_chores','votes','vote_ans','ch_meet','ch_meetans','ch_we','ch_wereg','ch_dispo','vh_stays','vh_meals','vh_rides','vh_docs','vh_pros','vh_dec','vh_stock','ch_mat','vh_choreduty','vh_issues','ch_buy','ch_buyans'];
+const COLLS=['vh_polls','vh_pollans','expenses','ch_tasks','vh_chores','votes','vote_ans','ch_meet','ch_meetans','ch_we','ch_wereg','ch_dispo','vh_stays','vh_meals','vh_rides','vh_docs','vh_pros','vh_dec','vh_stock','ch_mat','vh_choreduty','vh_issues','ch_buy','ch_buyans','nudge'];
 async function load(){const {data,error}=await sb.from('kv').select('coll,id,data').in('coll',COLLS);if(error){const o={};for(const c of COLLS){try{o[c]=(JSON.parse(localStorage.getItem('hameau-kv-'+c)||'[]')).map(([id,d])=>({id,...d}))}catch(_){o[c]=[]}}D={...D,...o};if(route.sec==='accueil')renderHome();return}
  const o={};for(const c of COLLS)o[c]=[];for(const r of data||[])o[r.coll].push({id:r.id,...r.data});D={...D,...o};updBadges();if(route.sec==='accueil')renderHome()}
 let meteo=null;
@@ -363,7 +404,7 @@ function weCard(){if(!me)return '';const {fri,sat,sun,mon}=weWin(),dsp=(p,d)=>(D
   else h+=`<p class="wq">Tu viens ce week-end ?</p><div class="wb"><button class="btn ghost" data-wk="no">Non</button><button class="btn" data-wk="edit">Oui</button></div>`}
  h+=here.length?`<p class="sub" style="margin:8px 0 0">Déjà prévu${here.length>1?'s':''} : ${here.map(pname).join(' ')}</p>`:'';
  return h+'</section>'}
-function gauge(){const T=(D.ch_tasks||[]).filter(t=>!/^x-/.test(t.zone||''));if(!T.length)return '';const dn=T.filter(t=>t.status==='done').length,dg=T.filter(t=>t.status==='doing').length,p=Math.round(dn*100/T.length);
+function gauge(){const T=(D.ch_tasks||[]).filter(t=>!/^x-/.test(t.zone||''));if(!T.length)return '';const dn=T.filter(t=>t.status==='done').length,dg=T.filter(t=>t.status==='doing').length,tp=t=>t.status==='done'?1:(t.checks||[]).length?t.checks.filter(x=>x.d).length/t.checks.length:(t.prog||0)/100,p=Math.round(T.reduce((a,t)=>a+tp(t),0)*100/T.length);
  const nx=T.filter(t=>t.status==='doing').sort((a,b)=>(a.start||'9').localeCompare(b.start||'9'))[0]||T.filter(t=>t.status!=='done').sort((a,b)=>(a.start||'9').localeCompare(b.start||'9'))[0];
  return `<section class="card cg"><p class="lab">Avancement du chantier</p><p class="big2">${p} %</p><div class="bar"><i style="width:${p}%"></i></div><p class="sub" style="margin:0">${dn} tâche${dn>1?'s':''} finie${dn>1?'s':''} · ${dg} en cours · ${T.length-dn-dg} à faire</p>${nx?`<button class="lnk" data-go="chantier|taches|opentask|${esc(JSON.stringify({id:nx.id}))}">Prochaine étape : ${esc(nx.title)} →</button>`:''}</section>`}
 async function digest(){try{const now=new Date();if(now.getDay()!==0||now.getHours()<18||!me)return;const S=today();if(localStorage.getItem('scep-digest')===S)return;
@@ -467,7 +508,7 @@ async function start(){let {data:{session}}=await sb.auth.getSession();
  window.HameauNews?.init({sb,app:'scep',getMe:()=>me,mount:'#hnMount',onCount:n=>{const b=$('#bBadge');b.hidden=!n;b.textContent=n>9?'9+':n},onLink:(u,r)=>openUrl(u,r)});
  $('#bBell').onclick=()=>window.HameauNews?.check(true);
  frame('comptes');setTimeout(()=>{frame('chantier');frame('vie')},1500);
- setTimeout(loadMoney,1200);load().then(()=>setTimeout(digest,4000));loadMeteo();
+ setTimeout(loadMoney,1200);load().then(()=>{setTimeout(digest,4000);setTimeout(morning,6000);setTimeout(nudges,9000)});loadMeteo();
  setInterval(()=>{if(!document.hidden){load();loadMoney()}},60000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();loadMoney();loadMeteo()}})}
 start();
