@@ -64,6 +64,7 @@ body.has-subs .stage{top:calc(var(--topH) + var(--subH) + env(safe-area-inset-to
 .bot{position:fixed;left:0;right:0;bottom:0;height:calc(var(--botH) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:20}
 .nv{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;color:var(--mute)}
 .nv.on{color:var(--acc)}
+.bot .nv{position:relative;color:light-dark(#7d878c,#8b969b);font-weight:600}.bot .nv svg{box-sizing:content-box;padding:3px 16px;border-radius:15px;transition:background .15s}.bot .nv.on{color:var(--acc);font-weight:800}.bot .nv.on svg{background:var(--acc-soft)}.bot .nv.on::before{content:'';position:absolute;top:-1px;left:20%;right:20%;height:4px;border-radius:0 0 4px 4px;background:var(--acc)}
 .fab{position:fixed;right:16px;bottom:calc(var(--botH) + 16px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:30px;border:0;background:var(--acc);color:var(--acc-ink);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(46,106,78,.38);z-index:21}
 .side{display:none}
 body.modal .fab{display:none}
@@ -157,7 +158,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CFG=window.HAMEAU||{};
 const sb=window.supabase.createClient(CFG.url,CFG.key);
-const SV='8';
+const SV='9';
 const APPS={comptes:'/comptes-hameau/',chantier:'/chantier-hameau/',vie:'/vie-hameau/'};
 const IC={
  accueil:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -169,8 +170,8 @@ const svg=k=>`<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"
 const SECTIONS=[
  {id:'accueil',label:'Accueil',title:'Pour moi',subs:[]},
  {id:'argent',label:'Argent',subs:[['soldes','Soldes','comptes','bilan'],['depenses','Dépenses','comptes','depenses'],['quotidien','Quotidien','comptes','quotidien'],['travaux','Travaux','comptes','travaux'],['charges','Charges','comptes','charges'],['budget','Budget','comptes','budget'],['materiel','Matériel','chantier','materiel']]},
- {id:'chantier',label:'Chantier',subs:[['taches','Tâches','chantier','taches'],['photos','Avancement','chantier','photos'],['planning','Planning','chantier','planning'],['weekends','Week-ends','chantier','weekends'],['journal','Journal','chantier','journal'],['zones','Vue d’ensemble','chantier','avancement']]},
- {id:'vie',label:'Vie',subs:[['presences','Présences','vie','calendrier'],['repas','Repas et courses','vie','repas'],['corvees','Corvées','vie','corvees'],['covoit','Covoiturage','vie','trajets'],['documents','Documents','vie','documents'],['artisans','Artisans','vie','artisans'],['invites','Fiche invités','vie','accueil']]},
+ {id:'chantier',label:'Chantier',subs:[['taches','Tâches','chantier','taches'],['photos','Avancement','chantier','photos'],['planning','Planning','chantier','planning'],['weekends','Week-ends','chantier','weekends'],['journal','Journal','chantier','journal'],['zones','Vue d’ensemble','chantier','avancement'],['artisans','Artisans','vie','artisans']]},
+ {id:'vie',label:'Vie',subs:[['presences','Présences','vie','calendrier'],['repas','Repas et courses','vie','repas'],['corvees','Corvées','vie','corvees'],['covoit','Covoiturage','vie','trajets'],['documents','Documents','vie','documents'],['invites','Fiche invités','vie','accueil']]},
  {id:'decider',label:'Décider',subs:[['sondages','Sondages','vie','sondages'],['reunions','Réunions','chantier','reunions'],['votes','Votes','comptes','votes'],['decisions','Décisions','vie','decisions']]}];
 const EXTRA=[['reglages','Réglages','comptes','reglages'],['historique','Historique des remises à zéro','comptes','historique']];
 const secOf=id=>SECTIONS.find(s=>s.id===id);
@@ -270,7 +271,7 @@ function index(){const o=[],add=(k,t,m,go,c)=>o.push({k,t,m,go,c,s:norm(t+' '+m)
  for(const e of D.expenses||[])if(e.kind!=='transfer')add('Dépense',e.title,eur(e.amount)+' · '+nm(e.payer)+' · '+(e.cat||''),'argent|'+(e.page==='quotidien'?'quotidien':e.page),'g');
  for(const t of D.ch_tasks||[])add('Tâche',t.title,t.notes||'','chantier|taches|opentask|'+JSON.stringify({id:t.id}),'b');
  for(const d of D.vh_docs||[])add('Document',d.title,d.cat||'','vie|documents');
- for(const p of D.vh_pros||[])add('Artisan',p.name||p.title||'',(p.trade||p.job||'')+' '+(p.phone||''),'vie|artisans');
+ for(const p of D.vh_pros||[])add('Artisan',p.name||p.title||'',(p.trade||p.job||'')+' '+(p.phone||''),'chantier|artisans');
  for(const m of D.ch_meet||[])add('Réunion',m.title,m.agenda||'','decider|reunions');
  for(const v of D.votes||[])add('Vote',v.q,'','decider|votes');
  for(const p of D.vh_polls||[])add('Sondage',p.q,(p.opts||[]).join(' · '),'decider|sondages');
