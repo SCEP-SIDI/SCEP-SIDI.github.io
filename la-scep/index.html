@@ -65,6 +65,7 @@ body.has-seg .stage{top:calc(var(--topH) + var(--subH) + 42px + env(safe-area-in
 .pn{display:inline-flex;align-items:center;gap:5px;margin-right:8px;white-space:nowrap}.pn i{width:9px;height:9px;border-radius:5px;background:var(--c)}
 .swa{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:14px 0}.swa button{aspect-ratio:1;border-radius:50%;border:3px solid transparent;background:var(--c)}.swa button.on{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--card)}
 .cg .bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin:8px 0}.cg .bar i{display:block;height:100%;background:var(--acc);border-radius:5px}.cg .big2{font-size:28px;font-weight:800;margin:2px 0}
+.urgc{border:2px solid #C0392B}.urgc .lab{color:#C0392B}.k.u{background:#C0392B;color:#fff}
 .k.n{background:var(--soft);color:var(--mute)}.k.b{background:var(--blue-soft);color:var(--blue)}
 .bar{height:6px;border-radius:3px;background:var(--soft);margin-top:6px;overflow:hidden}.bar i{display:block;height:6px;background:var(--acc)}
 .day{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
@@ -172,7 +173,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CFG=window.HAMEAU||{};
 const sb=window.supabase.createClient(CFG.url,CFG.key);
-const SV='11';
+const SV='12';
 const APPS={comptes:'/comptes-hameau/',chantier:'/chantier-hameau/',vie:'/vie-hameau/'};
 const IC={
  accueil:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -185,7 +186,7 @@ const SECTIONS=[
  {id:'accueil',label:'Accueil',title:'Pour moi',subs:[]},
  {id:'argent',label:'Argent',subs:[['soldes','Soldes','comptes','bilan'],['depenses','Dépenses','comptes','depenses',[['depenses','Tout'],['quotidien','Quotidien'],['travaux','Travaux'],['charges','Charges']]],['budget','Budget','comptes','budget']]},
  {id:'chantier',label:'Chantier',subs:[['taches','Tâches','chantier','taches'],['planning','Planning','chantier','planning',[['planning','Planning'],['weekends','Week-ends']]],['photos','Photos et journal','chantier','photos',[['photos','Photos'],['journal','Journal']]],['materiel','Matériel','chantier','materiel'],['artisans','Artisans','vie','artisans']]},
- {id:'vie',label:'Vie',subs:[['presences','Présences','vie','calendrier'],['repas','Repas et courses','vie','repas'],['corvees','Corvées','vie','corvees'],['autres','Autres','vie','trajets',[['trajets','Covoiturage'],['documents','Documents'],['accueil','Fiche invités']]]]},
+ {id:'vie',label:'Vie',subs:[['presences','Présences','vie','calendrier'],['repas','Repas et courses','vie','repas'],['corvees','Corvées','vie','corvees'],['problemes','Problèmes','vie','problemes'],['autres','Autres','vie','trajets',[['trajets','Covoiturage'],['documents','Documents'],['accueil','Fiche invités']]]]},
  {id:'decider',label:'Décider',subs:[['sondages','Sondages','vie','sondages'],['reunions','Réunions','chantier','reunions'],['votes','Votes','comptes','votes'],['decisions','Décisions','vie','decisions']]}];
 const EXTRA=[['reglages','Réglages','comptes','reglages'],['historique','Historique des remises à zéro','comptes','historique']];
 const secOf=id=>SECTIONS.find(s=>s.id===id);
@@ -204,10 +205,12 @@ const pname=id=>`<span class="pn"><i style="--c:${pcol(id)}"></i>${esc(nm(id))}<
 const lotName=id=>(cfg?.lots||[]).find(l=>l.id===id)?.name||'?';
 
 // ---------- navigation
+const isReg=id=>{const m=mems().find(x=>x.id===id);return !!m&&!m.occ};
 function badges(){const o={};if(!cfg||!me)return o;const now=today(),S=sunOf(now);
  o.argent=money?money.st.filter(x=>x.from===money.lot).length:0;
  o.chantier=(D.ch_we||[]).filter(w=>(w.end||w.start)>=now&&!(D.ch_wereg||[]).some(r=>r.id===w.id+'_'+me&&r.state)).length+(D.ch_mat||[]).filter(x=>!x.done&&x.buyer===me).length;
- const du=(D.vh_choreduty||[]).find(x=>x.id===S);o.vie=du&&!du.done&&(du.who||[]).includes(me)?1:0;
+ const du=(D.vh_choreduty||[]).find(x=>x.id===S);o.vie=(du&&!du.done&&(du.who||[]).includes(me)?1:0)+(D.vh_issues||[]).filter(x=>x.status==='open'&&x.urg==='urgent').length;
+ o.chantier+=(D.ch_buy||[]).filter(b=>b.status==='vote'&&isReg(me)&&!(D.ch_buyans||[]).some(a=>a.buy===b.id&&a.person===me)).length;
  o.decider=(D.ch_meet||[]).filter(m=>m.status==='sondage'&&!(D.ch_meetans||[]).some(a=>a.meet===m.id&&a.person===me)).length+(D.vh_polls||[]).filter(p=>!p.closed&&!(D.vh_pollans||[]).some(a=>a.poll===p.id&&a.person===me)).length+(D.votes||[]).filter(v=>v.status!=='clos'&&!(D.vote_ans||[]).some(a=>a.vote===v.id&&a.person===me)).length;
  return o}
 function navHtml(){const B=badges();return SECTIONS.map(s=>{const n=B[s.id]||0;return `<button class="nv${route.sec===s.id?' on':''}" data-sec="${s.id}"${route.sec===s.id?' aria-current="page"':''}${n?` aria-label="${s.label}, ${n} en attente"`:''}><span class="ic">${svg(s.id)}${n?`<i class="nb">${n>9?'9+':n}</i>`:''}</span><span>${s.label}</span></button>`}).join('')}
@@ -331,7 +334,7 @@ function index(){const o=[],add=(k,t,m,go,c)=>o.push({k,t,m,go,c,s:norm(t+' '+m)
  return o.filter(x=>x.t)}
 
 // ---------- données pour l'accueil et la recherche
-const COLLS=['vh_polls','vh_pollans','expenses','ch_tasks','vh_chores','votes','vote_ans','ch_meet','ch_meetans','ch_we','ch_wereg','ch_dispo','vh_stays','vh_meals','vh_rides','vh_docs','vh_pros','vh_dec','vh_stock','ch_mat','vh_choreduty'];
+const COLLS=['vh_polls','vh_pollans','expenses','ch_tasks','vh_chores','votes','vote_ans','ch_meet','ch_meetans','ch_we','ch_wereg','ch_dispo','vh_stays','vh_meals','vh_rides','vh_docs','vh_pros','vh_dec','vh_stock','ch_mat','vh_choreduty','vh_issues','ch_buy','ch_buyans'];
 async function load(){const {data,error}=await sb.from('kv').select('coll,id,data').in('coll',COLLS);if(error){const o={};for(const c of COLLS){try{o[c]=(JSON.parse(localStorage.getItem('hameau-kv-'+c)||'[]')).map(([id,d])=>({id,...d}))}catch(_){o[c]=[]}}D={...D,...o};if(route.sec==='accueil')renderHome();return}
  const o={};for(const c of COLLS)o[c]=[];for(const r of data||[])o[r.coll].push({id:r.id,...r.data});D={...D,...o};updBadges();if(route.sec==='accueil')renderHome()}
 let meteo=null;
@@ -384,7 +387,7 @@ function weAct(a,el){const {fri,sat,sun,mon}=weWin();
 function quickAct(v,el){const [app,a,id,x]=v.split('|');const li=el.closest('li');
  if(a==='wereg'&&x!=='non'){go('chantier','weekends');send('chantier',{type:'add',what:'act',opt:{a,id,k:x}});return}
  send(app,{type:'add',what:'act',opt:a==='wereg'?{a,id,k:x}:{a,id,i:+x}});
- if(a==='voteCast')(D.vote_ans??=[]).push({vote:id,person:me,choice:+x});if(a==='pollans')(D.vh_pollans??=[]).push({poll:id,person:me,ch:[+x]});if(a==='wereg')(D.ch_wereg??=[]).push({id:id+'_'+me,state:'non'});
+ if(a==='voteCast')(D.vote_ans??=[]).push({vote:id,person:me,choice:+x});if(a==='pollans')(D.vh_pollans??=[]).push({poll:id,person:me,ch:[+x]});if(a==='wereg')(D.ch_wereg??=[]).push({id:id+'_'+me,state:'non'});if(a==='buyvote')(D.ch_buyans??=[]).push({buy:id,person:me,choice:+x});
  toast(a==='voteCast'?'Vote enregistré':'Réponse enregistrée');renderHome();updBadges();setTimeout(load,3000)}
 const sunOf=d=>{const w=new Date(d+'T12:00:00').getDay();return w?addD(d,7-w):d};
 const choreDue=(ch,S)=>!ch.done||addD(ch.done,Math.max(7,+ch.freq||7))<=S;
@@ -400,6 +403,9 @@ function renderHome(){if(route.sec!=='accueil')return;const el=$('#home');if(!cf
   else if(inn.length)h+=`<p class="sub">À recevoir : ${inn.map(x=>esc(x.fromN)+' '+eur(x.amount)).join(' · ')}</p>`;
   h+=`<button class="lnk" data-go="argent|soldes">Voir le détail de ce que je dois →</button><p class="sub">Les travaux sont comptés à part (page Travaux).</p>`}
  h+='</section>';
+ // urgences
+ {const UT=(D.ch_tasks||[]).filter(t=>t.urg==='urgent'&&t.status!=='done'),UI=(D.vh_issues||[]).filter(x=>x.status!=='fixed'&&x.urg==='urgent'),OI=(D.vh_issues||[]).filter(x=>x.status==='open'&&x.urg!=='urgent');
+ if(UT.length||UI.length||OI.length)h+=`<section class="card urgc"><p class="lab">${UT.length||UI.length?'⚠️ Urgent':'Problèmes signalés'}</p><ul class="rows">${UI.map(x=>`<li><button class="r" data-go="vie|problemes"><span class="k u">Problème</span><span class="t"><b>${esc(x.title)}</b><small>${esc(x.where||'')}${x.where?' · ':''}${x.status==='taken'?'pris en charge par '+esc(nm(x.taker)):'personne ne s’en occupe encore'}</small></span><span aria-hidden="true">›</span></button></li>`).join('')}${UT.map(t=>`<li><button class="r" data-go="chantier|taches|opentask|${esc(JSON.stringify({id:t.id}))}"><span class="k u">Tâche</span><span class="t"><b>${esc(t.title)}</b><small>${(t.who||[]).length?esc(t.who.map(nm).join(', ')):'personne d’assigné'}</small></span><span aria-hidden="true">›</span></button></li>`).join('')}${OI.map(x=>`<li><button class="r" data-go="vie|problemes"><span class="k">Problème</span><span class="t"><b>${esc(x.title)}</b><small>${esc(x.where||'signalé par '+nm(x.by))}</small></span><span aria-hidden="true">›</span></button></li>`).join('')}</ul></section>`}
  // tâches et corvées
  const T=(D.ch_tasks||[]).filter(t=>(t.who||[]).includes(me)&&t.status!=='done').sort((a,b)=>(a.status==='doing'?0:1)-(b.status==='doing'?0:1));
  const S=sunOf(today()),du=(D.vh_choreduty||[]).find(x=>x.id===S),inD=du&&(du.who||[]).includes(me),C=inD?(D.vh_chores||[]).filter(c=>choreDue(c,S)):[];
@@ -412,6 +418,7 @@ function renderHome(){if(route.sec!=='accueil')return;const el=$('#home');if(!cf
  for(const m of D.ch_meet||[])if(m.status==='sondage'&&!(D.ch_meetans||[]).some(a=>a.meet===m.id&&a.person===me))W.push(['Réunion',`${m.title} : indique tes dispos`,'decider|reunions']);
  for(const p of D.vh_polls||[])if(!p.closed&&!(D.vh_pollans||[]).some(a=>a.poll===p.id&&a.person===me))W.push(['Sondage',p.q,'decider|sondages',(p.opts||[]).map((o,i)=>[o,'vie|pollans|'+p.id+'|'+i])]);
  for(const v of D.votes||[])if(v.status!=='clos'&&!(D.vote_ans||[]).some(a=>a.vote===v.id&&a.person===me))W.push(['Vote',v.q+(v.due?' · jusqu’au '+new Date(v.due+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):''),'decider|votes',(v.opts||[]).map((o,i)=>[o,'comptes|voteCast|'+v.id+'|'+i])]);
+ if(isReg(me))for(const b of D.ch_buy||[])if(b.status==='vote'&&!(D.ch_buyans||[]).some(a=>a.buy===b.id&&a.person===me))W.push(['Achat',`${b.title} : ton vote`,'chantier|materiel',[...(b.opts||[]).map((o,i)=>[o.name+(o.price?' · '+o.price+' €':''),'chantier|buyvote|'+b.id+'|'+i]),['Contre','chantier|buyvote|'+b.id+'|-1']]]);
  for(const w of D.ch_we||[])if((w.end||w.start)>=now&&!(D.ch_wereg||[]).some(r=>r.id===w.id+'_'+me&&r.state))W.push(['Week-end',`${w.title} : tu viens ?`,'chantier|weekends',[['Oui','chantier|wereg|'+w.id+'|oui'],['Peut-être','chantier|wereg|'+w.id+'|peut'],['Non','chantier|wereg|'+w.id+'|non']]]);
  h+=`<section class="card"><p class="lab">Attend ma réponse</p>${W.length?`<ul class="rows">${W.map(([k,t,g,o])=>`<li><button class="r" data-go="${g}"><span class="k">${k}</span><span class="t"><b>${esc(t)}</b></span><span aria-hidden="true">›</span></button>${o&&o.length&&o.length<=5?`<div class="qa">${o.map(([l,a])=>`<button data-act="${esc(a)}">${esc(l)}</button>`).join('')}</div>`:''}</li>`).join('')}</ul>`:'<p class="empty">Tu as répondu à tout.</p>'}</section>`;
  // semaine
