@@ -154,6 +154,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CFG=window.HAMEAU||{};
 const sb=window.supabase.createClient(CFG.url,CFG.key);
+const SV='3';
 const APPS={comptes:'/comptes-hameau/',chantier:'/chantier-hameau/',vie:'/vie-hameau/'};
 const IC={
  accueil:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -196,7 +197,7 @@ function apply(){route=parse(location.hash);if(route.sec!=='plus'&&route.sub)las
  for(const k in frames)frames[k].classList.toggle('on',!!t&&t[2]===k);
  if(!t){$('#loading').classList.remove('on');renderHome();return}
  const f=frame(t[2]);send(t[2],{type:'go',view:t[3]});$('#loading').classList.toggle('on',!ready[t[2]])}
-function frame(app){if(frames[app])return frames[app];const f=document.createElement('iframe');f.title=app;f.src=APPS[app]+'?scep=1'+(target()?.[2]===app?'#'+target()[3]:'');
+function frame(app){if(frames[app])return frames[app];const f=document.createElement('iframe');f.title=app;f.src=APPS[app]+'?scep='+SV+(target()?.[2]===app?'#'+target()[3]:'');if(target()?.[2]===app)f.classList.add('on');
  f.addEventListener('load',()=>{setTimeout(()=>{ready[app]=true;flush(app);if(target()?.[2]===app)$('#loading').classList.remove('on')},500)});
  $('#stage').appendChild(f);frames[app]=f;return f}
 function send(app,msg){if(!ready[app]){(pending[app]??=[]).push(msg);frame(app);return}msg.scep=1;try{frames[app].contentWindow.postMessage(msg,location.origin)}catch(_){}}
