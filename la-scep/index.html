@@ -75,6 +75,14 @@ body.has-seg .stage{top:calc(var(--topH) + var(--subH) + 42px + env(safe-area-in
 .stp{display:inline-flex;align-items:center;gap:14px}.stp button{width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px}.stp b{min-width:20px;text-align:center;font-size:18px}
 .wb{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}.wb .btn{width:auto;margin:0;padding:0 20px;height:44px}.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
 .qa{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 12px}.qa button{height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--acc);background:var(--acc-soft);color:var(--ink);font-weight:600;font-size:14px}
+.pend{position:fixed;left:12px;right:12px;bottom:calc(var(--botH,64px) + env(safe-area-inset-bottom) + 10px);z-index:60;max-width:520px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:10px 12px 8px}
+.pend .ph{display:flex;align-items:center;justify-content:space-between;gap:8px}.pend .ph b{font-size:15px}.pend .px{border:0;background:var(--soft);width:34px;height:34px;border-radius:17px;flex:none}
+.pend ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px;max-height:40vh;overflow-y:auto}.pend .r{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:9px 4px;border-radius:10px;font-size:14px;min-height:44px}.pend .r:hover{background:var(--soft)}.pend .r span:nth-child(2){flex:1}
+@media (min-width:900px){.pend{left:auto;right:24px;bottom:24px;width:420px}}
+.pn i.pa{width:20px;height:20px;border-radius:10px;font-size:12px;font-style:normal;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 28%,transparent);box-shadow:inset 0 0 0 2px var(--c)}
+.avg{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:10px 0}.avg button{aspect-ratio:1;font-size:24px;border:2px solid transparent;border-radius:12px;background:var(--soft)}.avg button.on{border-color:var(--ink);background:var(--card)}
+.avp{display:flex;align-items:center;gap:14px;margin:8px 0 4px}.avp i{width:64px;height:64px;border-radius:32px;display:flex;align-items:center;justify-content:center;font-size:34px;font-style:normal;color:#fff;font-weight:800}
+.avc{display:flex;gap:8px;align-items:center;margin:6px 0 12px}.avc input{width:90px;font-size:22px;text-align:center;border:1px solid var(--line);border-radius:12px;padding:6px;background:var(--card)}
 .pn{display:inline-flex;align-items:center;gap:5px;margin-right:8px;white-space:nowrap}.pn i{width:9px;height:9px;border-radius:5px;background:var(--c)}
 .swa{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:14px 0}.swa button{aspect-ratio:1;border-radius:50%;border:3px solid transparent;background:var(--c)}.swa button.on{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--card)}
 .cg .bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin:8px 0}.cg .bar i{display:block;height:100%;background:var(--acc);border-radius:5px}.cg .big2{font-size:28px;font-weight:800;margin:2px 0}
@@ -161,6 +169,7 @@ body.modal .fab{display:none}
 
 <nav class="side" id="side" aria-label="Rubriques"></nav>
 <nav class="subs" id="subs" aria-label="Pages" hidden></nav>
+<div class="pend" id="pend" role="region" aria-label="Ce qui t’attend ici" hidden></div>
 <nav class="seg2" id="seg2" aria-label="Vues" hidden></nav>
 
 <main class="stage" id="stage">
@@ -187,7 +196,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CFG=window.HAMEAU||{};
 const sb=window.supabase.createClient(CFG.url,CFG.key);
-const SV='21';
+const SV='22';
 const APPS={comptes:'/comptes-hameau/',chantier:'/chantier-hameau/',vie:'/vie-hameau/'};
 const IC={
  accueil:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -216,20 +225,34 @@ const eur=c=>(c/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
 const mems=()=>cfg?.members||[];const mem=id=>mems().find(m=>m.id===id);const nm=id=>mem(id)?.name||'?';
 const PAL=['#2E6A4E','#2C6FB0','#B5541F','#7A4E9C','#C2185B','#00897B','#8D6E63','#5C6BC0','#B08900','#43A047','#E64A19','#546E7A'];
 const pcol=id=>{const ms=mems(),i=ms.findIndex(m=>m.id===id);return ms[i]?.color||PAL[(i<0?0:i)%PAL.length]};
-const pname=id=>`<span class="pn"><i style="--c:${pcol(id)}"></i>${esc(nm(id))}</span>`;
+const pav=id=>mems().find(m=>m.id===id)?.avatar||'';
+const pname=id=>{const a=pav(id);return `<span class="pn">${a?`<i class="pa" style="--c:${pcol(id)}">${esc(a)}</i>`:`<i style="--c:${pcol(id)}"></i>`}${esc(nm(id))}</span>`};
+const AVS=['🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🦉','🦄','🐝','🐞','🦋','🐢','🐙','🦀','🐬','🐳','🦔','🦦','🐿️','🦌','🐐','🐑','🐴','🐕','🐈','🌻','🌵','🌲','🍄','🌙','⭐','🔥','🌈','⚡','🍀','🍕','🥐','🍷','☕','🎸','🚲','⛰️','🛠️','🎨','📚','⚽','🏕️','🧗','🤿','🪵'];
+function setAvEl(){const m=mems().find(x=>x.id===me);if(!m)return;const a=m.avatar;$('#av').textContent=a||m.name.slice(0,2).toUpperCase();$('#av').style.background=pcol(me);$('#av').style.color='#fff';$('#av').style.fontSize=a?'17px':''}
 const lotName=id=>(cfg?.lots||[]).find(l=>l.id===id)?.name||'?';
 
 // ---------- navigation
 const isReg=id=>{const m=mems().find(x=>x.id===id);return !!m&&!m.occ};
-function badges(){const o={};if(!cfg||!me)return o;const now=today(),S=sunOf(now);
- o.argent=money?money.st.filter(x=>x.from===money.lot).length:0;
- o.chantier=(D.ch_we||[]).filter(w=>(w.end||w.start)>=now&&!(D.ch_wereg||[]).some(r=>r.id===w.id+'_'+me&&r.state)).length+(D.ch_mat||[]).filter(x=>!x.done&&x.buyer===me).length;
- const du=(D.vh_choreduty||[]).find(x=>x.id===S);o.vie=(du&&!du.done&&(du.who||[]).includes(me)?1:0)+(D.vh_issues||[]).filter(x=>x.status==='open'&&x.urg==='urgent').length;
- o.chantier+=(D.ch_buy||[]).filter(b=>b.status==='vote'&&isReg(me)&&!(D.ch_buyans||[]).some(a=>a.buy===b.id&&a.person===me)).length;
- o.decider=(D.ch_meet||[]).filter(m=>m.status==='sondage'&&!(D.ch_meetans||[]).some(a=>a.meet===m.id&&a.person===me)).length+(D.vh_polls||[]).filter(p=>!p.closed&&!(D.vh_pollans||[]).some(a=>a.poll===p.id&&a.person===me)).length+(D.votes||[]).filter(v=>v.status!=='clos'&&!(D.vote_ans||[]).some(a=>a.vote===v.id&&a.person===me)).length;
+function badgeItems(){const o={argent:[],chantier:[],vie:[],decider:[]};if(!cfg||!me)return o;const now=today(),S=sunOf(now);
+ if(money)for(const x of money.st.filter(x=>x.from===money.lot))o.argent.push(['💶',`Tu dois ${eur(x.amount)} à ${x.toN} : un virement à faire`,'argent|soldes']);
+ for(const w of (D.ch_we||[]).filter(w=>(w.end||w.start)>=now&&!(D.ch_wereg||[]).some(r=>r.id===w.id+'_'+me&&r.state)))o.chantier.push(['📅',`Week-end chantier ${w.start?'du '+fdS(w.start):''}${w.title?' (« '+w.title+' »)':''} : dis si tu viens`,'chantier|weekends']);
+ for(const x of (D.ch_mat||[]).filter(x=>!x.done&&x.buyer===me))o.chantier.push(['🛒',`Tu as dit que tu achetais : ${x.name}`,'chantier|materiel']);
+ if(isReg(me))for(const b of (D.ch_buy||[]).filter(b=>b.status==='vote'&&!(D.ch_buyans||[]).some(a=>a.buy===b.id&&a.person===me)))o.chantier.push(['🗳️',`Achat à valider : ${b.title||b.name||'sans titre'}`,'chantier|materiel']);
+ const du=(D.vh_choreduty||[]).find(x=>x.id===S);if(du&&!du.done&&(du.who||[]).includes(me))o.vie.push(['🧹','C’est ton tour de corvée ce dimanche','vie|corvees']);
+ for(const x of (D.vh_issues||[]).filter(x=>x.status==='open'&&x.urg==='urgent'))o.vie.push(['⚠️',`Problème urgent : ${x.title}`,'vie|problemes']);
+ for(const m of (D.ch_meet||[]).filter(m=>m.status==='sondage'&&!(D.ch_meetans||[]).some(a=>a.meet===m.id&&a.person===me)))o.decider.push(['📆',`Réunion « ${m.title||'sans titre'} » : choisis tes dates`,'decider|reunions']);
+ for(const p of (D.vh_polls||[]).filter(p=>!p.closed&&!(D.vh_pollans||[]).some(a=>a.poll===p.id&&a.person===me)))o.decider.push(['📊',`Sondage : ${p.q}`,'decider|sondages']);
+ for(const v of (D.votes||[]).filter(v=>v.status!=='clos'&&!(D.vote_ans||[]).some(a=>a.vote===v.id&&a.person===me)))o.decider.push(['🗳️',`Vote : ${v.q}`,'decider|votes']);
+ try{for(const x of myQs())o.decider.push(['💬',`${nm(x.by)} te pose une question sur « ${thTitle(x.ref.c,x.ref.id)} »`,'th:'+x.ref.c+'~'+x.ref.id])}catch(_){}
  return o}
+function badges(){const I=badgeItems(),o={};for(const k in I)o[k]=I[k].length;return o}
+const pendHid=new Set();let pendSec='';
+function showPend(){const el=$('#pend');if(!el)return;const t=target(),sec=route.sec,L=(badgeItems()[sec]||[]),key=sec+':'+L.map(x=>x[1]).join('|');
+ if(!L.length||pendHid.has(key)||sec==='accueil'||route.sec==='plus'){el.hidden=true;return}
+ const S=secOf(sec);el.innerHTML=`<div class="ph"><b>🔔 ${L.length===1?'1 chose':L.length+' choses'} pour toi dans ${esc(S?.label||'')}</b><button type="button" class="px" data-pend-x="${esc(key)}" aria-label="Fermer">✕</button></div><ul>${L.slice(0,6).map(x=>`<li><button type="button" class="r" ${x[2].startsWith('th:')?`data-th="${esc(x[2].slice(3))}"`:`data-go="${esc(x[2])}"`} data-pend="1"><span aria-hidden="true">${x[0]}</span><span>${esc(x[1])}</span><span aria-hidden="true">›</span></button></li>`).join('')}</ul>${L.length>6?`<p class="sub">et ${L.length-6} autre${L.length>7?'s':''}</p>`:''}`;el.hidden=false}
+document.addEventListener('click',e=>{const x=e.target.closest('[data-pend-x]');if(x){pendHid.add(x.dataset.pendX);$('#pend').hidden=true;return}if(e.target.closest('[data-pend]'))setTimeout(()=>{$('#pend').hidden=true},0)},true);
 function navHtml(){const B=badges();return SECTIONS.map(s=>{const n=B[s.id]||0;return `<button class="nv${route.sec===s.id?' on':''}" data-sec="${s.id}"${route.sec===s.id?' aria-current="page"':''}${n?` aria-label="${s.label}, ${n} en attente"`:''}><span class="ic">${svg(s.id)}${n?`<i class="nb">${n>9?'9+':n}</i>`:''}</span><span>${s.label}</span></button>`}).join('')}
-function updBadges(){$('#bot').innerHTML=navHtml();$('#side').innerHTML=navHtml()}
+function updBadges(){$('#bot').innerHTML=navHtml();$('#side').innerHTML=navHtml();if(!$('#pend')?.hidden)showPend()}
 function drawNav(){$('#bot').innerHTML=navHtml();$('#side').innerHTML=navHtml();
  const s=secOf(route.sec),subs=s?s.subs:[],ex=EXTRA.find(x=>x[0]===route.sub);
  $('#title').textContent=ex?ex[1]:s?(s.title||s.label):'';
@@ -246,7 +269,7 @@ function target(){if(route.sec==='plus')return EXTRA.find(x=>x[0]===route.sub);c
 function apply(){if(location.hash.startsWith('#fil~')){const [,c0,i0]=location.hash.split('~');history.replaceState(null,'','#accueil');setTimeout(()=>openThread(decodeURIComponent(c0),decodeURIComponent(i0||'')),300)}
  if(location.hash.startsWith('#open:')){const [p0,c0,i0]=location.hash.slice(6).split('~'),u=decodeURIComponent(p0);history.replaceState(null,'','#accueil');openUrl(u,c0&&i0?{c:decodeURIComponent(c0),id:decodeURIComponent(i0)}:null);if(location.hash!=='#accueil')return}
  {const [a0,b0]=location.hash.replace(/^#/,'').split('/'),al=ALIAS[a0+'/'+b0];if(al){if(al[2])segView[al[0]+'/'+al[1]]=al[2];history.replaceState(null,'','#'+al[0]+'/'+al[1])}}
- route=parse(location.hash);if(route.sec!=='plus'&&route.sub)lastSub[route.sec]=route.sub;drawNav();closeAll();
+ route=parse(location.hash);if(route.sec!=='plus'&&route.sub)lastSub[route.sec]=route.sub;drawNav();closeAll();{const ps=route.sec;if(ps!==pendSec){pendSec=ps;showPend()}else if(!$('#pend').hidden)showPend()}
  const t=target(),nat=!!t&&t[2]==='scep';$('#home').classList.toggle('on',!t||nat);
  for(const k in frames)frames[k].classList.toggle('on',!!t&&t[2]===k);
  if(!t||nat){$('#loading').classList.remove('on');renderHome();return}
@@ -295,6 +318,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 function closeAll(){$('#veil').hidden=true;$('#wheel').hidden=true;$('#sheet').hidden=true}
 function sheet(html){const s=$('#sheet');s.innerHTML='<div class="grab"></div>'+html;$('#veil').hidden=false;s.hidden=false;return s}
 
+async function setProfile(patch){const {data:r,error}=await sb.from('kv').select('data').eq('coll','config').eq('id','main').maybeSingle();if(error||!r)throw error||new Error('config');const d=r.data;d.members=(d.members||[]).map(m=>{if(m.id!==me)return m;const n={...m,...patch};if(!n.avatar)delete n.avatar;return n});
+ const {error:e2}=await sb.from('kv').upsert({coll:'config',id:'main',data:d,updated_at:new Date().toISOString()});if(e2)throw e2;cfg=d;try{localStorage.setItem('scep-cfg',JSON.stringify(d))}catch(_){}setAvEl();for(const a in frames)if(ready[a])send(a,{type:'refresh'});renderHome()}
 async function setColor(c){const {data:r,error}=await sb.from('kv').select('data').eq('coll','config').eq('id','main').maybeSingle();if(error||!r)throw error||new Error('config');const d=r.data;d.members=(d.members||[]).map(m=>m.id===me?{...m,color:c}:m);
  const {error:e2}=await sb.from('kv').upsert({coll:'config',id:'main',data:d,updated_at:new Date().toISOString()});if(e2)throw e2;cfg=d;$('#av').style.background=c;renderHome()}
 
@@ -357,7 +382,7 @@ function guide(i){i=i||0;let g=$('#guide');if(!g){g=document.createElement('div'
 
 // ---------- menu Plus
 $('#bWho').onclick=()=>{const s=sheet(`<h2>${esc(nm(me)||'Moi')}</h2><div class="menu">
- <button data-m="color">Ma couleur<small><span class="pn"><i style="--c:${pcol(me)}"></i>pour te reconnaître partout</span></small></button>
+ <button data-m="color">Ma couleur et mon avatar<small>${pname(me)}pour te reconnaître partout</small></button>
  <button data-m="reglages">Réglages<small>appartements, personnes</small></button>
  <button data-m="pw">Mon mot de passe</button>
  ${isAdmin?'<button data-m="pwa">Mots de passe des membres<small>admin</small></button>':''}
@@ -373,7 +398,14 @@ $('#bWho').onclick=()=>{const s=sheet(`<h2>${esc(nm(me)||'Moi')}</h2><div class=
  <p class="sub">Anciennes adresses : <a href="/comptes-hameau/?classic=1" target="_blank">comptes</a> · <a href="/chantier-hameau/?classic=1" target="_blank">chantier</a> · <a href="/vie-hameau/?classic=1" target="_blank">vie</a></p>`);
  storage().then(t=>{const el=$('#stoTxt');if(el)el.textContent=t});
  s.querySelector('.menu').onclick=async e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
-  if(m==='color'){closeAll();const sh=sheet(`<h2>Ma couleur</h2><p class="sub">Elle apparaît à côté de ton prénom : accueil, présences, corvées, tâches.</p><div class="swa">${PAL.map(c=>`<button data-col="${c}" style="--c:${c}" class="${c===pcol(me)?'on':''}" aria-label="Couleur ${c}"></button>`).join('')}</div>`);sh.onclick=async e=>{const b=e.target.closest('[data-col]');if(!b)return;try{await setColor(b.dataset.col);closeAll();toast('Couleur enregistrée')}catch(x){toast('Impossible d’enregistrer la couleur')}};return}
+  if(m==='color'){closeAll();const draw=()=>{const c=pcol(me),a=pav(me),mm=mems().find(x=>x.id===me)||{};const sh=sheet(`<h2>Ma couleur et mon avatar</h2><p class="sub">Ils apparaissent à côté de ton prénom : accueil, présences, corvées, tâches, discussions.</p>
+  <div class="avp"><i style="background:${c}">${esc(a||(mm.name||'?').slice(0,2).toUpperCase())}</i><div>${pname(me)}</div></div>
+  <h3>Couleur</h3><div class="swa">${PAL.map(x=>`<button data-col="${x}" style="--c:${x}" class="${x===c?'on':''}" aria-label="Couleur ${x}"${x===c?' aria-pressed="true"':''}></button>`).join('')}</div>
+  <h3>Avatar</h3><div class="avg">${AVS.map(x=>`<button data-av="${x}" class="${x===a?'on':''}" aria-label="Avatar ${x}"${x===a?' aria-pressed="true"':''}>${x}</button>`).join('')}</div>
+  <div class="avc"><label for="avIn" class="sub" style="margin:0">Ou ton propre emoji :</label><input id="avIn" maxlength="8" value="${esc(a&&!AVS.includes(a)?a:'')}" placeholder="🙂" autocomplete="off"><button class="btn sm" data-avok="1">OK</button></div>
+  <button class="lnk" data-av="">Sans avatar (mes initiales)</button>`);
+  sh.onclick=async e=>{const b=e.target.closest('[data-col],[data-av],[data-avok]');if(!b)return;let patch;if(b.dataset.col)patch={color:b.dataset.col};else if(b.dataset.avok){const v=[...($('#avIn').value.trim())].slice(0,3).join('');if(!v)return toast('Tape un emoji');patch={avatar:v}}else patch={avatar:b.dataset.av};
+   try{await setProfile(patch);draw();toast('Enregistré')}catch(x){toast('Impossible d’enregistrer')}}};draw();return}
   if(m==='reglages'||m==='pw'||m==='pwa')return go('plus','reglages');
   if(m==='historique')return go('plus','historique');
   if(m==='xlsx'||m==='json'){closeAll();exportXlsx(m==='json').catch(x=>toast(x.message||'Échec de la sauvegarde'));return}
@@ -625,7 +657,7 @@ async function start(){let {data:{session}}=await sb.auth.getSession();
  if(!m){try{const {data:g}=await sb.rpc('is_guest');if(g){location.replace('/la-scep/invite/');return}}catch(_){}$('#login').hidden=false;$('#lgErr').textContent=`L’adresse ${email} n’est pas encore dans la liste de la copro. Demande à Alexandre de l’ajouter.`;return}
  me=m.id;myLot=m.lot;try{localStorage.setItem('hameau-me',me)}catch(_){}
  try{if(!D.ch_tasks){const x=JSON.parse(localStorage.getItem('scep-D-'+me)||'null');if(x&&x.ch_tasks)D=x}}catch(_){}
- $('#whoN').textContent=m.name.split(/\s|&/)[0];$('#av').textContent=m.name.slice(0,2).toUpperCase();$('#av').style.background=pcol(me);$('#av').style.color='#fff';
+ $('#whoN').textContent=m.name.split(/\s|&/)[0];setAvEl();
  sb.from('admins').select('email').eq('email',email).maybeSingle().then(({data})=>{isAdmin=!!data}).catch(()=>{});
  apply();
  let fresh=false;try{if(!localStorage.getItem('scep-guide-'+me)){const {data:sn}=await sb.from('kv').select('id').eq('coll','seen').eq('id',session.user.id).maybeSingle();fresh=!sn;if(!fresh)localStorage.setItem('scep-guide-'+me,'1')}}catch(_){}
