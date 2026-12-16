@@ -3,7 +3,7 @@
    Rien n'est envoyé : tout reste dans le navigateur, à part des vraies données. */
 (function(){
 'use strict';
-var RL=window.localStorage,PF='scepdemo:',KEY='scepdemo~db',VER=3;
+var RL=window.localStorage,PF='scepdemo:',KEY='scepdemo~db',VER=4;
 function pk(){var o=[];for(var i=0;i<RL.length;i++){var k=RL.key(i);if(k&&k.indexOf(PF)===0)o.push(k)}return o}
 var FS={getItem:function(k){return RL.getItem(PF+k)},setItem:function(k,v){RL.setItem(PF+k,String(v))},removeItem:function(k){RL.removeItem(PF+k)},
  clear:function(){pk().forEach(function(k){RL.removeItem(k)})},key:function(i){var k=pk()[i];return k?k.slice(PF.length):null},get length(){return pk().length}};
@@ -108,6 +108,10 @@ function seed(){
  R('vh_hist','h2',{title:'Premier week-end tous ensemble',date:dd(-680),text:'On a dormi à neuf dans la grange.',photos:['demo/groupe-1','demo/repas-1'],by:'m-hugo',at:ts(-670)});
  R('vh_hist','h3',{title:'La toiture bâchée avant l’hiver',date:dd(-400),text:'',photos:['demo/toit-1'],by:'m-paul',at:ts(-390)});
  R('vh_hist','h4',{title:'Les combles de Nadia isolés',date:dd(-12),text:'Premier gros chantier terminé !',photos:['demo/combles-1'],by:'m-nadia',at:ts(-11)});
+ R('vh_book','bk1',{name:'Julie',text:'Quel week-end ! Merci pour l’accueil, la raclette et les fous rires sur l’échafaudage. Vivement le prochain.',photo:null,uid:'g-julie',guest:true,at:ts(-9,20)},is(-9,20));
+ R('vh_book','bk2',{name:'Marc',text:'Première fois que je posais du placo… et ça tient ! Bravo à toute la bande.',photo:'demo/groupe-1',uid:'g-marc',guest:true,at:ts(-20,18)},is(-20,18));
+ R('vh_book','bk3',{name:'Nadia',text:'Merci à tous les copains venus nous aider cet automne, on n’y serait jamais arrivés sans vous.',by:'m-nadia',member:true,at:ts(-30,21)},is(-30,21));
+ R('vh_gstays','gs1',{name:'Julie',uid:'g-julie',from:dd(SAT),to:dd(SAT),dep:dd(SUN),note:'J’arrive en train vers 18 h',guest:true,at:ts(-1)},is(-1));
  // quoi de neuf
  var A=function(id,day,h,group,text,url,app,by,extra){var d={group:group,text:text,url:url,app:app,by:by,at:is(day,h)};for(var k in extra||{})d[k]=extra[k];R('activity',id,d,is(day,h))};
  A('a1',-3,9,'Votes','Paul lance un vote : Quel couvreur pour la toiture ?','/comptes-hameau/#votes','comptes','m-paul');
@@ -120,6 +124,7 @@ function seed(){
  A('a8',-1,17,'Tâches','Lou : « Retirer l’ancien sol » (Appart Inès & Malik) → 70 % · Salon presque fini, reste le couloir','/chantier-hameau/#taches','chantier','m-lou');
  A('a9',-1,19,'Dépenses','Nadia a payé « Courses Intermarché » : 84,20 € (quotidien)','/comptes-hameau/#quotidien','comptes','m-nadia');
  A('a10',-4,15,'Réunions','Nadia propose une réunion : Assemblée de fin d’année (3 dates possibles)','/chantier-hameau/#reunions','chantier','m-nadia');
+ A('a12',-1,12,'Séjours','Julie (invité) vient arrivée le '+dd(SAT).slice(8)+'/'+dd(SAT).slice(5,7)+', départ le '+dd(SUN).slice(8)+'/'+dd(SUN).slice(5,7),'/vie-hameau/#presences','chantier','');
  A('a11',-5,9,'Week-ends','Hugo propose un week-end chantier : Week-end placo et sols','/chantier-hameau/#weekends','chantier','m-hugo');
  return {kv:kv,welcome:[],admins:[{email:'lou@demo.lascep.fr'}],push_subs:[],guest_codes:[{code:'418205',label:'Les parents de Hugo',by:'m-hugo',used:1,expires:ts(25)}],guests:[]};
 }
@@ -227,9 +232,13 @@ if(window.top!==window||!/^\/la-scep\/?$/.test(location.pathname))return;
 var ST=[
  ['accueil','Bienvenue dans la démo','Tout est inventé ici : un hameau fictif, huit habitants et quelques mois de chantier. Tu joues Lou, qui vit dans l’appart Lou & Sam. Ce que tu fais reste sur ton appareil : clique partout, rien ne casse.'],
  ['accueil','Les cinq parties','La barre de navigation mène à l’Accueil, à l’Argent, au Chantier, à la Vie et à Décider. La partie ouverte est surlignée, et une pastille rouge signale ce qui attend ta réponse.',{top:'#bot:not([hidden]),#side'}],
- ['accueil','L’accueil, pour toi','Ton solde, tes tâches, la semaine à venir. Dans « Attend ma réponse », Lou n’a pas encore voté pour le couvreur ni répondu au sondage : on peut répondre directement d’ici.',{txt:'Attend ma réponse'}],
+ ['accueil','Le résumé du jour','En haut de l’accueil, l’appli dit combien de choses t’attendent. Touche une pastille (urgence, réponses, tâches, solde) pour aller directement à la bonne carte. Pendant un week-end chantier, une carte « Aujourd’hui sur le chantier » apparaît aussi : qui est là, les tâches du week-end, qui cuisine ce soir.',{top:'.hello'}],
+ ['accueil','Répondre sans chercher','Les urgences restent toujours en haut. Dans « Attend ma réponse », Lou n’a pas encore voté pour le couvreur ni répondu au sondage : on peut répondre directement d’ici, sans changer de page.',{txt:'Attend ma réponse'}],
  ['accueil','Annoncer sa venue','La carte du week-end permet de dire en deux gestes quel jour tu arrives, quand tu repars et si tu viens avec des invités.',{txt:'week-end'}],
- ['accueil','Le bouton +','Il ajoute n’importe quoi depuis n’importe où : une dépense, des courses, une tâche, une photo du chantier, une présence, une réunion.',{top:'#fab'}],
+ ['accueil','Le bouton +','Il ajoute n’importe quoi depuis n’importe où : une dépense, des courses, une tâche, une présence, une réunion. Pour une photo, ton téléphone te laisse choisir : en prendre une ou en reprendre dans ta galerie.',{top:'#fab'}],
+ ['accueil','La dernière photo','La photo la plus récente du chantier s’affiche en grand. Touche-la pour voir toutes les photos, de la plus récente à la plus ancienne.',{top:'#hc-photo'}],
+ ['accueil','Ton accueil, à ta façon','Tout en bas, « Personnaliser l’accueil » : choisis les cartes à afficher et leur ordre. Ça ne change rien pour les autres.',{top:'[data-hp]'}],
+ ['accueil','Actualiser','Sur téléphone, tire n’importe quelle page vers le bas depuis tout en haut : une flèche apparaît, et la page se recharge quand tu lâches.'],
  ['accueil','Quoi de neuf et recherche','La cloche résume tout ce qui s’est passé depuis ta dernière visite, rangé par rubrique. La loupe cherche partout : une dépense, une tâche, un artisan, une décision.',{top:'#bBell'}],
  ['argent/soldes','Qui doit quoi','Le solde de chacun et de chaque appartement. Positif : on te doit de l’argent. « Qui doit quoi » calcule le plus petit nombre de virements pour tout équilibrer.'],
  ['argent/quotidien','Les dépenses du quotidien','Courses, repas, gaz : partagés à parts égales entre les personnes cochées. Les habitués sont cochés d’office, Jules (occasionnel) ne l’est pas. Ajoute une dépense et regarde les soldes bouger.'],
@@ -244,12 +253,14 @@ var ST=[
  ['vie/repas','Repas et courses','On se propose pour cuisiner, on note le menu, et la liste de courses se remplit au fil de la semaine.'],
  ['vie/corvees','Les corvées du dimanche','Un binôme fait toutes les corvées du dimanche. L’appli le choisit parmi les présents, en tournant pour que tout le monde y passe.'],
  ['vie/problemes','Signaler un problème','Une fuite, une panne : on le signale avec une photo, tout le monde est prévenu, et on voit qui s’en occupe jusqu’à la réparation.'],
+ ['vie/livre','Le livre d’or','Les mots laissés par les invités depuis leur espace, et les vôtres. Un souvenir, un merci, une anecdote du chantier.'],
  ['vie/histoire','L’histoire du hameau','Les grandes étapes du projet en photos. Le diaporama est fait pour montrer le hameau aux visiteurs : essaie-le.',{app:'vie',sel:'[data-a="histshow"]'}],
  ['decider/sondages','Les sondages','Pour les petites questions du quotidien : une personne, une voix. Pizza ou raclette samedi soir ?'],
  ['decider/votes','Les votes aux tantièmes','Pour les décisions de la copro : chaque voix pèse les tantièmes de son appartement. On peut changer d’avis jusqu’à la clôture.'],
  ['decider/reunions','Les réunions','On propose plusieurs dates, chacun dit ce qui lui convient, et le compte rendu alimente le registre des décisions.'],
  ['decider/decisions','Le registre des décisions','Toutes les décisions au même endroit. Quand on en écrit une nouvelle, l’appli rappelle ce qui a déjà été décidé sur le même sujet.'],
- ['vie/invites','Les invités','Un code à 6 chiffres ouvre aux invités un espace simple : la fiche d’accueil, les photos, les tâches faciles, les courses et le covoiturage.'],
+ ['vie/invites','Les invités','Un code à 6 chiffres ouvre aux invités un espace simple : la fiche d’accueil, les photos et les avant / après, les tâches faciles, le livre d’or, les courses et le covoiturage.'],
+ ['vie/presences','Quand les invités viennent','Les invités annoncent eux-mêmes leur venue depuis leur espace. Ici, Julie vient ce week-end : elle apparaît avec la mention « invité » dans le calendrier, les lits, les repas et sur l’accueil.',{app:'vie',sel:'tr.gst'}],
  ['accueil','Le menu Plus','En touchant ton prénom : les réglages, ta couleur, les notifications et les sauvegardes Excel de toutes les données.',{top:'#bWho'}],
  ['accueil','À toi de jouer','La visite est finie. Ajoute une dépense, coche une étape, signale un problème : rien ne quitte ton appareil. Le bandeau « Démo » en haut permet de relancer la visite, de tout remettre à zéro ou de quitter la démo.']];
 var CSS='.dmB{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:2100;display:flex;gap:4px;align-items:center;background:#e8893a;color:#2a1405;border-radius:20px;padding:3px 4px 3px 12px;font:700 13px/1 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2)}.dmB button{border:0;background:rgba(255,255,255,.55);color:#2a1405;border-radius:16px;padding:6px 10px;font:600 12px system-ui,sans-serif;cursor:pointer}'+
