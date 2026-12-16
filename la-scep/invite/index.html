@@ -33,6 +33,8 @@ nav.bot button{height:64px;border:0;background:none;font-size:12px;font-weight:7
 nav.bot button.on{color:var(--acc)}
 nav.bot svg{width:22px;height:22px}
 .frise{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scroll-snap-type:x proximity}
+.cmps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}.cmps figure{margin:0}.cmps figcaption{font-size:14px;margin-top:6px}
+.cmp{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:12px;background:var(--soft);--p:50%;touch-action:pan-y}.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}.cmp .top{position:absolute;inset:0;clip-path:inset(0 0 0 var(--p))}.cmp .bar{position:absolute;top:0;bottom:0;left:var(--p);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.5);pointer-events:none}.cmp .lb{position:absolute;top:8px;font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:999px;pointer-events:none}.cmp .lb.l{left:8px}.cmp .lb.r{right:8px}.cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
 .frise img,.ph0{flex:none;width:140px;height:110px;object-fit:cover;border-radius:10px;background:var(--soft);scroll-snap-align:start}
 .zone{border-top:1px solid var(--line);padding:10px 0}
 .zone>button{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:4px 0;min-height:44px}
@@ -58,6 +60,7 @@ nav.bot svg{width:22px;height:22px}
 <input type="file" id="file" accept="image/*" multiple hidden>
 <button class="fab" id="fab" aria-label="Ajouter une photo" hidden>+</button>
 <div class="toast" id="toast" role="status"></div>
+<script src="/scep-ptr.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="/comptes-hameau/config.js"></script>
 <script>
@@ -86,7 +89,8 @@ async function joinView(msg){$('#nav').hidden=true;$('#fab').hidden=true;$('#out
 function nav(){$('#nav').hidden=false;$('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${tab===k?'on':''}" data-t="${k}"${tab===k?' aria-current="page"':''}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${l}</button>`).join('');$('#fab').hidden=tab!=='p'}
 $('#nav').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;render();scrollTo(0,0)};
 
-function allPhotos(){const o=[];for(const t of D.tasks||[])for(const p of t.photos||[])o.push({p:p?.p||p,d:t.end||t.start||'',l:t.title});for(const x of D.logs||[])for(const p of x.photos||[])o.push({p:p?.p||p,d:x.date||'',l:x.text||''});return o.filter(x=>typeof x.p==='string')}
+const pdc=t=>{const d=t.end||t.start||'',n=new Date(),td=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');return d&&d>td?td:d};
+function allPhotos(){const o=[];for(const t of D.tasks||[])for(const p of t.photos||[])o.push({p:p?.p||p,d:(p&&p.d)||pdc(t),l:t.title});for(const x of D.logs||[])for(const p of x.photos||[])o.push({p:p?.p||p,d:x.date||'',l:x.text||''});return o.filter(x=>typeof x.p==='string')}
 async function signed(paths){const need=[...new Set(paths)].filter(p=>!urls[p]);for(let i=0;i<need.length;i+=100){const {data}=await sb.storage.from('tickets').createSignedUrls(need.slice(i,i+100),3600);(data||[]).forEach(r=>{if(r.signedUrl)urls[r.path]=r.signedUrl})}
  document.querySelectorAll('img[data-p]').forEach(i=>{if(urls[i.dataset.p])i.src=urls[i.dataset.p]})}
 const monday=d=>{const x=new Date(d+'T12:00'),w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return x.toISOString().slice(0,10)};
@@ -97,9 +101,10 @@ function render(){nav();const m=$('#m');let h='';
   h=`<section class="card"><h2>${esc(w.titre||'Bienvenue au hameau')}</h2><p class="t">${esc(w.intro||'')}</p><p class="sub">Bonjour ${esc(D.me)} ! Ici tu peux voir les photos du chantier, ce qui avance, aider en cochant ce que tu as fait, ajouter des courses et monter dans un covoiturage.</p></section>`+
    S.filter(([x])=>w[x]||(x==='venir'&&w.maps)).map(([x,i,t])=>`<section class="card"><h3><span aria-hidden="true">${i}</span> ${t}</h3><p class="t">${link(w[x]||'')}</p>${x==='venir'&&/^https:\/\//.test(w.maps||'')?`<p><a class="btn" href="${esc(w.maps)}" target="_blank" rel="noopener">Ouvrir l’itinéraire</a></p>`:''}</section>`).join('')}
  else if(tab==='p'){const ph=allPhotos(),G={};for(const x of ph){const we=(D.we||[]).find(w=>x.d&&addD(w.start,-1)<=x.d&&x.d<=addD(w.end||w.start,1));const k=we?'w'+we.id:x.d?'s'+monday(x.d):'z';(G[k]??={t:we?we.title+' · '+fd(we.start):x.d?'Semaine du '+fd(monday(x.d),{day:'numeric',month:'long'}):'Sans date',d:we?we.start:x.d||'',l:[]}).l.push(x)}
-  const gs=Object.values(G).sort((a,b)=>(b.d||'').localeCompare(a.d||''));
-  h=`<section class="card"><h2>Avancement en photos</h2><p class="sub">${ph.length} photo${ph.length>1?'s':''}. Touche + pour ajouter les tiennes.</p></section>`+(gs.length?gs.map(g=>`<section class="card"><h3>${esc(g.t)}</h3><p class="sub">${g.l.length} photo${g.l.length>1?'s':''}</p><div class="frise">${g.l.map(x=>`<img data-p="${esc(x.p)}" alt="${esc(x.l)}" loading="lazy">`).join('')}</div></section>`).join(''):'<p class="sub">Pas encore de photos.</p>');
-  setTimeout(()=>signed(ph.map(x=>x.p)),0)}
+  const gs=Object.values(G).sort((a,b)=>(b.d||'').localeCompare(a.d||''));gs.forEach(g=>{g.l=g.l.map((x,i)=>({...x,_i:i})).sort((a,b)=>(b.d||'').localeCompare(a.d||'')||b._i-a._i)});
+  const BA=(D.tasks||[]).map(t=>{const P=t.photos||[];let p=null;if(t.ba&&t.ba.a&&t.ba.b&&t.ba.a!==t.ba.b)p=[t.ba.a,t.ba.b];else{const a=P.find(x=>x?.k==='avant'),b=[...P].reverse().find(x=>x?.k==='après');if(a&&b)p=[a.p,b.p]}return p?{t,p}:null}).filter(Boolean);
+  h=`<section class="card"><h2>Avancement en photos</h2><p class="sub">${ph.length} photo${ph.length>1?'s':''}, de la plus récente à la plus ancienne. Touche + pour ajouter les tiennes.</p></section>`+(BA.length?`<section class="card"><h2>Avant / après</h2><p class="sub">Fais glisser sur la photo pour comparer.</p><div class="cmps">${BA.map(x=>`<figure><div class="cmp" style="--p:50%"><img data-p="${esc(x.p[0])}" alt="Avant : ${esc(x.t.title)}"><div class="top"><img data-p="${esc(x.p[1])}" alt="Après : ${esc(x.t.title)}"></div><span class="bar" aria-hidden="true"></span><span class="lb l">Avant</span><span class="lb r">Après</span><input type="range" min="0" max="100" value="50" aria-label="Glisser pour comparer avant et après"></div><figcaption>${esc(x.t.title)}</figcaption></figure>`).join('')}</div></section>`:'')+(gs.length?gs.map(g=>`<section class="card"><h3>${esc(g.t)}</h3><p class="sub">${g.l.length} photo${g.l.length>1?'s':''}</p><div class="frise">${g.l.map(x=>`<img data-p="${esc(x.p)}" alt="${esc(x.l)}" loading="lazy">`).join('')}</div></section>`).join(''):'<p class="sub">Pas encore de photos.</p>');
+  setTimeout(()=>signed([...ph.map(x=>x.p),...BA.flatMap(x=>x.p)]),0)}
  else if(tab==='c'){const T=D.tasks||[],mn=id=>(D.members||[]).find(m=>m.id===id)?.name||'';
   h=`<section class="card"><h2>Plan du hameau</h2><p class="sub">Touche une partie du hameau pour voir ses tâches. Si tu as aidé, coche les cases de ce que tu as fait.</p></section>`;
   {const E=T.filter(t=>t.easy&&t.status!=='done'&&ZONES.some(z=>z[0]===t.zone));if(E.length)h+=`<section class="card"><h2>Envie de donner un coup de main ?</h2><p class="sub">Des tâches faciles, sans expérience particulière.</p>${E.map(t=>{const cs=t.checks||[];return `<div class="task"><b>${esc(t.title)}</b> <span class="pill">${esc((ZONES.find(z=>z[0]===t.zone)||[])[1]||'')}</span>${cs.length?`<div class="cks">${cs.map((c,i)=>`<button class="ck${c.d?' on':''}" data-ck="${esc(t.id)}" data-i="${i}" aria-pressed="${!!c.d}"><span aria-hidden="true">${c.d?'☑':'☐'}</span>${esc(c.t)}</button>`).join('')}</div>`:''}</div>`}).join('')}</section>`}
@@ -132,6 +137,8 @@ async function start(){const {data:{session}}=await sb.auth.getSession();if(!ses
  const {data:mem}=await sb.rpc('is_member');if(mem){location.replace('/la-scep/');return}
  $('#out').hidden=false;if(!await load()){await sb.auth.signOut();joinView('Ton accès invité a été retiré ou n’existe plus. Demande un nouveau code.')}}
 start();
+
+document.addEventListener('input',e=>{const c=e.target.closest?.('.cmp');if(c&&e.target.type==='range')c.style.setProperty('--p',e.target.value+'%')});
 </script>
 </body>
 </html>
