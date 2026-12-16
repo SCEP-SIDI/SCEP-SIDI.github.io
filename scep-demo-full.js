@@ -3,7 +3,7 @@
    Rien n'est envoyé : tout reste dans le navigateur, à part des vraies données. */
 (function(){
 'use strict';
-var RL=window.localStorage,PF='scepdemo:',KEY='scepdemo~db',VER=5;
+var RL=window.localStorage,PF='scepdemo:',KEY='scepdemo~db',VER=6;
 function pk(){var o=[];for(var i=0;i<RL.length;i++){var k=RL.key(i);if(k&&k.indexOf(PF)===0)o.push(k)}return o}
 var FS={getItem:function(k){return RL.getItem(PF+k)},setItem:function(k,v){RL.setItem(PF+k,String(v))},removeItem:function(k){RL.removeItem(PF+k)},
  clear:function(){pk().forEach(function(k){RL.removeItem(k)})},key:function(i){var k=pk()[i];return k?k.slice(PF.length):null},get length(){return pk().length}};
@@ -24,7 +24,7 @@ function seed(){
  var kv=[],R=function(c,id,d,u){kv.push({coll:c,id:id,data:d,updated_at:u||is(-1)})};
  var M=[['m-lou','Lou','l-ls'],['m-sam','Sam','l-ls'],['m-nadia','Nadia','l-nadia'],['m-hugo','Hugo','l-hugo'],['m-paul','Paul','l-paul'],['m-ines','Inès','l-im'],['m-malik','Malik','l-im'],['m-zoe','Zoé','l-zoe'],['m-jules','Jules','l-hugo']];
  R('config','main',{lots:[{id:'l-nadia',name:'Nadia',tant:150},{id:'l-hugo',name:'Hugo',tant:170},{id:'l-paul',name:'Paul',tant:140},{id:'l-ls',name:'Lou & Sam',tant:215},{id:'l-im',name:'Inès & Malik',tant:190,sep:true},{id:'l-zoe',name:'Zoé',tant:135}],
-  members:M.map(function(m){var o={id:m[0],name:m[1],lot:m[2],email:m[0]==='m-lou'?'lou@demo.lascep.fr':m[1].toLowerCase().replace('è','e').replace('é','e')+'@demo.lascep.fr'};if(m[0]==='m-jules')o.occ=true;return o}),
+  members:M.map(function(m){var o={id:m[0],name:m[1],lot:m[2],email:m[0]==='m-lou'?'lou@demo.lascep.fr':m[1].toLowerCase().replace('è','e').replace('é','e')+'@demo.lascep.fr'};if(m[0]==='m-jules')o.occ=true;var AV={'m-sam':'🦊','m-nadia':'🌻','m-hugo':'🛠️','m-ines':'🦉','m-zoe':'🚲'};if(AV[m[0]])o.avatar=AV[m[0]];return o}),
   periods:{quotidien:'pq-1',charges:'pc-1',travaux:'pt-1'},chargesRule:'nouveau'},is(-90));
  R('seen','demo-lou',{at:is(-4)},is(-4));
  R('reminders','main',{on:true,min:5000,days:14,seen:{}});
@@ -232,7 +232,7 @@ function art(path){var k=(String(path).split('/').pop()||'').split('-')[0],r=rnd
 if(window.top!==window||!/^\/la-scep\/?$/.test(location.pathname))return;
 var ST=[
  ['accueil','Bienvenue dans la démo','Tout est inventé ici : un hameau fictif, huit habitants et quelques mois de chantier. Tu joues Lou, qui vit dans l’appart Lou & Sam. Ce que tu fais reste sur ton appareil : clique partout, rien ne casse.'],
- ['accueil','Les cinq parties','La barre de navigation mène à l’Accueil, à l’Argent, au Chantier, à la Vie et à Décider. La partie ouverte est surlignée, et une pastille rouge signale ce qui attend ta réponse.',{top:'#bot:not([hidden]),#side'}],
+ ['accueil','Les cinq parties','La barre de navigation mène à l’Accueil, à l’Argent, au Chantier, à la Vie et à Décider. La partie ouverte est surlignée, et une pastille rouge compte ce qui attend ta réponse. En entrant dans la rubrique, une carte liste ces choses une par une : touche-en une pour y aller.',{top:'#bot:not([hidden]),#side'}],
  ['accueil','Le résumé du jour','En haut de l’accueil, l’appli dit combien de choses t’attendent. Touche une pastille (urgence, réponses, tâches, solde) pour aller directement à la bonne carte. Pendant un week-end chantier, une carte « Aujourd’hui sur le chantier » apparaît aussi : qui est là, les tâches du week-end, qui cuisine ce soir.',{top:'.hello'}],
  ['accueil','Répondre sans chercher','Les urgences restent toujours en haut. Dans « Attend ma réponse », Lou n’a pas encore voté pour le couvreur ni répondu au sondage : on peut répondre directement d’ici, sans changer de page.',{txt:'Attend ma réponse'}],
  ['accueil','Annoncer sa venue','La carte du week-end permet de dire en deux gestes quel jour tu arrives, quand tu repars et si tu viens avec des invités.',{txt:'week-end'}],
@@ -264,7 +264,7 @@ var ST=[
  ['decider/decisions','Le registre des décisions','Toutes les décisions au même endroit. Quand on en écrit une nouvelle, l’appli rappelle ce qui a déjà été décidé sur le même sujet.'],
  ['vie/invites','Les invités','Un code à 6 chiffres ouvre aux invités un espace simple : la fiche d’accueil, les photos et les avant / après, les tâches faciles, le livre d’or, les courses et le covoiturage.'],
  ['vie/presences','Quand les invités viennent','Les invités annoncent eux-mêmes leur venue depuis leur espace. Ici, Julie vient ce week-end : elle apparaît avec la mention « invité » dans le calendrier, les lits, les repas et sur l’accueil.',{app:'vie',sel:'tr.gst'}],
- ['accueil','Le menu Plus','En touchant ton prénom : les réglages, ta couleur, les notifications et les sauvegardes Excel de toutes les données.',{top:'#bWho'}],
+ ['accueil','Le menu Plus','En touchant ton prénom : les réglages, ta couleur et ton avatar (une cinquantaine au choix, ou ton propre emoji), les notifications et les sauvegardes Excel de toutes les données.',{top:'#bWho'}],
  ['accueil','À toi de jouer','La visite est finie. Ajoute une dépense, coche une étape, signale un problème : rien ne quitte ton appareil. Le bandeau « Démo » en haut permet de relancer la visite, de tout remettre à zéro ou de quitter la démo.']];
 var CSS='.dmB{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:2100;display:flex;gap:4px;align-items:center;background:#e8893a;color:#2a1405;border-radius:20px;padding:3px 4px 3px 12px;font:700 13px/1 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2)}.dmB button{border:0;background:rgba(255,255,255,.55);color:#2a1405;border-radius:16px;padding:6px 10px;font:600 12px system-ui,sans-serif;cursor:pointer}'+
  '.dmM{position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:2101;background:#fff;color:#1b2226;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:6px;display:grid;min-width:230px}.dmM button{border:0;background:none;text-align:left;padding:12px 14px;font:15px system-ui,sans-serif;border-radius:10px;cursor:pointer;color:inherit}.dmM button:hover{background:#f1f4f5}'+
