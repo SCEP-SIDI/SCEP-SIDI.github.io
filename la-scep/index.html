@@ -45,6 +45,8 @@ body.has-seg .stage{top:calc(var(--topH) + var(--subH) + 42px + env(safe-area-in
 .loading.on{display:flex}
 .grid{display:grid;gap:14px;max-width:1100px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.cm{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px;max-height:46vh;overflow-y:auto}.cm li{background:var(--soft);border-radius:14px;padding:10px 12px;max-width:88%}.cm li.me{justify-self:end;background:color-mix(in srgb,var(--acc) 14%,var(--card))}.cm .ch{display:flex;gap:8px;align-items:baseline;justify-content:space-between}.cm .ch small{color:var(--mute);font-size:12px}.cm p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.cm .cdel{font-size:12px;padding:4px 0 0}.mt{color:var(--acc)}
+#cmf{display:grid;gap:8px}#cmf textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:var(--card);color:var(--ink);resize:vertical}.tagr{display:flex;gap:6px;overflow-x:auto;align-items:center;padding-bottom:2px}.tagr .sub{flex:none;margin:0;white-space:nowrap}.tagr button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;font:inherit;font-size:13px}
 .hello{grid-column:1/-1;padding:4px 2px 2px}.hello h2{margin:0;font-size:26px;font-weight:800}.hello p{margin:2px 0 0;color:var(--mute);font-size:16px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:40px}.chip.u{background:var(--warn);border-color:var(--warn);color:#fff}.chip.w{color:var(--warn)}
 .big3{font-size:24px;font-weight:800;margin:0}.sl{display:flex;align-items:center;justify-content:space-between;gap:12px}.btn.sm{width:auto;height:40px;padding:0 16px;font-size:15px}.btn.sm.g{background:var(--soft);color:var(--ink)}
@@ -184,7 +186,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CFG=window.HAMEAU||{};
 const sb=window.supabase.createClient(CFG.url,CFG.key);
-const SV='19';
+const SV='20';
 const APPS={comptes:'/comptes-hameau/',chantier:'/chantier-hameau/',vie:'/vie-hameau/'};
 const IC={
  accueil:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -198,7 +200,7 @@ const SECTIONS=[
  {id:'argent',label:'Argent',subs:[['soldes','Soldes','comptes','bilan'],['depenses','Dépenses','comptes','depenses',[['depenses','Tout'],['quotidien','Quotidien'],['travaux','Travaux'],['charges','Charges']]],['budget','Budget','comptes','budget']]},
  {id:'chantier',label:'Chantier',subs:[['taches','Tâches','chantier','taches'],['planning','Planning','chantier','planning',[['planning','Planning'],['weekends','Week-ends']]],['photos','Photos et journal','chantier','photos',[['photos','Photos'],['journal','Journal']]],['materiel','Matériel','chantier','materiel'],['artisans','Artisans','vie','artisans']]},
  {id:'vie',label:'Vie',subs:[['presences','Présences','vie','calendrier'],['repas','Repas et courses','vie','repas'],['corvees','Corvées','vie','corvees'],['problemes','Problèmes','vie','problemes'],['autres','Autres','vie','trajets',[['trajets','Covoiturage'],['documents','Documents'],['histoire','Histoire'],['livre','Livre d’or'],['accueil','Fiche invités']]]]},
- {id:'decider',label:'Décider',subs:[['sondages','Sondages','vie','sondages'],['reunions','Réunions','chantier','reunions'],['votes','Votes','comptes','votes'],['decisions','Décisions','vie','decisions']]}];
+ {id:'decider',label:'Décider',subs:[['sondages','Sondages','vie','sondages'],['reunions','Réunions','chantier','reunions'],['votes','Votes','comptes','votes'],['decisions','Décisions','vie','decisions'],['discussions','Discussions','scep','discussions']]}];
 const EXTRA=[['reglages','Réglages','comptes','reglages'],['historique','Historique des remises à zéro','comptes','historique']];
 const secOf=id=>SECTIONS.find(s=>s.id===id);
 const ALIAS={'argent/quotidien':['argent','depenses','quotidien'],'argent/travaux':['argent','depenses','travaux'],'argent/charges':['argent','depenses','charges'],'argent/materiel':['chantier','materiel'],'argent/appels':['argent','soldes'],'argent/stocks':['vie','repas'],'argent/outils':['chantier','materiel'],'chantier/weekends':['chantier','planning','weekends'],'chantier/journal':['chantier','photos','journal'],'chantier/zones':['chantier','taches'],'vie/covoit':['vie','autres','trajets'],'vie/documents':['vie','autres','documents'],'vie/invites':['vie','autres','accueil'],'vie/histoire':['vie','autres','histoire'],'vie/livre':['vie','autres','livre'],'vie/artisans':['chantier','artisans']};
@@ -239,15 +241,16 @@ function parse(h){const [a,b]=(h||'').replace(/^#/,'').split('/');if(a==='plus')
 function go(sec,sub,opt){const al=ALIAS[sec+'/'+sub];if(al){sec=al[0];sub=al[1];if(al[2])segView[sec+'/'+sub]=al[2]}const h='#'+sec+(sub?'/'+sub:'');if(location.hash!==h)location.hash=h;else apply(opt)}
 addEventListener('hashchange',()=>apply());
 function target(){if(route.sec==='plus')return EXTRA.find(x=>x[0]===route.sub);const s=secOf(route.sec);return s?.subs.find(x=>x[0]===route.sub)}
-function apply(){if(location.hash.startsWith('#open:')){const [p0,c0,i0]=location.hash.slice(6).split('~'),u=decodeURIComponent(p0);history.replaceState(null,'','#accueil');openUrl(u,c0&&i0?{c:decodeURIComponent(c0),id:decodeURIComponent(i0)}:null);if(location.hash!=='#accueil')return}
+function apply(){if(location.hash.startsWith('#fil~')){const [,c0,i0]=location.hash.split('~');history.replaceState(null,'','#accueil');setTimeout(()=>openThread(decodeURIComponent(c0),decodeURIComponent(i0||'')),300)}
+ if(location.hash.startsWith('#open:')){const [p0,c0,i0]=location.hash.slice(6).split('~'),u=decodeURIComponent(p0);history.replaceState(null,'','#accueil');openUrl(u,c0&&i0?{c:decodeURIComponent(c0),id:decodeURIComponent(i0)}:null);if(location.hash!=='#accueil')return}
  {const [a0,b0]=location.hash.replace(/^#/,'').split('/'),al=ALIAS[a0+'/'+b0];if(al){if(al[2])segView[al[0]+'/'+al[1]]=al[2];history.replaceState(null,'','#'+al[0]+'/'+al[1])}}
  route=parse(location.hash);if(route.sec!=='plus'&&route.sub)lastSub[route.sec]=route.sub;drawNav();closeAll();
- const t=target();$('#home').classList.toggle('on',!t);
+ const t=target(),nat=!!t&&t[2]==='scep';$('#home').classList.toggle('on',!t||nat);
  for(const k in frames)frames[k].classList.toggle('on',!!t&&t[2]===k);
- if(!t){$('#loading').classList.remove('on');renderHome();return}
+ if(!t||nat){$('#loading').classList.remove('on');renderHome();return}
  const f=frame(t[2]);send(t[2],{type:'go',view:t[4]?(segView[segKey()]||t[3]):t[3]});$('#loading').classList.toggle('on',!ready[t[2]])}
 function frame(app){if(frames[app])return frames[app];const f=document.createElement('iframe');f.title=app;f.src=APPS[app]+'?scep='+SV+(target()?.[2]===app?'#'+target()[3]:'');if(target()?.[2]===app)f.classList.add('on');
- f.addEventListener('load',()=>{setTimeout(()=>{ready[app]=true;flush(app);if(target()?.[2]===app)$('#loading').classList.remove('on')},500)});
+ f.addEventListener('load',()=>{setTimeout(()=>{ready[app]=true;flush(app);send(app,{type:'tcounts',m:tcMap()});if(target()?.[2]===app)$('#loading').classList.remove('on')},500)});
  $('#stage').appendChild(f);frames[app]=f;return f}
 function send(app,msg){if(!ready[app]){(pending[app]??=[]).push(msg);frame(app);return}msg.scep=1;try{frames[app].contentWindow.postMessage(msg,location.origin)}catch(_){}}
 function flush(app){const l=pending[app]||[];pending[app]=[];l.forEach(m=>send(app,m))}
@@ -255,11 +258,12 @@ addEventListener('message',e=>{if(e.origin!==location.origin||!e.data?.scep)retu
  if(d.type==='view'){const t=target();if(t&&t[2]===d.app&&t[4]&&t[4].some(v=>v[0]===d.view)){if(segView[segKey()]!==d.view){segView[segKey()]=d.view;drawNav()}return}
   if(t&&t[2]===d.app&&d.view&&d.view!==t[3]){const m=findSub(d.app,d.view);if(m&&m[2])segView[m[0]+'/'+m[1]]=m[2];if(m&&!(m[0]===route.sec&&m[1]===route.sub))history.replaceState(null,'','#'+m[0]+'/'+m[1]),route={sec:m[0],sub:m[1]},drawNav()}}
  if(d.type==='open')openUrl(d.url);
+ if(d.type==='thread'){openThread(d.c,d.id);return}
  if(d.type==='fab')fabL[d.app]={label:d.label,view:d.view};
  if(d.type==='modal')document.body.classList.toggle('modal',!!d.open);
  if(d.type==='state'&&stateCb[d.id]){stateCb[d.id](d.data);delete stateCb[d.id]}});
 function findSub(app,view){for(const s of SECTIONS)for(const x of s.subs)if(x[2]===app&&(x[3]===view||(x[4]||[]).some(v=>v[0]===view)))return [s.id,x[0],x[3]===view?'':view];const ex=EXTRA.find(x=>x[2]===app&&x[3]===view);return ex?['plus',ex[0]]:null}
-function openUrl(url,ref){if(/[?&]demo=1/.test(url||'')){window.open('/la-scep/?demo=1','_blank','noopener');return}const m=/^\/(comptes|chantier|vie)-hameau\/?#?([a-z]*)/.exec(url||'');if(!m){if(/^\/la-scep/.test(url||''))location.hash=(url.split('#')[1]||'');return}
+function openUrl(url,ref){{const fm=/^\/la-scep\/#fil~([^~]+)~(.+)$/.exec(url||'');if(fm){openThread(decodeURIComponent(fm[1]),decodeURIComponent(fm[2]));return}}if(/[?&]demo=1/.test(url||'')){window.open('/la-scep/?demo=1','_blank','noopener');return}const m=/^\/(comptes|chantier|vie)-hameau\/?#?([a-z]*)/.exec(url||'');if(!m){if(/^\/la-scep/.test(url||''))location.hash=(url.split('#')[1]||'');return}
  const r=findSub(m[1],m[2])||findSub(m[1],{comptes:'bilan',chantier:'taches',vie:'calendrier'}[m[1]]);if(r){if(r[2])segView[r[0]+'/'+r[1]]=r[2];else delete segView[r[0]+'/'+r[1]];go(r[0],r[1]);if(ref&&ref.c&&ref.id)send(m[1],{type:'add',what:'open',opt:ref})}}
 const stateCb={};let sid=0;
 function askState(){return new Promise(res=>{const id=++sid;stateCb[id]=res;send('comptes',{type:'state',id});setTimeout(()=>{if(stateCb[id]){delete stateCb[id];res(null)}},6000)})}
@@ -389,14 +393,14 @@ function index(){const o=[],add=(k,t,m,go,c)=>o.push({k,t,m,go,c,s:norm(t+' '+m)
  return o.filter(x=>x.t)}
 
 // ---------- données pour l'accueil et la recherche
-const COLLS=['vh_polls','vh_pollans','expenses','ch_tasks','vh_chores','votes','vote_ans','ch_meet','ch_meetans','ch_we','ch_wereg','ch_dispo','vh_stays','vh_meals','vh_rides','vh_docs','vh_pros','vh_dec','vh_stock','ch_mat','vh_choreduty','vh_issues','ch_buy','ch_buyans','nudge','vh_hist','vh_book','homeprefs','ch_log','vh_gstays'];
-async function load(){const {data,error}=await sb.from('kv').select('coll,id,data').in('coll',COLLS);if(error){const o={};for(const c of COLLS){try{o[c]=(JSON.parse(localStorage.getItem('hameau-kv-'+c)||'[]')).map(([id,d])=>({id,...d}))}catch(_){o[c]=[]}}D={...D,...o};if(route.sec==='accueil')renderHome();return}
- const o={};for(const c of COLLS)o[c]=[];for(const r of data||[])o[r.coll].push({id:r.id,...r.data});D={...D,...o};updBadges();if(route.sec==='accueil')renderHome()}
+const COLLS=['vh_polls','vh_pollans','expenses','ch_tasks','vh_chores','votes','vote_ans','ch_meet','ch_meetans','ch_we','ch_wereg','ch_dispo','vh_stays','vh_meals','vh_rides','vh_docs','vh_pros','vh_dec','vh_stock','ch_mat','vh_choreduty','vh_issues','ch_buy','ch_buyans','nudge','vh_hist','vh_book','homeprefs','ch_log','vh_gstays','comments','cread'];
+async function load(){const {data,error}=await sb.from('kv').select('coll,id,data').in('coll',COLLS);if(error){const o={};for(const c of COLLS){try{o[c]=(JSON.parse(localStorage.getItem('hameau-kv-'+c)||'[]')).map(([id,d])=>({id,...d}))}catch(_){o[c]=[]}}D={...D,...o};if(route.sec==='accueil'||target()?.[2]==='scep')renderHome();return}
+ const o={};for(const c of COLLS)o[c]=[];for(const r of data||[])o[r.coll].push({id:r.id,...r.data});D={...D,...o};updBadges();pushTC();if(route.sec==='accueil'||target()?.[2]==='scep')renderHome()}
 let meteo=null;
 async function loadMeteo(){if(meteo&&Date.now()-meteo.t<3*36e5)return;try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=44.14&longitude=3.70&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=Europe%2FParis&forecast_days=8');const j=await r.json();meteo={t:Date.now(),d:j.daily};renderHome()}catch(_){}}
 const WXT=c=>c==null?'':c<=1?'soleil':c<=3?'nuages':c<=48?'brouillard':c<=67?'pluie':c<=77?'neige':c<=82?'averses':c<=86?'neige':'orage';
 let money=null;
-async function loadMoney(){const s=await askState();if(s){money=s;updBadges();if(route.sec==='accueil')renderHome()}}
+async function loadMoney(){const s=await askState();if(s){money=s;updBadges();if(route.sec==='accueil'||target()?.[2]==='scep')renderHome()}}
 
 // ---------- accueil « Pour moi »
 let weEdit=false;
@@ -447,8 +451,8 @@ function quickAct(v,el){const [app,a,id,x]=v.split('|');const li=el.closest('li'
  toast(a==='voteCast'?'Vote enregistré':'Réponse enregistrée');renderHome();updBadges();setTimeout(load,3000)}
 const sunOf=d=>{const w=new Date(d+'T12:00:00').getDay();return w?addD(d,7-w):d};
 const choreDue=(ch,S)=>!ch.done||addD(ch.done,Math.max(7,+ch.freq||7))<=S;
-const HOMEC=[['jour','Aujourd’hui sur le chantier'],['reponse','Attend ma réponse'],['weekend','Le week-end'],['taches','Mes tâches et corvées'],['solde','Mon solde'],['photo','Dernière photo du chantier'],['avancement','Avancement du chantier'],['materiel','Matériel à acheter'],['semaine','La semaine à venir']];
-function homePrefs(){const p=(D.homeprefs||[]).find(x=>x.id===me)||{},all=HOMEC.map(c=>c[0]);let o=(p.order||[]).filter(k=>all.includes(k));o=[...o,...all.filter(k=>!o.includes(k))];return {order:o,hidden:(p.hidden||[]).filter(k=>all.includes(k))}}
+const HOMEC=[['question','On te pose une question'],['jour','Aujourd’hui sur le chantier'],['reponse','Attend ma réponse'],['weekend','Le week-end'],['taches','Mes tâches et corvées'],['solde','Mon solde'],['photo','Dernière photo du chantier'],['avancement','Avancement du chantier'],['materiel','Matériel à acheter'],['semaine','La semaine à venir']];
+function homePrefs(){const p=(D.homeprefs||[]).find(x=>x.id===me)||{},all=HOMEC.map(c=>c[0]);let o=(p.order||[]).filter(k=>all.includes(k));all.forEach((k,i)=>{if(!o.includes(k))o.splice(Math.min(i,o.length),0,k)});return {order:o,hidden:(p.hidden||[]).filter(k=>all.includes(k))}}
 const fdL=(d,o)=>new Date(d+'T12:00').toLocaleDateString('fr-FR',o||{day:'numeric',month:'short'});
 const tProgH=t=>t.status==='done'?1:(t.checks||[]).length?t.checks.filter(x=>x.d).length/t.checks.length:(t.prog||0)/100;
 const gOnS=d=>(D.vh_gstays||[]).filter(x=>x.from<=d&&(x.to||x.from)>=d);
@@ -460,7 +464,7 @@ function latestPhoto(){let best=null;const cand=(p,d,t,z,c)=>{if(typeof p!=='str
  for(const t of D.ch_tasks||[])(t.photos||[]).forEach((p,i)=>{if(p&&p.d)cand(p.p,p.d,t.title,t.zone,i)});return best}
 async function signPh(){const b=latestPhoto(),im=$('#hph');if(!b||!im)return;if(lastPh&&lastPh.p===b.p&&lastPh.t>Date.now()-50*60e3){im.src=lastPh.u;return}
  try{const {data}=await sb.storage.from('tickets').createSignedUrl(b.p,3600);if(data?.signedUrl){lastPh={p:b.p,u:data.signedUrl,t:Date.now()};const i2=$('#hph');if(i2)i2.src=data.signedUrl}}catch(_){}}
-function renderHome(){if(route.sec!=='accueil')return;const el=$('#home');if(!cfg){el.innerHTML='<p class="empty">Chargement…</p>';return}
+function renderHome(){if(target()?.[2]==='scep')return renderDisc();if(route.sec!=='accueil')return;const el=$('#home');if(!cfg){el.innerHTML='<p class="empty">Chargement…</p>';return}
  const now=today(),C={};
  // urgences (toujours en premier)
  const UT=(D.ch_tasks||[]).filter(t=>t.urg==='urgent'&&t.status!=='done'),UI=(D.vh_issues||[]).filter(x=>x.status!=='fixed'&&x.urg==='urgent'),OI=(D.vh_issues||[]).filter(x=>x.status==='open'&&x.urg!=='urgent');
@@ -475,6 +479,8 @@ function renderHome(){if(route.sec!=='accueil')return;const el=$('#home');if(!cf
    ${L.length?`<ul class="rows">${L.slice(0,8).map(t=>{const p=Math.round(tProgH(t)*100);return `<li><button class="r" data-go="chantier|taches|opentask|${esc(JSON.stringify({id:t.id}))}"><span class="k${t.status==='done'?' g':t.status==='doing'?'':' n'}">${t.status==='done'?'Fini':p+' %'}</span><span class="t"><b>${esc(t.title)}</b><small>${esc(ZN[t.zone]||'')}${(t.who||[]).length?' · '+esc(t.who.map(nm).join(', ')):''}</small><span class="bar"><i style="width:${p}%"></i></span></span><span aria-hidden="true">›</span></button></li>`}).join('')}</ul>`:''}
    <div class="jx"><div><small>Ce soir</small><b>${ml?.cook?.length?esc(ml.cook.map(nm).join(', '))+(ml.menu?' · '+esc(ml.menu):''):'Personne ne cuisine encore'}</b></div>${du?`<div><small>Corvées</small><b>${esc((du.who||[]).map(nm).join(' et ')||'à choisir')}</b></div>`:''}</div>
    <div class="jb"><button class="btn sm" data-go="chantier|taches">Où on en est ?</button><button class="btn sm g" data-go="chantier|photos|qphoto">📷 Photo</button>${ml?.cook?.length?'':`<button class="btn sm g" data-go="vie|repas">Je cuisine</button>`}</div></section>`}}
+ // questions
+ const MQ=myQs();if(MQ.length)C.question=`<section class="card qc" id="hc-question"><p class="lab">💬 On te pose une question</p><ul class="rows">${MQ.slice(0,6).map(x=>`<li><button class="r" data-th="${esc(x.ref.c+'~'+x.ref.id)}"><span class="k">${esc(nm(x.by))}</span><span class="t"><b>${esc(x.text.length>110?x.text.slice(0,110)+'…':x.text)}</b><small>sur « ${esc(thTitle(x.ref.c,x.ref.id))} » · ${esc(cWhen(x.at))}</small></span><span aria-hidden="true">›</span></button></li>`).join('')}</ul><button class="lnk" data-go="decider|discussions">Toutes les discussions →</button></section>`;
  // attend ma réponse
  const W=[];
  for(const m of D.ch_meet||[])if(m.status==='sondage'&&!(D.ch_meetans||[]).some(a=>a.meet===m.id&&a.person===me))W.push(['Réunion',`${m.title} : indique tes dispos`,'decider|reunions']);
@@ -506,9 +512,9 @@ function renderHome(){if(route.sec!=='accueil')return;const el=$('#home');if(!cf
   const gd=gOnS(d);if(!wid.length&&!gd.length&&!ml?.cook?.length&&!we&&i>2)return '';
   return `<div class="day"><div class="d"><small>${new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short'})}</small><b>${+d.slice(8)}</b></div><div class="x"><b>${wid.length||gd.length?wid.map(pname).join(' ')+(gd.length?' '+gNames(gd.map(x=>x.name)):''):'Personne de prévu'}</b>${g?` <span class="sub">+ ${g} invité${g>1?'s':''}</span>`:''}${we?`<div class="sub" style="margin:0">🔨 ${esc(we.title)}</div>`:''}<div class="sub" style="margin:0">${ml?.cook?.length?'Repas : '+esc(ml.cook.map(nm).join(', '))+(ml.menu?' · '+esc(ml.menu):''):''}</div></div><div class="w">${wt}</div></div>`}).join('')}<button class="lnk" data-go="vie|presences">Indiquer ma présence →</button></section>`;
  // résumé en haut
- const owes=money&&money.t<0,n=(urg?UT.length+UI.length:0)+W.length+(owes?1:0),hr=new Date().getHours(),first=(mems().find(m=>m.id===me)?.name||'').split(' ')[0];
+ const owes=money&&money.t<0,n=(urg?UT.length+UI.length:0)+W.length+MQ.length+(owes?1:0),hr=new Date().getHours(),first=(mems().find(m=>m.id===me)?.name||'').split(' ')[0];
  const chips=[];if(UT.length+UI.length)chips.push(['urgent',`⚠️ ${UT.length+UI.length} urgence${UT.length+UI.length>1?'s':''}`,'u']);
- if(W.length)chips.push(['reponse',`${W.length} réponse${W.length>1?'s':''} à donner`,'']);if(C.jour)chips.push(['jour','🔨 Chantier aujourd’hui','']);
+ if(MQ.length)chips.push(['question',`💬 ${MQ.length} question${MQ.length>1?'s':''} pour toi`,'']);if(W.length)chips.push(['reponse',`${W.length} réponse${W.length>1?'s':''} à donner`,'']);if(C.jour)chips.push(['jour','🔨 Chantier aujourd’hui','']);
  if(T.length)chips.push(['taches',`${T.length} tâche${T.length>1?'s':''} pour toi`,'']);if(owes)chips.push(['solde',`Tu dois ${eur(-money.t)}`,'w']);
  const hello=`<section class="hello"><h2>${hr<5||hr>=18?'Bonsoir':'Bonjour'}${first?' '+esc(first):''}</h2><p>${n?`${n} chose${n>1?'s':''} t’attend${n>1?'ent':''}.`:'Rien ne t’attend, profite !'}</p>${chips.length?`<div class="chips">${chips.map(([k,l,c])=>`<button class="chip${c?' '+c:''}" data-hj="${k}">${esc(l)}</button>`).join('')}</div>`:''}</section>`;
  const P=homePrefs();let h='<div class="grid">'+hello+urg;for(const k of P.order)if(!P.hidden.includes(k)&&C[k])h+=C[k];
@@ -524,7 +530,48 @@ function homeCustom(){const P=homePrefs();let o=[...P.order],hid=new Set(P.hidde
     const {error}=await sb.from('kv').upsert({coll:'homeprefs',id:me,data,updated_at:new Date().toISOString()});toast(error?'Réglage gardé sur cet appareil seulement':'Accueil personnalisé')}}};draw()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-hp]')){homeCustom();return}const c=e.target.closest('[data-hj]');if(!c)return;const k=c.dataset.hj,el=document.getElementById('hc-'+k);
  if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');return}
- const G={reponse:['decider','votes'],taches:['chantier','taches'],solde:['argent','soldes'],urgent:['vie','problemes'],jour:['chantier','taches']}[k];if(G)go(G[0],G[1])});
+ const G={question:['decider','discussions'],reponse:['decider','votes'],taches:['chantier','taches'],solde:['argent','soldes'],urgent:['vie','problemes'],jour:['chantier','taches']}[k];if(G)go(G[0],G[1])});
+
+// ---------- discussions
+const THT={ch_tasks:['Tâche','chantier|taches|opentask'],vh_issues:['Problème','vie|problemes'],ch_buy:['Achat','chantier|materiel'],ch_meet:['Réunion','decider|reunions']};
+const thItem=(c,id)=>(D[c]||[]).find(x=>x.id===id);
+const thTitle=(c,id)=>{const x=thItem(c,id);return x?(x.title||x.q||x.name||'?'):'Élément supprimé'};
+const thMsgs=(c,id)=>(D.comments||[]).filter(x=>x.ref?.c===c&&x.ref?.id===id).sort((a,b)=>(a.at||'').localeCompare(b.at||''));
+const cSeen=()=>((D.cread||[]).find(x=>x.id===me)||{}).seen||{};
+const myQs=()=>{const S=cSeen(),C=D.comments||[];return C.filter(x=>(x.mentions||[]).includes(me)&&x.by!==me&&!S[x.id]&&!C.some(y=>y.by===me&&y.ref?.c===x.ref?.c&&y.ref?.id===x.ref?.id&&(y.at||'')>(x.at||''))).sort((a,b)=>(b.at||'').localeCompare(a.at||''))};
+const tcMap=()=>{const m={};for(const x of D.comments||[]){const k=x.ref?.c+'~'+x.ref?.id;m[k]=(m[k]||0)+1}return m};
+function pushTC(){const m=tcMap();for(const a in frames)if(ready[a])send(a,{type:'tcounts',m})}
+const cWhen=s=>{const d=new Date(s),t=today(),ds=d.toLocaleDateString('sv-SE');return (ds===t?'aujourd’hui':ds===addD(t,-1)?'hier':d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
+const cFmt=t=>esc(t).replace(/@([A-Za-zÀ-ÖØ-öø-ÿ][\wÀ-ÖØ-öø-ÿ'’-]*)/g,'<b class="mt">@$1</b>');
+const nrmS=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function mentionsOf(t){const T=nrmS(t),o=new Set();if(/@tous\b/.test(T))mems().forEach(m=>o.add(m.id));for(const m of mems()){const f=nrmS((m.name||'').split(' ')[0]);if(f&&new RegExp('@'+f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![a-z0-9])').test(T))o.add(m.id)}o.delete(me);return [...o]}
+async function markSeen(ids){if(!ids.length||!me)return;const S={...cSeen()};ids.forEach(i=>S[i]=1);D.cread=[...(D.cread||[]).filter(x=>x.id!==me),{id:me,seen:S}];try{await sb.from('kv').upsert({coll:'cread',id:me,data:{seen:S},updated_at:new Date().toISOString()})}catch(_){}renderHome();updBadges()}
+function openThread(c,id){if(!cfg||!me){setTimeout(()=>openThread(c,id),600);return}const T=THT[c]||['Élément',''],title=thTitle(c,id);
+ const draw=()=>{const L=thMsgs(c,id);
+  const s=sheet(`<h3 style="margin:6px 0 2px">💬 ${esc(title)}</h3><p class="sub" style="margin:0 0 8px">${esc(T[0])}${T[1]?` · <button class="lnk" data-tgo="1">Ouvrir</button>`:''}</p>
+  ${L.length?`<ul class="cm">${L.map(x=>`<li class="${x.by===me?'me':''}"><div class="ch">${pname(x.by)}<small>${esc(cWhen(x.at))}</small></div><p>${cFmt(x.text)}</p>${x.by===me?`<button class="lnk cdel" data-cdel="${esc(x.id)}">Supprimer</button>`:''}</li>`).join('')}</ul>`:'<p class="empty">Pas encore de message. Pose une question, propose une idée, tague quelqu’un avec @.</p>'}
+  <form id="cmf"><div class="tagr"><span class="sub">Taguer :</span>${mems().filter(m=>m.id!==me).map(m=>`<button type="button" data-tag="${esc((m.name||'').split(' ')[0])}">@${esc((m.name||'').split(' ')[0])}</button>`).join('')}<button type="button" data-tag="tous">@tous</button></div>
+  <textarea name="t" rows="3" maxlength="2000" placeholder="Écris un message… Tape @ suivi d’un prénom pour prévenir quelqu’un"></textarea><button class="btn">Envoyer</button></form>`);
+  const ul=s.querySelector('.cm');if(ul)ul.lastElementChild?.scrollIntoView({block:'nearest'});
+  s.onclick=async e=>{const tg=e.target.closest('[data-tag]'),dl=e.target.closest('[data-cdel]');
+   if(e.target.closest('[data-tgo]')){closeAll();const g=T[1].split('|');go(g[0],g[1]);if(g[2]){const t=subEntry(g[0],g[1]);if(t)send(t[2],{type:'add',what:g[2],opt:{id}})}return}
+   if(tg){const ta=s.querySelector('textarea');const v=ta.value;ta.value=v+(v&&!/\s$/.test(v)?' ':'')+'@'+tg.dataset.tag+' ';ta.focus();return}
+   if(dl){if(!confirm('Supprimer ce message ?'))return;await sb.from('kv').delete().eq('coll','comments').eq('id',dl.dataset.cdel);D.comments=(D.comments||[]).filter(x=>x.id!==dl.dataset.cdel);pushTC();draw();renderHome()}};
+  s.querySelector('#cmf').onsubmit=async e=>{e.preventDefault();const ta=e.target.elements.t,t=ta.value.trim();if(!t)return;const bt=e.target.querySelector('.btn');bt.disabled=true;
+   const mentions=mentionsOf(t),cid=Date.now().toString(36)+Math.random().toString(36).slice(2,6),data={ref:{c,id},text:t,by:me,at:new Date().toISOString(),mentions};
+   const {error}=await sb.from('kv').upsert({coll:'comments',id:cid,data,updated_at:data.at});if(error){bt.disabled=false;return toast('Envoi impossible : '+error.message)}
+   D.comments=[...(D.comments||[]),{id:cid,...data}];pushTC();
+   const it=thItem(c,id)||{},own=[it.by,it.taker,...(it.who||[])].filter(Boolean),parts=[...new Set([...thMsgs(c,id).map(x=>x.by),...own])].filter(x=>x&&x!==me&&!mentions.includes(x)),url='/la-scep/#fil~'+c+'~'+id,ex=t.length>90?t.slice(0,90)+'…':t;
+   if(mentions.length)window.HameauNews?.log({group:'Discussions',text:`${nm(me)} t’a tagué sur « ${title} » : « ${ex} »`,url,to:mentions});
+   if(parts.length)window.HameauNews?.log({group:'Discussions',text:`${nm(me)} a écrit sur « ${title} » : « ${ex} »`,url,to:parts});
+   draw();renderHome()};
+  const qs=thMsgs(c,id).filter(x=>(x.mentions||[]).includes(me)&&!cSeen()[x.id]).map(x=>x.id);if(qs.length)markSeen(qs)};
+ draw()}
+function renderDisc(){const el=$('#home'),G={};for(const x of D.comments||[]){const k=x.ref?.c+'~'+x.ref?.id;(G[k]??=[]).push(x)}
+ const Q=new Set(myQs().map(x=>x.ref?.c+'~'+x.ref?.id)),L=Object.entries(G).map(([k,l])=>{l.sort((a,b)=>(a.at||'').localeCompare(b.at||''));return [k,l]}).sort((a,b)=>(b[1].at(-1).at||'').localeCompare(a[1].at(-1).at||''));
+ el.innerHTML=`<div class="grid"><section class="hello"><h2>Discussions</h2><p>Les échanges sur les tâches, les problèmes, les achats et les réunions. Pour lancer une discussion, ouvre l’élément et touche « 💬 Discussion ».</p></section>
+ <section class="card" style="grid-column:1/-1">${L.length?`<ul class="rows">${L.map(([k,l])=>{const [c,id]=k.split('~'),last=l.at(-1);return `<li><button class="r" data-th="${esc(k)}"><span class="k${Q.has(k)?' u':''}">${Q.has(k)?'Pour toi':esc((THT[c]||['?'])[0])}</span><span class="t"><b>${esc(thTitle(c,id))}</b><small>${esc(nm(last.by))} : ${esc(last.text.slice(0,90))} · ${esc(cWhen(last.at))}</small></span><span class="sub" style="margin:0">${l.length}</span><span aria-hidden="true">›</span></button></li>`}).join('')}</ul>`:'<p class="empty">Aucune discussion pour l’instant.</p>'}</section></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;const [c,id]=b.dataset.th.split('~');openThread(c,id)});
 
 // ---------- installation sur l’écran d’accueil
 let dip=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
