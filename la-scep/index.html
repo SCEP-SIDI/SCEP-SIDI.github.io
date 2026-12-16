@@ -184,7 +184,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CFG=window.HAMEAU||{};
 const sb=window.supabase.createClient(CFG.url,CFG.key);
-const SV='18';
+const SV='19';
 const APPS={comptes:'/comptes-hameau/',chantier:'/chantier-hameau/',vie:'/vie-hameau/'};
 const IC={
  accueil:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -389,7 +389,7 @@ function index(){const o=[],add=(k,t,m,go,c)=>o.push({k,t,m,go,c,s:norm(t+' '+m)
  return o.filter(x=>x.t)}
 
 // ---------- données pour l'accueil et la recherche
-const COLLS=['vh_polls','vh_pollans','expenses','ch_tasks','vh_chores','votes','vote_ans','ch_meet','ch_meetans','ch_we','ch_wereg','ch_dispo','vh_stays','vh_meals','vh_rides','vh_docs','vh_pros','vh_dec','vh_stock','ch_mat','vh_choreduty','vh_issues','ch_buy','ch_buyans','nudge','vh_hist','vh_book','homeprefs','ch_log'];
+const COLLS=['vh_polls','vh_pollans','expenses','ch_tasks','vh_chores','votes','vote_ans','ch_meet','ch_meetans','ch_we','ch_wereg','ch_dispo','vh_stays','vh_meals','vh_rides','vh_docs','vh_pros','vh_dec','vh_stock','ch_mat','vh_choreduty','vh_issues','ch_buy','ch_buyans','nudge','vh_hist','vh_book','homeprefs','ch_log','vh_gstays'];
 async function load(){const {data,error}=await sb.from('kv').select('coll,id,data').in('coll',COLLS);if(error){const o={};for(const c of COLLS){try{o[c]=(JSON.parse(localStorage.getItem('hameau-kv-'+c)||'[]')).map(([id,d])=>({id,...d}))}catch(_){o[c]=[]}}D={...D,...o};if(route.sec==='accueil')renderHome();return}
  const o={};for(const c of COLLS)o[c]=[];for(const r of data||[])o[r.coll].push({id:r.id,...r.data});D={...D,...o};updBadges();if(route.sec==='accueil')renderHome()}
 let meteo=null;
@@ -416,7 +416,8 @@ function weCard(){if(!me)return '';const {fri,sat,sun,mon}=weWin(),dsp=(p,d)=>(D
   if(day)h+=`<p class="wq">✓ Tu passes ${fdS(day)} dans la journée</p><div class="wb"><button class="lnk" data-wk="no">Je ne viens plus</button><button class="btn ghost" data-wk="edit">Modifier</button></div>`;
   else if(no)h+=`<p class="wq">Tu ne viens pas ce week-end.</p><div class="wb"><span></span><button class="btn ghost" data-wk="edit">Finalement je viens</button></div>`;
   else h+=`<p class="wq">Tu viens ce week-end ?</p><div class="wb"><button class="btn ghost" data-wk="no">Non</button><button class="btn" data-wk="edit">Oui</button></div>`}
- h+=here.length?`<p class="sub" style="margin:8px 0 0">Déjà prévu${here.length>1?'s':''} : ${here.map(pname).join(' ')}</p>`:'';
+ const gl=[...new Set([sat,sun].flatMap(d=>(D.vh_gstays||[]).filter(x=>x.from<=d&&(x.to||x.from)>=d).map(x=>x.name)))];
+ h+=here.length||gl.length?`<p class="sub" style="margin:8px 0 0">Déjà prévu${here.length+gl.length>1?'s':''} : ${here.map(pname).join(' ')}${gl.length?' '+gNames(gl):''}</p>`:'';
  return h+'</section>'}
 function gauge(){const T=(D.ch_tasks||[]).filter(t=>!/^x-/.test(t.zone||''));if(!T.length)return '';const dn=T.filter(t=>t.status==='done').length,dg=T.filter(t=>t.status==='doing').length,tp=t=>t.status==='done'?1:(t.checks||[]).length?t.checks.filter(x=>x.d).length/t.checks.length:(t.prog||0)/100,p=Math.round(T.reduce((a,t)=>a+tp(t),0)*100/T.length);
  const nx=T.filter(t=>t.status==='doing').sort((a,b)=>(a.start||'9').localeCompare(b.start||'9'))[0]||T.filter(t=>t.status!=='done').sort((a,b)=>(a.start||'9').localeCompare(b.start||'9'))[0];
@@ -450,6 +451,8 @@ const HOMEC=[['jour','Aujourd’hui sur le chantier'],['reponse','Attend ma rép
 function homePrefs(){const p=(D.homeprefs||[]).find(x=>x.id===me)||{},all=HOMEC.map(c=>c[0]);let o=(p.order||[]).filter(k=>all.includes(k));o=[...o,...all.filter(k=>!o.includes(k))];return {order:o,hidden:(p.hidden||[]).filter(k=>all.includes(k))}}
 const fdL=(d,o)=>new Date(d+'T12:00').toLocaleDateString('fr-FR',o||{day:'numeric',month:'short'});
 const tProgH=t=>t.status==='done'?1:(t.checks||[]).length?t.checks.filter(x=>x.d).length/t.checks.length:(t.prog||0)/100;
+const gOnS=d=>(D.vh_gstays||[]).filter(x=>x.from<=d&&(x.to||x.from)>=d);
+const gNames=L=>L.map(n=>`<span class="pn"><i style="--c:#9aa3a8"></i>${esc(n)} <small class="sub">invité</small></span>`).join(' ');
 const presentOn=d=>{const pr=new Set();for(const x of D.vh_stays||[])if(x.from<=d&&(x.to||x.from)>=d)pr.add(x.person);for(const x of D.ch_dispo||[])if(x.date===d&&x.state==='oui')pr.add(x.person);return [...pr].filter(mem)};
 let lastPh=null;
 function latestPhoto(){let best=null;const cand=(p,d,t,z,c)=>{if(typeof p!=='string'||!p)return;const k=(d||'')+'|'+String(c||0).padStart(15,'0');if(!best||k>best.k)best={p,d,t,z,k}};
@@ -468,7 +471,7 @@ function renderHome(){if(route.sec!=='accueil')return;const el=$('#home');if(!cf
    let L=(w.tasks||[]).map(id=>(D.ch_tasks||[]).find(t=>t.id===id)).filter(Boolean);if(!L.length)L=(D.ch_tasks||[]).filter(t=>t.status!=='done'&&t.start&&t.start<=now&&(t.end||t.start)>=now);
    const ml=(D.vh_meals||[]).find(x=>x.id===now),S=sunOf(now),du=S===now?(D.vh_choreduty||[]).find(x=>x.id===S):null;
    C.jour=`<section class="card jour" id="hc-jour"><p class="lab">🔨 Aujourd’hui sur le chantier</p><p class="jt">${esc(w.title)}</p>${w.goal?`<p class="sub" style="margin:2px 0 8px">${esc(w.goal)}</p>`:''}
-   <p class="jp">${pr.length?pr.map(pname).join(' '):'Personne n’a encore dit qu’il venait'}${g?` <span class="sub">+ ${g} invité${g>1?'s':''}</span>`:''}</p>
+   <p class="jp">${pr.length||gOnS(now).length?pr.map(pname).join(' ')+(gOnS(now).length?' '+gNames(gOnS(now).map(x=>x.name)):''):'Personne n’a encore dit qu’il venait'}${g?` <span class="sub">+ ${g} invité${g>1?'s':''}</span>`:''}</p>
    ${L.length?`<ul class="rows">${L.slice(0,8).map(t=>{const p=Math.round(tProgH(t)*100);return `<li><button class="r" data-go="chantier|taches|opentask|${esc(JSON.stringify({id:t.id}))}"><span class="k${t.status==='done'?' g':t.status==='doing'?'':' n'}">${t.status==='done'?'Fini':p+' %'}</span><span class="t"><b>${esc(t.title)}</b><small>${esc(ZN[t.zone]||'')}${(t.who||[]).length?' · '+esc(t.who.map(nm).join(', ')):''}</small><span class="bar"><i style="width:${p}%"></i></span></span><span aria-hidden="true">›</span></button></li>`}).join('')}</ul>`:''}
    <div class="jx"><div><small>Ce soir</small><b>${ml?.cook?.length?esc(ml.cook.map(nm).join(', '))+(ml.menu?' · '+esc(ml.menu):''):'Personne ne cuisine encore'}</b></div>${du?`<div><small>Corvées</small><b>${esc((du.who||[]).map(nm).join(' et ')||'à choisir')}</b></div>`:''}</div>
    <div class="jb"><button class="btn sm" data-go="chantier|taches">Où on en est ?</button><button class="btn sm g" data-go="chantier|photos|qphoto">📷 Photo</button>${ml?.cook?.length?'':`<button class="btn sm g" data-go="vie|repas">Je cuisine</button>`}</div></section>`}}
@@ -500,8 +503,8 @@ function renderHome(){if(route.sec!=='accueil')return;const el=$('#home');if(!cf
  const days=[...Array(7)].map((_,i)=>addD(now,i));
  C.semaine=`<section class="card" id="hc-semaine"><p class="lab">La semaine à venir</p>${days.map((d,i)=>{const wid=presentOn(d),g=(D.vh_stays||[]).filter(x=>x.from<=d&&(x.to||x.from)>=d).reduce((a,x)=>a+(+x.guests||0),0),ml=(D.vh_meals||[]).find(x=>x.id===d),we=(D.ch_we||[]).find(w=>w.start<=d&&(w.end||w.start)>=d);
   const wx=meteo?.d?.time?meteo.d.time.indexOf(d):-1,wt=wx>=0?`${Math.round(meteo.d.temperature_2m_max[wx])}° ${WXT(meteo.d.weather_code[wx])}`:'';
-  if(!wid.length&&!ml?.cook?.length&&!we&&i>2)return '';
-  return `<div class="day"><div class="d"><small>${new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short'})}</small><b>${+d.slice(8)}</b></div><div class="x"><b>${wid.length?wid.map(pname).join(' '):'Personne de prévu'}</b>${g?` <span class="sub">+ ${g} invité${g>1?'s':''}</span>`:''}${we?`<div class="sub" style="margin:0">🔨 ${esc(we.title)}</div>`:''}<div class="sub" style="margin:0">${ml?.cook?.length?'Repas : '+esc(ml.cook.map(nm).join(', '))+(ml.menu?' · '+esc(ml.menu):''):''}</div></div><div class="w">${wt}</div></div>`}).join('')}<button class="lnk" data-go="vie|presences">Indiquer ma présence →</button></section>`;
+  const gd=gOnS(d);if(!wid.length&&!gd.length&&!ml?.cook?.length&&!we&&i>2)return '';
+  return `<div class="day"><div class="d"><small>${new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short'})}</small><b>${+d.slice(8)}</b></div><div class="x"><b>${wid.length||gd.length?wid.map(pname).join(' ')+(gd.length?' '+gNames(gd.map(x=>x.name)):''):'Personne de prévu'}</b>${g?` <span class="sub">+ ${g} invité${g>1?'s':''}</span>`:''}${we?`<div class="sub" style="margin:0">🔨 ${esc(we.title)}</div>`:''}<div class="sub" style="margin:0">${ml?.cook?.length?'Repas : '+esc(ml.cook.map(nm).join(', '))+(ml.menu?' · '+esc(ml.menu):''):''}</div></div><div class="w">${wt}</div></div>`}).join('')}<button class="lnk" data-go="vie|presences">Indiquer ma présence →</button></section>`;
  // résumé en haut
  const owes=money&&money.t<0,n=(urg?UT.length+UI.length:0)+W.length+(owes?1:0),hr=new Date().getHours(),first=(mems().find(m=>m.id===me)?.name||'').split(' ')[0];
  const chips=[];if(UT.length+UI.length)chips.push(['urgent',`⚠️ ${UT.length+UI.length} urgence${UT.length+UI.length>1?'s':''}`,'u']);
