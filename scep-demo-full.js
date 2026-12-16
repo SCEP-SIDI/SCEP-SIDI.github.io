@@ -3,7 +3,7 @@
    Rien n'est envoyé : tout reste dans le navigateur, à part des vraies données. */
 (function(){
 'use strict';
-var RL=window.localStorage,PF='scepdemo:',KEY='scepdemo~db',VER=4;
+var RL=window.localStorage,PF='scepdemo:',KEY='scepdemo~db',VER=5;
 function pk(){var o=[];for(var i=0;i<RL.length;i++){var k=RL.key(i);if(k&&k.indexOf(PF)===0)o.push(k)}return o}
 var FS={getItem:function(k){return RL.getItem(PF+k)},setItem:function(k,v){RL.setItem(PF+k,String(v))},removeItem:function(k){RL.removeItem(PF+k)},
  clear:function(){pk().forEach(function(k){RL.removeItem(k)})},key:function(i){var k=pk()[i];return k?k.slice(PF.length):null},get length(){return pk().length}};
@@ -98,6 +98,7 @@ function seed(){
  [['m-nadia',[1]],['m-hugo',[0]],['m-zoe',[1]],['m-ines',[2]]].forEach(function(a){R('vh_pollans','p1_'+a[0],{poll:'p1',person:a[0],ch:a[1],at:ts(-1)})});
  R('vh_polls','p2',{q:'On va au marché de Noël d’Anduze ?',opts:['Oui','Non'],multi:false,by:'m-ines',at:ts(-15),closed:true},is(-12));
  [['m-ines',[0]],['m-lou',[0]],['m-sam',[0]],['m-paul',[1]]].forEach(function(a){R('vh_pollans','p2_'+a[0],{poll:'p2',person:a[0],ch:a[1],at:ts(-14)})});
+ R('comments','c1',{ref:{c:'ch_tasks',id:'t2'},text:'@Lou il reste des bandes à joint chez toi ou j’en rachète ?',by:'m-hugo',at:new Date(Date.now()-3*36e5).toISOString(),mentions:['m-lou']});R('comments','c2',{ref:{c:'vh_issues',id:'i1'},text:'J’ai coupé l’eau sous l’évier en attendant. @tous qui a une clé à molette ?',by:'m-zoe',at:new Date(Date.now()-20*36e5).toISOString(),mentions:['m-lou','m-sam','m-hugo','m-nadia','m-paul','m-ines','m-malik']});R('react','cm~c2|m-sam',{k:'cm~c2',e:'👍',by:'m-sam'});R('react','cm~c2|m-nadia',{k:'cm~c2',e:'👍',by:'m-nadia'});
  R('vh_dec','d1',{text:'Pas de travaux bruyants avant 9 h le dimanche',date:dd(-80),src:'Discussion du groupe',old:false,by:'m-ines',at:ts(-80)});
  [['doc1','Règlement de copropriété','Actes et copropriété',-300,'doc-reglement','Version signée chez le notaire'],['doc2','Devis Toitures du Gard','Devis et factures',-6,'doc-devis','Couverture complète du pan nord'],['doc3','Attestation d’assurance','Assurances',-25,'doc-assurance','']].forEach(function(d){R('vh_docs',d[0],{title:d[1],cat:d[2],date:dd(d[3]),path:'demo/'+d[4],url:'',name:d[4]+'.pdf',note:d[5],by:'m-nadia',at:ts(d[3])})});
  R('vh_pros','pr1',{name:'Toitures du Gard',trade:'Couvreur',phone:'04 66 00 00 01',email:'',address:'Alès (fictif)',site:'',rating:4,used:false,note:'Devis rapide, très clair.',by:'m-paul',at:ts(-30)});
@@ -239,13 +240,15 @@ var ST=[
  ['accueil','La dernière photo','La photo la plus récente du chantier s’affiche en grand. Touche-la pour voir toutes les photos, de la plus récente à la plus ancienne.',{top:'#hc-photo'}],
  ['accueil','Ton accueil, à ta façon','Tout en bas, « Personnaliser l’accueil » : choisis les cartes à afficher et leur ordre. Ça ne change rien pour les autres.',{top:'[data-hp]'}],
  ['accueil','Actualiser','Sur téléphone, tire n’importe quelle page vers le bas depuis tout en haut : une flèche apparaît, et la page se recharge quand tu lâches.'],
- ['accueil','Quoi de neuf et recherche','La cloche résume tout ce qui s’est passé depuis ta dernière visite, rangé par rubrique. La loupe cherche partout : une dépense, une tâche, un artisan, une décision.',{top:'#bBell'}],
+ ['accueil','Quoi de neuf et recherche','La cloche résume tout ce qui s’est passé depuis ta dernière visite, rangé par rubrique. La loupe cherche partout : une dépense, une tâche, un artisan, une décision, une discussion. Sous les nouvelles, les messages et les photos, 🙂 permet de réagir sans écrire.',{top:'#bBell'}],
  ['argent/soldes','Qui doit quoi','Le solde de chacun et de chaque appartement. Positif : on te doit de l’argent. « Qui doit quoi » calcule le plus petit nombre de virements pour tout équilibrer.'],
  ['argent/quotidien','Les dépenses du quotidien','Courses, repas, gaz : partagés à parts égales entre les personnes cochées. Les habitués sont cochés d’office, Jules (occasionnel) ne l’est pas. Ajoute une dépense et regarde les soldes bouger.'],
  ['argent/travaux','Les travaux','Les achats du chantier sont partagés aux tantièmes de chaque appartement, et suivis à part des dépenses du quotidien.'],
  ['argent/budget','Le budget des travaux','Poste par poste, ce qui a été dépensé face à ce qui était prévu. Tout le monde est prévenu quand un poste dépasse 90 %.'],
  ['chantier/taches','Les tâches du chantier','Rangées par zone : chaque appartement, les parties communes, l’administratif. Une tâche peut partir d’un modèle (placo, carrelage…) avec ses étapes à cocher, et être marquée urgente ou facile.'],
  ['chantier/taches','Dire où on en est','Sur une tâche sans étapes, « Où on en est ? » note l’avancement en pourcentage, avec un mot sur ce qui a été fait. Chez Inès et Malik, le sol est retiré à 70 %.',{app:'chantier',sel:'[data-a="tprog"]',pick:'a-clem'}],
+ ['chantier/taches','La fiche d’une tâche','Touche une tâche : sa fiche s’ouvre avec qui s’en occupe, quand, l’avancement, les photos avant/après, le matériel et le journal. Le bouton « Modifier » ouvre le formulaire. Et si tu supprimes par erreur, « Annuler » rattrape tout pendant quelques secondes.',{app:'chantier',sel:'li[data-a="task"]',pick:'a-alex'}],
+ ['decider/discussions','Les discussions','Chaque tâche, problème, achat et réunion a son bouton 💬 Discussion. Écris @prénom pour poser une question : la personne est prévenue, et la question apparaît en haut de son accueil. Ici, toutes les discussions, les plus récentes d’abord.'],
  ['chantier/weekends','Les week-ends chantier','Chacun dit s’il vient. « Préparer le week-end » rassemble les tâches, le matériel et qui sera là, puis un compte rendu garde la trace de ce qui a été fait.'],
  ['chantier/photos','Photos et journal','Les photos racontent l’avancement. Pour chaque tâche, on choisit une photo « avant » et une « après », et on peut tout télécharger par période.'],
  ['chantier/materiel','Le matériel','La liste d’achat, le calculateur de quantités (placo, carrelage, isolant, enduit…) et les achats à valider : ici, chacun vote pour choisir le perforateur.',{app:'chantier',sel:'[data-a="calc"]'}],
