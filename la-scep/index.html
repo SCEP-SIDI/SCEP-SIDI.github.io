@@ -42,7 +42,8 @@ body.has-seg .stage{top:calc(var(--topH) + var(--subH) + 42px + env(safe-area-in
 #home{position:absolute;inset:0;overflow-y:auto;padding:16px 14px 110px;display:none}
 #home.on{display:block}
 .loading{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:var(--mute)}
-.loading.on{display:flex}
+.loading.on{display:block}.loading{padding:16px 14px;background:var(--bg)}.skw{max-width:1100px;margin:0 auto;display:grid;gap:12px}
+.sk{display:block;height:14px;border-radius:8px;margin:8px 0;background:linear-gradient(90deg,var(--soft) 25%,color-mix(in srgb,var(--soft) 55%,var(--card)) 50%,var(--soft) 75%);background-size:200% 100%;animation:skm 1.3s linear infinite}@keyframes skm{to{background-position:-200% 0}}@media (prefers-reduced-motion:reduce){.sk{animation:none}}
 .grid{display:grid;gap:14px;max-width:1100px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 .cm{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px;max-height:46vh;overflow-y:auto}.cm li{background:var(--soft);border-radius:14px;padding:10px 12px;max-width:88%}.cm li.me{justify-self:end;background:color-mix(in srgb,var(--acc) 14%,var(--card))}.cm .ch{display:flex;gap:8px;align-items:baseline;justify-content:space-between}.cm .ch small{color:var(--mute);font-size:12px}.cm p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.cm .cdel{font-size:12px;padding:4px 0 0}.mt{color:var(--acc)}
@@ -113,7 +114,7 @@ body.modal .fab{display:none}
 #login input{height:50px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card)}
 .err{color:var(--warn);font-size:14px;margin:0}
 .toast{position:fixed;left:16px;right:92px;bottom:calc(var(--botH) + 24px);background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;font-weight:600;z-index:70;display:none}
-.toast.on{display:block}
+.toast.on{display:block}.toast.ud{display:none;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px}.toast.ud.on{display:flex}.toast.ud button{font:inherit;border:0;border-radius:999px;padding:9px 16px;background:var(--bg);color:var(--ink);cursor:pointer}
 .off{position:fixed;left:0;right:0;top:calc(var(--topH) + env(safe-area-inset-top));z-index:18;background:var(--warn);color:#fff;font-size:13px;font-weight:600;text-align:center;padding:6px 12px}.off.ok{background:var(--acc);color:var(--acc-ink)}.off[hidden]{display:none}
 .inst{display:flex;gap:12px;align-items:center;background:var(--acc-soft);border:1px solid var(--acc);border-radius:18px;padding:14px 16px}.inst p{margin:0;flex:1;font-size:14px}.inst b{display:block;font-size:16px}.inst button{flex:none;height:40px;border-radius:12px;border:0;padding:0 14px;font-weight:700}.inst .y{background:var(--acc);color:var(--acc-ink)}.inst .n{background:none;color:var(--mute)}
 @media (min-width:900px){
@@ -164,7 +165,7 @@ body.modal .fab{display:none}
 
 <main class="stage" id="stage">
 <div id="home" class="on"></div>
-<div class="loading" id="loading">Chargement…</div>
+<div class="loading" id="loading" aria-label="Chargement"><div class="skw"><i class="sk" style="width:45%;height:26px"></i><i class="sk" style="height:44px"></i><i class="sk" style="height:70px"></i><i class="sk" style="height:70px"></i><i class="sk" style="height:70px"></i></div></div>
 </main>
 
 <nav class="bot" id="bot" aria-label="Rubriques"></nav>
@@ -186,7 +187,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CFG=window.HAMEAU||{};
 const sb=window.supabase.createClient(CFG.url,CFG.key);
-const SV='20';
+const SV='21';
 const APPS={comptes:'/comptes-hameau/',chantier:'/chantier-hameau/',vie:'/vie-hameau/'};
 const IC={
  accueil:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -207,7 +208,8 @@ const ALIAS={'argent/quotidien':['argent','depenses','quotidien'],'argent/travau
 const segView={},segKey=()=>route.sec+'/'+route.sub;
 const subEntry=(a,b)=>{const al=ALIAS[a+'/'+b];if(al){a=al[0];b=al[1]}return secOf(a)?.subs.find(x=>x[0]===b)};
 let route={sec:'accueil',sub:''},cfg=null,me='',myLot='',D={},frames={},ready={},pending={},lastSub={};
-let tt;const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2800)};
+let tt;const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.remove('ud');el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2800)};
+const undoToast=(t,fn)=>{const el=$('#toast');el.innerHTML=`<span>${esc(t)}</span><button type="button">Annuler</button>`;el.classList.add('on','ud');el.querySelector('button').onclick=async()=>{el.classList.remove('on','ud');clearTimeout(tt);try{await fn();toast('C’est revenu ✓')}catch(x){toast('Impossible d’annuler')}};clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on','ud'),6000)};
 const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
 const addD=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
 const eur=c=>(c/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
@@ -315,6 +317,14 @@ async function morning(){try{const h=parisH();if(h<8||!me)return;const T=today()
  const since=new Date(Date.now()-14*36e5).toISOString(),{data:A}=await sb.from('kv').select('data').eq('coll','activity').gt('updated_at',since).limit(300);
  const q=(A||[]).map(r=>r.data).filter(a=>a&&a.quiet);if(!q.length)return;const g={};q.forEach(a=>g[a.group||'Autre']=(g[a.group||'Autre']||0)+1);
  window.HameauNews?.log({group:'Rappels',text:`Pendant la nuit : ${q.length} nouveauté${q.length>1?'s':''} (${Object.entries(g).map(([k,n])=>n+' '+k.toLowerCase()).join(', ')}). Ouvre « Quoi de neuf » pour les voir.`,url:'/la-scep/#accueil',by:''})}catch(_){}}
+// ---------- sauvegardes automatiques
+async function autoSaves(){const s=sheet('<h2>Sauvegardes automatiques</h2><p class="sub">Chaque lundi vers 3 h du matin, une copie complète des données de l’appli est faite toute seule. On garde les 8 dernières, soit environ 2 mois. Les photos et les documents restent dans l’espace de stockage.</p><ul class="rows" id="bkL"><li class="empty">Chargement…</li></ul>');
+ let r;try{r=await sb.from('backups').select('id,taken_at,n').order('taken_at',{ascending:false}).limit(20)}catch(x){r={error:x}}const L=s.querySelector('#bkL');if(!L)return;
+ if(r.error||!r.data){L.innerHTML='<li class="empty">Les sauvegardes automatiques ne sont pas disponibles ici.</li>';return}
+ L.innerHTML=r.data.length?r.data.map(b=>{const d=new Date(b.taken_at);return `<li><button class="r" data-bk="${esc(b.id)}"><span class="k">${esc(d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))}</span><span class="t"><b>${esc(d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</b><small>${b.n} éléments · toucher pour télécharger</small></span><span aria-hidden="true">↓</span></button></li>`}).join(''):'<li class="empty">Pas encore de sauvegarde. La première arrive lundi.</li>';
+ L.onclick=async e=>{const b=e.target.closest('[data-bk]');if(!b)return;toast('Téléchargement…');const {data:x,error}=await sb.from('backups').select('taken_at,data').eq('id',b.dataset.bk).single();if(error)return toast('Échec : '+error.message);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'La Scep',at:x.taken_at,auto:true,rows:x.data},null,1)],{type:'application/json'}));a.download=`la-scep-sauvegarde-auto-${String(x.taken_at).slice(0,10)}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},30000);toast('Sauvegarde téléchargée')}}
+
 async function exportXlsx(json){toast('Préparation de la sauvegarde…');let rows=[];for(let f=0;;f+=1000){const {data,error}=await sb.from('kv').select('coll,id,data,updated_at').range(f,f+999);if(error)throw error;rows=rows.concat(data||[]);if(!data||data.length<1000)break}
  const dl=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},30000)};
  if(json){dl(new Blob([JSON.stringify({app:'La Scep',at:new Date().toISOString(),rows},null,1)],{type:'application/json'}),`la-scep-sauvegarde-${today()}.json`);return toast('Sauvegarde téléchargée')}
@@ -337,11 +347,13 @@ async function exportXlsx(json){toast('Préparation de la sauvegarde…');let ro
 // ---------- premier lancement
 const GUIDE=[['👋','Bienvenue dans La Scep','Tout le hameau au même endroit. En bas, cinq sections : <b>Accueil</b> (ce qui t’attend), <b>Argent</b>, <b>Chantier</b>, <b>Vie</b> et <b>Décider</b>. Une pastille orange sur une section veut dire que quelque chose t’y attend.'],
  ['➕','Pour ajouter, le bouton +','En bas à droite : une dépense, une tâche, une photo, une réunion, tes présences… Dans chaque page, le bouton vert en haut ajoute aussi. Le petit <b>i</b> à côté d’un titre explique la page.'],
- ['📅','Commence par tes présences','Indique quand tu viens au hameau : ça sert aux repas, aux week-ends chantier et aux corvées du dimanche. La cloche en haut te montre les nouveautés du groupe.']];
+ ['🔎','Retrouver et suivre','La <b>loupe</b> en haut cherche partout : une dépense, une tâche, un artisan, une discussion… La <b>cloche</b> montre ce qui s’est passé depuis ta dernière visite. Un 🙂 sous un message ou une photo permet de réagir sans écrire.'],
+ ['💬','Discuter, taguer, décider','Chaque tâche, problème, achat et réunion a son bouton <b>💬 Discussion</b>. Écris <b>@prénom</b> pour poser une question à quelqu’un : il est prévenu, et la question apparaît sur son accueil.'],
+ ['📅','Commence par tes présences','Indique quand tu viens au hameau : ça sert aux repas, aux week-ends chantier et aux corvées du dimanche. Tu veux tout découvrir sans rien casser ? Fais la <b>visite guidée</b> avec de fausses données.']];
 function guide(i){i=i||0;let g=$('#guide');if(!g){g=document.createElement('div');g.id='guide';g.className='guide';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');document.body.appendChild(g)}
  const [ic,t,x]=GUIDE[i],last=i===GUIDE.length-1;
- g.innerHTML=`<div class="gd"><div class="gi" aria-hidden="true">${ic}</div><h2>${t}</h2><p>${x}</p><div class="dots">${GUIDE.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><div class="gb"><button class="lnk" data-g="skip">${last?'Plus tard':'Passer'}</button><button class="btn" data-g="${last?'pres':'next'}">${last?'Indiquer mes présences':'Suivant'}</button></div></div>`;
- g.onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const a=b.dataset.g;if(a==='next')return guide(i+1);g.remove();try{localStorage.setItem('scep-guide-'+me,'1')}catch(_){}if(a==='pres')go('vie','presences')};g.querySelector('[data-g]:last-child').focus()}
+ g.innerHTML=`<div class="gd"><div class="gi" aria-hidden="true">${ic}</div><h2>${t}</h2><p>${x}</p><div class="dots">${GUIDE.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><div class="gb"><button class="lnk" data-g="skip">${last?'Plus tard':'Passer'}</button>${last?'<button class="ghost" data-g="demo">Visite guidée</button>':''}<button class="btn" data-g="${last?'pres':'next'}">${last?'Mes présences':'Suivant'}</button></div></div>`;
+ g.onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const a=b.dataset.g;if(a==='next')return guide(i+1);g.remove();try{localStorage.setItem('scep-guide-'+me,'1')}catch(_){}if(a==='pres')go('vie','presences');if(a==='demo')window.open('/la-scep/?demo=1','_blank','noopener')};g.querySelector('[data-g]:last-child').focus()}
 
 // ---------- menu Plus
 $('#bWho').onclick=()=>{const s=sheet(`<h2>${esc(nm(me)||'Moi')}</h2><div class="menu">
@@ -354,6 +366,7 @@ $('#bWho').onclick=()=>{const s=sheet(`<h2>${esc(nm(me)||'Moi')}</h2><div class=
  <button data-m="demo">Démo et visite guidée<small>essayer toute l’appli avec de fausses données</small></button>
  <button data-m="xlsx">Sauvegarde Excel<small>toutes les données dans un fichier</small></button>
  <button data-m="json">Sauvegarde complète<small>fichier technique (JSON) pour tout restaurer</small></button>
+ <button data-m="autosave">Sauvegardes automatiques<small>une copie complète chaque lundi</small></button>
  <button data-m="historique">Historique des remises à zéro</button>
  <button data-m="stock">Espace photos et documents<small id="stoTxt">…</small></button>
  <button data-m="out">Déconnexion</button></div>
@@ -365,6 +378,7 @@ $('#bWho').onclick=()=>{const s=sheet(`<h2>${esc(nm(me)||'Moi')}</h2><div class=
   if(m==='historique')return go('plus','historique');
   if(m==='xlsx'||m==='json'){closeAll();exportXlsx(m==='json').catch(x=>toast(x.message||'Échec de la sauvegarde'));return}
   if(m==='guide'){closeAll();return guide()}
+  if(m==='autosave')return autoSaves();
   if(m==='demo'){closeAll();if(window.SCEP_DEMO_TOUR)return window.SCEP_DEMO_TOUR(0);window.open('/la-scep/?demo=1','_blank','noopener');return}
   if(m==='notif'){closeAll();const sh=sheet('<h2>Notifications</h2><p class="sub" id="nMsg">Autorise les notifications quand le téléphone te le demande.</p>');await window.HameauNews.enablePush(sh.querySelector('#nMsg'));return}
   if(m==='stock')return;
@@ -374,8 +388,8 @@ async function storage(){try{const {data,error}=await sb.rpc('storage_usage');if
 
 // ---------- recherche
 $('#bSearch').onclick=()=>{const s=sheet(`<h2>Rechercher</h2><input class="q" id="q" placeholder="Dépense, tâche, document, artisan…" autocomplete="off" aria-label="Rechercher partout"><ul class="rows" id="qr" style="margin-top:8px"></ul>`);const q=s.querySelector('#q');q.focus();
- const run=()=>{const v=norm(q.value.trim()),r=v.length<2?[]:index().filter(x=>x.s.includes(v)).slice(0,30);
-  s.querySelector('#qr').innerHTML=v.length<2?'<li class="empty">Tape au moins 2 lettres.</li>':r.length?r.map(x=>`<li><button class="r" data-go="${esc(x.go)}"><span class="k ${x.c||''}">${esc(x.k)}</span><span class="t"><b>${esc(x.t)}</b><small>${esc(x.m||'')}</small></span></button></li>`).join(''):'<li class="empty">Rien trouvé.</li>'};
+ const run=()=>{const v=norm(q.value.trim()),ws=v.split(/\s+/).filter(Boolean),r=v.length<2?[]:index().filter(x=>ws.every(w=>x.s.includes(w))).slice(0,40);
+  s.querySelector('#qr').innerHTML=v.length<2?'<li class="empty">Tape au moins 2 lettres.</li>':r.length?r.map(x=>`<li><button class="r" ${x.go.startsWith('th:')?`data-th="${esc(x.go.slice(3))}"`:`data-go="${esc(x.go)}"`}><span class="k ${x.c||''}">${esc(x.k)}</span><span class="t"><b>${esc(x.t)}</b><small>${esc(x.m||'')}</small></span></button></li>`).join(''):'<li class="empty">Rien trouvé.</li>'};
  q.oninput=run;run()};
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function index(){const o=[],add=(k,t,m,go,c)=>o.push({k,t,m,go,c,s:norm(t+' '+m)});
@@ -390,12 +404,16 @@ function index(){const o=[],add=(k,t,m,go,c)=>o.push({k,t,m,go,c,s:norm(t+' '+m)
  for(const h of D.vh_hist||[])add('Histoire',h.title||'',h.text||'','vie|histoire');
  for(const c of D.vh_chores||[])add('Corvée',c.name,c.note||'','vie|corvees');
  for(const x of D.ch_mat||[])add('Matériel',x.name,x.notes||'','chantier|materiel');
+ for(const x of D.ch_buy||[])add('Achat',x.title||x.name||'',[x.note||x.notes||'',x.price?eur(x.price):''].filter(Boolean).join(' · '),'chantier|materiel');
+ for(const x of D.vh_issues||[])add('Problème',x.title||'',[x.where||'',x.text||x.note||''].filter(Boolean).join(' · '),'vie|problemes','r');
+ for(const x of D.comments||[])if(x.ref)add('Discussion',thTitle(x.ref.c,x.ref.id),nm(x.by)+' : '+x.text,'th:'+x.ref.c+'~'+x.ref.id);
+ for(const x of D.vh_book||[])add('Livre d’or',(x.text||'').slice(0,90),x.guest?x.name||'':nm(x.by),'vie|livre');
  return o.filter(x=>x.t)}
 
 // ---------- données pour l'accueil et la recherche
 const COLLS=['vh_polls','vh_pollans','expenses','ch_tasks','vh_chores','votes','vote_ans','ch_meet','ch_meetans','ch_we','ch_wereg','ch_dispo','vh_stays','vh_meals','vh_rides','vh_docs','vh_pros','vh_dec','vh_stock','ch_mat','vh_choreduty','vh_issues','ch_buy','ch_buyans','nudge','vh_hist','vh_book','homeprefs','ch_log','vh_gstays','comments','cread'];
 async function load(){const {data,error}=await sb.from('kv').select('coll,id,data').in('coll',COLLS);if(error){const o={};for(const c of COLLS){try{o[c]=(JSON.parse(localStorage.getItem('hameau-kv-'+c)||'[]')).map(([id,d])=>({id,...d}))}catch(_){o[c]=[]}}D={...D,...o};if(route.sec==='accueil'||target()?.[2]==='scep')renderHome();return}
- const o={};for(const c of COLLS)o[c]=[];for(const r of data||[])o[r.coll].push({id:r.id,...r.data});D={...D,...o};updBadges();pushTC();if(route.sec==='accueil'||target()?.[2]==='scep')renderHome()}
+ const o={};for(const c of COLLS)o[c]=[];for(const r of data||[])o[r.coll].push({id:r.id,...r.data});D={...D,...o};try{localStorage.setItem('scep-D-'+me,JSON.stringify(D))}catch(_){}updBadges();pushTC();if(route.sec==='accueil'||target()?.[2]==='scep')renderHome()}
 let meteo=null;
 async function loadMeteo(){if(meteo&&Date.now()-meteo.t<3*36e5)return;try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=44.14&longitude=3.70&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=Europe%2FParis&forecast_days=8');const j=await r.json();meteo={t:Date.now(),d:j.daily};renderHome()}catch(_){}}
 const WXT=c=>c==null?'':c<=1?'soleil':c<=3?'nuages':c<=48?'brouillard':c<=67?'pluie':c<=77?'neige':c<=82?'averses':c<=86?'neige':'orage';
@@ -464,7 +482,8 @@ function latestPhoto(){let best=null;const cand=(p,d,t,z,c)=>{if(typeof p!=='str
  for(const t of D.ch_tasks||[])(t.photos||[]).forEach((p,i)=>{if(p&&p.d)cand(p.p,p.d,t.title,t.zone,i)});return best}
 async function signPh(){const b=latestPhoto(),im=$('#hph');if(!b||!im)return;if(lastPh&&lastPh.p===b.p&&lastPh.t>Date.now()-50*60e3){im.src=lastPh.u;return}
  try{const {data}=await sb.storage.from('tickets').createSignedUrl(b.p,3600);if(data?.signedUrl){lastPh={p:b.p,u:data.signedUrl,t:Date.now()};const i2=$('#hph');if(i2)i2.src=data.signedUrl}}catch(_){}}
-function renderHome(){if(target()?.[2]==='scep')return renderDisc();if(route.sec!=='accueil')return;const el=$('#home');if(!cfg){el.innerHTML='<p class="empty">Chargement…</p>';return}
+const SKEL=`<div class="grid" aria-busy="true" aria-label="Chargement"><section class="hello"><i class="sk" style="width:55%;height:28px"></i><i class="sk" style="width:35%"></i></section>${[0,1,2].map(()=>`<section class="card"><i class="sk" style="width:40%"></i><i class="sk"></i><i class="sk" style="width:80%"></i><i class="sk" style="width:65%"></i></section>`).join('')}</div>`;
+function renderHome(){if(target()?.[2]==='scep')return renderDisc();if(route.sec!=='accueil')return;const el=$('#home');if(!cfg||!D.ch_tasks){el.innerHTML=SKEL;return}
  const now=today(),C={};
  // urgences (toujours en premier)
  const UT=(D.ch_tasks||[]).filter(t=>t.urg==='urgent'&&t.status!=='done'),UI=(D.vh_issues||[]).filter(x=>x.status!=='fixed'&&x.urg==='urgent'),OI=(D.vh_issues||[]).filter(x=>x.status==='open'&&x.urg!=='urgent');
@@ -500,7 +519,7 @@ function renderHome(){if(target()?.[2]==='scep')return renderDisc();if(route.sec
   <details class="sd"><summary>Détail</summary><div class="two"><div class="mini"><small>Quotidien · par personne</small><b class="${q<0?'neg':q>0?'pos':''}">${q<0?'tu dois '+eur(-q):q>0?'on te doit '+eur(q):'à jour'}</b></div><div class="mini"><small>Copro · charges (tantièmes)</small><b class="${c<0?'neg':c>0?'pos':''}">${c<0?'tu dois '+eur(-c):c>0?'on te doit '+eur(c):'à jour'}</b></div></div>
   ${out.length?`<p class="sub">${out.map(x=>'À '+esc(x.toN)+' : '+eur(x.amount)).join(' · ')}. ${out.length===1?'Un seul virement solde le quotidien et les charges d’un coup.':'Virements calculés pour que le groupe en fasse le moins possible.'}</p>`:inn.length?`<p class="sub">À recevoir : ${inn.map(x=>esc(x.fromN)+' '+eur(x.amount)).join(' · ')}</p>`:''}<button class="lnk" data-go="argent|soldes">Voir le détail →</button><p class="sub">Les travaux sont comptés à part (page Travaux).</p></details></section>`}
  // dernière photo
- {const b=latestPhoto();if(b)C.photo=`<section class="card phc" id="hc-photo"><p class="lab">Dernière photo du chantier</p><button class="phb" data-go="chantier|photos" aria-label="Voir toutes les photos"><img id="hph" alt="${esc(b.t||'Photo du chantier')}"${lastPh&&lastPh.p===b.p?` src="${esc(lastPh.u)}"`:''}></button><p class="sub" style="margin:8px 0 0">${b.d?esc(fdL(b.d,{weekday:'long',day:'numeric',month:'long'})):''}${b.z&&ZN[b.z]?' · '+esc(ZN[b.z]):''}${b.t?' · '+esc(b.t.slice(0,80)):''}</p></section>`}
+ {const b=latestPhoto();if(b)C.photo=`<section class="card phc" id="hc-photo"><p class="lab">Dernière photo du chantier</p><button class="phb" data-go="chantier|photos" aria-label="Voir toutes les photos"><img id="hph" alt="${esc(b.t||'Photo du chantier')}"${lastPh&&lastPh.p===b.p?` src="${esc(lastPh.u)}"`:''}></button><p class="sub" style="margin:8px 0 0">${b.d?esc(fdL(b.d,{weekday:'long',day:'numeric',month:'long'})):''}${b.z&&ZN[b.z]?' · '+esc(ZN[b.z]):''}${b.t?' · '+esc(b.t.slice(0,80)):''}</p>${window.HameauNews?.rxHtml?.('ph~'+b.p)||''}</section>`}
  C.avancement=gauge().replace('<section class="card cg"','<section class="card cg" id="hc-avancement"');
  // matériel
  const MT=(D.ch_mat||[]).filter(x=>!x.done).sort((a,b)=>(a.buyer===me?0:1)-(b.buyer===me?0:1)||(a.due||'9').localeCompare(b.due||'9'));
@@ -549,14 +568,15 @@ async function markSeen(ids){if(!ids.length||!me)return;const S={...cSeen()};ids
 function openThread(c,id){if(!cfg||!me){setTimeout(()=>openThread(c,id),600);return}const T=THT[c]||['Élément',''],title=thTitle(c,id);
  const draw=()=>{const L=thMsgs(c,id);
   const s=sheet(`<h3 style="margin:6px 0 2px">💬 ${esc(title)}</h3><p class="sub" style="margin:0 0 8px">${esc(T[0])}${T[1]?` · <button class="lnk" data-tgo="1">Ouvrir</button>`:''}</p>
-  ${L.length?`<ul class="cm">${L.map(x=>`<li class="${x.by===me?'me':''}"><div class="ch">${pname(x.by)}<small>${esc(cWhen(x.at))}</small></div><p>${cFmt(x.text)}</p>${x.by===me?`<button class="lnk cdel" data-cdel="${esc(x.id)}">Supprimer</button>`:''}</li>`).join('')}</ul>`:'<p class="empty">Pas encore de message. Pose une question, propose une idée, tague quelqu’un avec @.</p>'}
+  ${L.length?`<ul class="cm">${L.map(x=>`<li class="${x.by===me?'me':''}"><div class="ch">${pname(x.by)}<small>${esc(cWhen(x.at))}</small></div><p>${cFmt(x.text)}</p>${window.HameauNews?.rxHtml?.('cm~'+x.id)||''}${x.by===me?`<button class="lnk cdel" data-cdel="${esc(x.id)}">Supprimer</button>`:''}</li>`).join('')}</ul>`:'<p class="empty">Pas encore de message. Pose une question, propose une idée, tague quelqu’un avec @.</p>'}
   <form id="cmf"><div class="tagr"><span class="sub">Taguer :</span>${mems().filter(m=>m.id!==me).map(m=>`<button type="button" data-tag="${esc((m.name||'').split(' ')[0])}">@${esc((m.name||'').split(' ')[0])}</button>`).join('')}<button type="button" data-tag="tous">@tous</button></div>
   <textarea name="t" rows="3" maxlength="2000" placeholder="Écris un message… Tape @ suivi d’un prénom pour prévenir quelqu’un"></textarea><button class="btn">Envoyer</button></form>`);
   const ul=s.querySelector('.cm');if(ul)ul.lastElementChild?.scrollIntoView({block:'nearest'});
   s.onclick=async e=>{const tg=e.target.closest('[data-tag]'),dl=e.target.closest('[data-cdel]');
    if(e.target.closest('[data-tgo]')){closeAll();const g=T[1].split('|');go(g[0],g[1]);if(g[2]){const t=subEntry(g[0],g[1]);if(t)send(t[2],{type:'add',what:g[2],opt:{id}})}return}
    if(tg){const ta=s.querySelector('textarea');const v=ta.value;ta.value=v+(v&&!/\s$/.test(v)?' ':'')+'@'+tg.dataset.tag+' ';ta.focus();return}
-   if(dl){if(!confirm('Supprimer ce message ?'))return;await sb.from('kv').delete().eq('coll','comments').eq('id',dl.dataset.cdel);D.comments=(D.comments||[]).filter(x=>x.id!==dl.dataset.cdel);pushTC();draw();renderHome()}};
+   if(dl){const cid=dl.dataset.cdel,old=(D.comments||[]).find(x=>x.id===cid);if(!old)return;await sb.from('kv').delete().eq('coll','comments').eq('id',cid);D.comments=(D.comments||[]).filter(x=>x.id!==cid);pushTC();draw();renderHome();
+    undoToast('Message supprimé',async()=>{const {id:_,...d}=old;const {error}=await sb.from('kv').upsert({coll:'comments',id:cid,data:d,updated_at:new Date().toISOString()});if(error)throw error;D.comments=[...(D.comments||[]),old];pushTC();if(!$('#sheet').hidden&&$('#cmf'))draw();renderHome()})}};
   s.querySelector('#cmf').onsubmit=async e=>{e.preventDefault();const ta=e.target.elements.t,t=ta.value.trim();if(!t)return;const bt=e.target.querySelector('.btn');bt.disabled=true;
    const mentions=mentionsOf(t),cid=Date.now().toString(36)+Math.random().toString(36).slice(2,6),data={ref:{c,id},text:t,by:me,at:new Date().toISOString(),mentions};
    const {error}=await sb.from('kv').upsert({coll:'comments',id:cid,data,updated_at:data.at});if(error){bt.disabled=false;return toast('Envoi impossible : '+error.message)}
@@ -597,11 +617,14 @@ async function start(){let {data:{session}}=await sb.auth.getSession();
  if(!session){try{const raw=localStorage.getItem('sb-bljjmphaslbsckduyjgo-auth-token');if(raw&&!navigator.onLine)session=JSON.parse(raw)}catch(_){}}
  if(!session){$('#login').hidden=false;return}
  const email=(session.user?.email||'').toLowerCase();
- let {data:c}=await sb.from('kv').select('data').eq('coll','config').eq('id','main').maybeSingle();
+ let c=null;try{const x=JSON.parse(localStorage.getItem('scep-cfg')||'null');if(x&&(x.members||[]).some(m=>(m.email||'').toLowerCase()===email))c={data:x}}catch(_){}
+ const fc=sb.from('kv').select('data').eq('coll','config').eq('id','main').maybeSingle().then(({data})=>{if(data?.data)try{localStorage.setItem('scep-cfg',JSON.stringify(data.data))}catch(_){}return data||null}).catch(()=>null);
+ if(!c)c=await fc;else fc.then(d=>{if(d?.data&&JSON.stringify(d.data)!==JSON.stringify(cfg)){cfg=d.data;if(route.sec==='accueil')renderHome()}});
  if(!c){try{c={data:JSON.parse(localStorage.getItem('hameau-kv-config')||'{}')?.main}}catch(_){}}
  cfg=c?.data||null;const m=mems().find(x=>(x.email||'').toLowerCase()===email);
  if(!m){try{const {data:g}=await sb.rpc('is_guest');if(g){location.replace('/la-scep/invite/');return}}catch(_){}$('#login').hidden=false;$('#lgErr').textContent=`L’adresse ${email} n’est pas encore dans la liste de la copro. Demande à Alexandre de l’ajouter.`;return}
  me=m.id;myLot=m.lot;try{localStorage.setItem('hameau-me',me)}catch(_){}
+ try{if(!D.ch_tasks){const x=JSON.parse(localStorage.getItem('scep-D-'+me)||'null');if(x&&x.ch_tasks)D=x}}catch(_){}
  $('#whoN').textContent=m.name.split(/\s|&/)[0];$('#av').textContent=m.name.slice(0,2).toUpperCase();$('#av').style.background=pcol(me);$('#av').style.color='#fff';
  sb.from('admins').select('email').eq('email',email).maybeSingle().then(({data})=>{isAdmin=!!data}).catch(()=>{});
  apply();
