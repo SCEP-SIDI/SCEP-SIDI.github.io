@@ -45,6 +45,16 @@ body.has-seg .stage{top:calc(var(--topH) + var(--subH) + 42px + env(safe-area-in
 .loading.on{display:flex}
 .grid{display:grid;gap:14px;max-width:1100px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.hello{grid-column:1/-1;padding:4px 2px 2px}.hello h2{margin:0;font-size:26px;font-weight:800}.hello p{margin:2px 0 0;color:var(--mute);font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:40px}.chip.u{background:var(--warn);border-color:var(--warn);color:#fff}.chip.w{color:var(--warn)}
+.big3{font-size:24px;font-weight:800;margin:0}.sl{display:flex;align-items:center;justify-content:space-between;gap:12px}.btn.sm{width:auto;height:40px;padding:0 16px;font-size:15px}.btn.sm.g{background:var(--soft);color:var(--ink)}
+.sd{margin-top:8px}.sd summary{cursor:pointer;color:var(--mute);font-size:14px;padding:4px 0}
+.phc .phb{display:block;width:100%;padding:0;border:0;background:var(--soft);border-radius:14px;overflow:hidden;aspect-ratio:4/3;cursor:pointer}.phc img{width:100%;height:100%;object-fit:cover;display:block}
+.jour{border:2px solid var(--acc)}.jour .jt{font-size:20px;font-weight:800;margin:0}.jour .jp{margin:4px 0 8px}.jx{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}.jx div{background:var(--soft);border-radius:12px;padding:10px 12px}.jx small{display:block;font-size:12px;color:var(--mute)}.jb{display:flex;flex-wrap:wrap;gap:8px}
+.hfoot{grid-column:1/-1;text-align:center;padding:4px 0 10px}
+.hcl{list-style:none;margin:0;padding:0}.hcl li{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:6px 0}.hcl label{display:flex;gap:10px;align-items:center;min-height:44px;flex:1}.hcl input{width:20px;height:20px}.hcl button{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:18px;margin-left:4px}.hcl button:disabled{opacity:.3}
+@keyframes hflash{0%{box-shadow:0 0 0 0 var(--acc)}50%{box-shadow:0 0 0 5px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}.flash{animation:hflash 1.2s ease}
+
 .lab{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:0 0 6px}
 .big{font-size:30px;font-weight:800;margin:2px 0 0}
 .pos{color:var(--acc)}.neg{color:var(--warn)}
@@ -174,7 +184,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CFG=window.HAMEAU||{};
 const sb=window.supabase.createClient(CFG.url,CFG.key);
-const SV='17';
+const SV='18';
 const APPS={comptes:'/comptes-hameau/',chantier:'/chantier-hameau/',vie:'/vie-hameau/'};
 const IC={
  accueil:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -379,7 +389,7 @@ function index(){const o=[],add=(k,t,m,go,c)=>o.push({k,t,m,go,c,s:norm(t+' '+m)
  return o.filter(x=>x.t)}
 
 // ---------- données pour l'accueil et la recherche
-const COLLS=['vh_polls','vh_pollans','expenses','ch_tasks','vh_chores','votes','vote_ans','ch_meet','ch_meetans','ch_we','ch_wereg','ch_dispo','vh_stays','vh_meals','vh_rides','vh_docs','vh_pros','vh_dec','vh_stock','ch_mat','vh_choreduty','vh_issues','ch_buy','ch_buyans','nudge','vh_hist','vh_book'];
+const COLLS=['vh_polls','vh_pollans','expenses','ch_tasks','vh_chores','votes','vote_ans','ch_meet','ch_meetans','ch_we','ch_wereg','ch_dispo','vh_stays','vh_meals','vh_rides','vh_docs','vh_pros','vh_dec','vh_stock','ch_mat','vh_choreduty','vh_issues','ch_buy','ch_buyans','nudge','vh_hist','vh_book','homeprefs','ch_log'];
 async function load(){const {data,error}=await sb.from('kv').select('coll,id,data').in('coll',COLLS);if(error){const o={};for(const c of COLLS){try{o[c]=(JSON.parse(localStorage.getItem('hameau-kv-'+c)||'[]')).map(([id,d])=>({id,...d}))}catch(_){o[c]=[]}}D={...D,...o};if(route.sec==='accueil')renderHome();return}
  const o={};for(const c of COLLS)o[c]=[];for(const r of data||[])o[r.coll].push({id:r.id,...r.data});D={...D,...o};updBadges();if(route.sec==='accueil')renderHome()}
 let meteo=null;
@@ -436,44 +446,82 @@ function quickAct(v,el){const [app,a,id,x]=v.split('|');const li=el.closest('li'
  toast(a==='voteCast'?'Vote enregistré':'Réponse enregistrée');renderHome();updBadges();setTimeout(load,3000)}
 const sunOf=d=>{const w=new Date(d+'T12:00:00').getDay();return w?addD(d,7-w):d};
 const choreDue=(ch,S)=>!ch.done||addD(ch.done,Math.max(7,+ch.freq||7))<=S;
+const HOMEC=[['jour','Aujourd’hui sur le chantier'],['reponse','Attend ma réponse'],['weekend','Le week-end'],['taches','Mes tâches et corvées'],['solde','Mon solde'],['photo','Dernière photo du chantier'],['avancement','Avancement du chantier'],['materiel','Matériel à acheter'],['semaine','La semaine à venir']];
+function homePrefs(){const p=(D.homeprefs||[]).find(x=>x.id===me)||{},all=HOMEC.map(c=>c[0]);let o=(p.order||[]).filter(k=>all.includes(k));o=[...o,...all.filter(k=>!o.includes(k))];return {order:o,hidden:(p.hidden||[]).filter(k=>all.includes(k))}}
+const fdL=(d,o)=>new Date(d+'T12:00').toLocaleDateString('fr-FR',o||{day:'numeric',month:'short'});
+const tProgH=t=>t.status==='done'?1:(t.checks||[]).length?t.checks.filter(x=>x.d).length/t.checks.length:(t.prog||0)/100;
+const presentOn=d=>{const pr=new Set();for(const x of D.vh_stays||[])if(x.from<=d&&(x.to||x.from)>=d)pr.add(x.person);for(const x of D.ch_dispo||[])if(x.date===d&&x.state==='oui')pr.add(x.person);return [...pr].filter(mem)};
+let lastPh=null;
+function latestPhoto(){let best=null;const cand=(p,d,t,z,c)=>{if(typeof p!=='string'||!p)return;const k=(d||'')+'|'+String(c||0).padStart(15,'0');if(!best||k>best.k)best={p,d,t,z,k}};
+ for(const l of D.ch_log||[])(l.photos||[]).forEach((p,i)=>cand(p?.p||p,l.date,l.text,l.zone,(+l.createdAt||0)+i));
+ for(const t of D.ch_tasks||[])(t.photos||[]).forEach((p,i)=>{if(p&&p.d)cand(p.p,p.d,t.title,t.zone,i)});return best}
+async function signPh(){const b=latestPhoto(),im=$('#hph');if(!b||!im)return;if(lastPh&&lastPh.p===b.p&&lastPh.t>Date.now()-50*60e3){im.src=lastPh.u;return}
+ try{const {data}=await sb.storage.from('tickets').createSignedUrl(b.p,3600);if(data?.signedUrl){lastPh={p:b.p,u:data.signedUrl,t:Date.now()};const i2=$('#hph');if(i2)i2.src=data.signedUrl}}catch(_){}}
 function renderHome(){if(route.sec!=='accueil')return;const el=$('#home');if(!cfg){el.innerHTML='<p class="empty">Chargement…</p>';return}
- let h='<div class="grid">'+weCard()+gauge();
- // solde
- h+='<section class="card"><p class="lab">Mon solde</p>';
- if(!money)h+='<p class="empty">Calcul en cours…</p>';
- else{const t=money.t,q=money.q,c=money.c,out=money.st.filter(x=>x.from===money.lot),inn=money.st.filter(x=>x.to===money.lot);
-  h+=`<p class="big ${t<0?'neg':t>0?'pos':''}">${t<0?'Tu dois '+eur(-t):t>0?'On te doit '+eur(t):'Tu es à jour'}</p>
-  <div class="two"><div class="mini"><small>Quotidien · par personne</small><b class="${q<0?'neg':q>0?'pos':''}">${q<0?'tu dois '+eur(-q):q>0?'on te doit '+eur(q):'à jour'}</b></div><div class="mini"><small>Copro · charges (tantièmes)</small><b class="${c<0?'neg':c>0?'pos':''}">${c<0?'tu dois '+eur(-c):c>0?'on te doit '+eur(c):'à jour'}</b></div></div>`;
-  if(out.length)h+=out.map(x=>`<button class="btn" data-go="argent|soldes">Rembourser ${eur(x.amount)} à ${esc(x.toN)}</button>`).join('')+`<p class="sub">${out.length===1?'Un seul virement solde le quotidien et les charges d’un coup.':'Virements calculés pour que le groupe en fasse le moins possible.'}</p>`;
-  else if(inn.length)h+=`<p class="sub">À recevoir : ${inn.map(x=>esc(x.fromN)+' '+eur(x.amount)).join(' · ')}</p>`;
-  h+=`<button class="lnk" data-go="argent|soldes">Voir le détail de ce que je dois →</button><p class="sub">Les travaux sont comptés à part (page Travaux).</p>`}
- h+='</section>';
- // urgences
- {const UT=(D.ch_tasks||[]).filter(t=>t.urg==='urgent'&&t.status!=='done'),UI=(D.vh_issues||[]).filter(x=>x.status!=='fixed'&&x.urg==='urgent'),OI=(D.vh_issues||[]).filter(x=>x.status==='open'&&x.urg!=='urgent');
- if(UT.length||UI.length||OI.length)h+=`<section class="card urgc"><p class="lab">${UT.length||UI.length?'⚠️ Urgent':'Problèmes signalés'}</p><ul class="rows">${UI.map(x=>`<li><button class="r" data-go="vie|problemes"><span class="k u">Problème</span><span class="t"><b>${esc(x.title)}</b><small>${esc(x.where||'')}${x.where?' · ':''}${x.status==='taken'?'pris en charge par '+esc(nm(x.taker)):'personne ne s’en occupe encore'}</small></span><span aria-hidden="true">›</span></button></li>`).join('')}${UT.map(t=>`<li><button class="r" data-go="chantier|taches|opentask|${esc(JSON.stringify({id:t.id}))}"><span class="k u">Tâche</span><span class="t"><b>${esc(t.title)}</b><small>${(t.who||[]).length?esc(t.who.map(nm).join(', ')):'personne d’assigné'}</small></span><span aria-hidden="true">›</span></button></li>`).join('')}${OI.map(x=>`<li><button class="r" data-go="vie|problemes"><span class="k">Problème</span><span class="t"><b>${esc(x.title)}</b><small>${esc(x.where||'signalé par '+nm(x.by))}</small></span><span aria-hidden="true">›</span></button></li>`).join('')}</ul></section>`}
- // tâches et corvées
- const T=(D.ch_tasks||[]).filter(t=>(t.who||[]).includes(me)&&t.status!=='done').sort((a,b)=>(a.status==='doing'?0:1)-(b.status==='doing'?0:1));
- const S=sunOf(today()),du=(D.vh_choreduty||[]).find(x=>x.id===S),inD=du&&(du.who||[]).includes(me),C=inD?(D.vh_chores||[]).filter(c=>choreDue(c,S)):[];
- h+=`<section class="card"><p class="lab">Mes tâches et corvées</p>${T.length||inD?`<ul class="rows">${T.slice(0,8).map(t=>{const cs=t.checks||[],k=cs.filter(x=>x.d).length;return `<li><button class="r" data-go="chantier|taches|opentask|${esc(JSON.stringify({id:t.id}))}"><span class="k${t.status==='doing'?'':' n'}">${t.status==='doing'?'En cours':'À faire'}</span><span class="t"><b>${esc(t.title)}</b><small>${cs.length?k+'/'+cs.length+' cases cochées':(t.end?'pour le '+new Date(t.end+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'')}</small>${cs.length?`<span class="bar"><i style="width:${Math.round(k*100/cs.length)}%"></i></span>`:''}</span><span aria-hidden="true">›</span></button></li>`}).join('')}${inD?`<li><button class="r" data-go="vie|corvees"><span class="k g">Corvées</span><span class="t"><b>${S===today()?'Aujourd’hui':'Dimanche '+new Date(S+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}, tu es de corvée${du.who.length>1?' avec '+esc(du.who.filter(x=>x!==me).map(nm).join(', ')):''}</b><small>${C.length?C.length+' corvée'+(C.length>1?'s':'')+' : '+esc(C.map(c=>c.name).join(', ')):'Rien à faire cette fois'}</small></span><span aria-hidden="true">›</span></button></li>`:''}</ul>`:'<p class="empty">Rien pour toi en ce moment.</p>'}</section>`;
- // matériel à acheter
- const MT=(D.ch_mat||[]).filter(x=>!x.done).sort((a,b)=>(a.buyer===me?0:1)-(b.buyer===me?0:1)||(a.due||'9').localeCompare(b.due||'9'));
- if(MT.length)h+=`<section class="card"><p class="lab">Matériel à acheter</p><ul class="rows">${MT.slice(0,8).map(x=>`<li><button class="r" data-go="chantier|materiel|open|${esc(JSON.stringify({c:'ch_mat',id:x.id}))}"><span class="k${x.buyer===me?'':' b'}">${x.buyer===me?'Pour moi':x.buyer?esc(nm(x.buyer)):'À prendre'}</span><span class="t"><b>${esc(x.name)}${x.qty?' · '+esc(x.qty):''}</b><small>${x.due?'pour le '+new Date(x.due+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}):''}${x.notes?(x.due?' · ':'')+esc(x.notes):''}</small></span><span aria-hidden="true">›</span></button></li>`).join('')}</ul>${MT.length>8?`<button class="lnk" data-go="chantier|materiel">Voir les ${MT.length} articles →</button>`:''}</section>`;
+ const now=today(),C={};
+ // urgences (toujours en premier)
+ const UT=(D.ch_tasks||[]).filter(t=>t.urg==='urgent'&&t.status!=='done'),UI=(D.vh_issues||[]).filter(x=>x.status!=='fixed'&&x.urg==='urgent'),OI=(D.vh_issues||[]).filter(x=>x.status==='open'&&x.urg!=='urgent');
+ const urg=UT.length||UI.length||OI.length?`<section class="card urgc" id="hc-urgent"><p class="lab">${UT.length||UI.length?'⚠️ Urgent':'Problèmes signalés'}</p><ul class="rows">${UI.map(x=>`<li><button class="r" data-go="vie|problemes"><span class="k u">Problème</span><span class="t"><b>${esc(x.title)}</b><small>${esc(x.where||'')}${x.where?' · ':''}${x.status==='taken'?'pris en charge par '+esc(nm(x.taker)):'personne ne s’en occupe encore'}</small></span><span aria-hidden="true">›</span></button></li>`).join('')}${UT.map(t=>`<li><button class="r" data-go="chantier|taches|opentask|${esc(JSON.stringify({id:t.id}))}"><span class="k u">Tâche</span><span class="t"><b>${esc(t.title)}</b><small>${(t.who||[]).length?esc(t.who.map(nm).join(', ')):'personne d’assigné'}</small></span><span aria-hidden="true">›</span></button></li>`).join('')}${OI.map(x=>`<li><button class="r" data-go="vie|problemes"><span class="k">Problème</span><span class="t"><b>${esc(x.title)}</b><small>${esc(x.where||'signalé par '+nm(x.by))}</small></span><span aria-hidden="true">›</span></button></li>`).join('')}</ul></section>`:'';
+ // aujourd’hui sur le chantier
+ {const w=(D.ch_we||[]).find(w=>w.start<=now&&(w.end||w.start)>=now);
+  if(w){const pr=presentOn(now),g=(D.vh_stays||[]).filter(x=>x.from<=now&&(x.to||x.from)>=now).reduce((a,x)=>a+(+x.guests||0),0);
+   let L=(w.tasks||[]).map(id=>(D.ch_tasks||[]).find(t=>t.id===id)).filter(Boolean);if(!L.length)L=(D.ch_tasks||[]).filter(t=>t.status!=='done'&&t.start&&t.start<=now&&(t.end||t.start)>=now);
+   const ml=(D.vh_meals||[]).find(x=>x.id===now),S=sunOf(now),du=S===now?(D.vh_choreduty||[]).find(x=>x.id===S):null;
+   C.jour=`<section class="card jour" id="hc-jour"><p class="lab">🔨 Aujourd’hui sur le chantier</p><p class="jt">${esc(w.title)}</p>${w.goal?`<p class="sub" style="margin:2px 0 8px">${esc(w.goal)}</p>`:''}
+   <p class="jp">${pr.length?pr.map(pname).join(' '):'Personne n’a encore dit qu’il venait'}${g?` <span class="sub">+ ${g} invité${g>1?'s':''}</span>`:''}</p>
+   ${L.length?`<ul class="rows">${L.slice(0,8).map(t=>{const p=Math.round(tProgH(t)*100);return `<li><button class="r" data-go="chantier|taches|opentask|${esc(JSON.stringify({id:t.id}))}"><span class="k${t.status==='done'?' g':t.status==='doing'?'':' n'}">${t.status==='done'?'Fini':p+' %'}</span><span class="t"><b>${esc(t.title)}</b><small>${esc(ZN[t.zone]||'')}${(t.who||[]).length?' · '+esc(t.who.map(nm).join(', ')):''}</small><span class="bar"><i style="width:${p}%"></i></span></span><span aria-hidden="true">›</span></button></li>`}).join('')}</ul>`:''}
+   <div class="jx"><div><small>Ce soir</small><b>${ml?.cook?.length?esc(ml.cook.map(nm).join(', '))+(ml.menu?' · '+esc(ml.menu):''):'Personne ne cuisine encore'}</b></div>${du?`<div><small>Corvées</small><b>${esc((du.who||[]).map(nm).join(' et ')||'à choisir')}</b></div>`:''}</div>
+   <div class="jb"><button class="btn sm" data-go="chantier|taches">Où on en est ?</button><button class="btn sm g" data-go="chantier|photos|qphoto">📷 Photo</button>${ml?.cook?.length?'':`<button class="btn sm g" data-go="vie|repas">Je cuisine</button>`}</div></section>`}}
  // attend ma réponse
- const W=[];const now=today();
+ const W=[];
  for(const m of D.ch_meet||[])if(m.status==='sondage'&&!(D.ch_meetans||[]).some(a=>a.meet===m.id&&a.person===me))W.push(['Réunion',`${m.title} : indique tes dispos`,'decider|reunions']);
  for(const p of D.vh_polls||[])if(!p.closed&&!(D.vh_pollans||[]).some(a=>a.poll===p.id&&a.person===me))W.push(['Sondage',p.q,'decider|sondages',(p.opts||[]).map((o,i)=>[o,'vie|pollans|'+p.id+'|'+i])]);
- for(const v of D.votes||[])if(v.status!=='clos'&&!(D.vote_ans||[]).some(a=>a.vote===v.id&&a.person===me))W.push(['Vote',v.q+(v.due?' · jusqu’au '+new Date(v.due+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):''),'decider|votes',(v.opts||[]).map((o,i)=>[o,'comptes|voteCast|'+v.id+'|'+i])]);
+ for(const v of D.votes||[])if(v.status!=='clos'&&!(D.vote_ans||[]).some(a=>a.vote===v.id&&a.person===me))W.push(['Vote',v.q+(v.due?' · jusqu’au '+fdL(v.due):''),'decider|votes',(v.opts||[]).map((o,i)=>[o,'comptes|voteCast|'+v.id+'|'+i])]);
  if(isReg(me))for(const b of D.ch_buy||[])if(b.status==='vote'&&!(D.ch_buyans||[]).some(a=>a.buy===b.id&&a.person===me))W.push(['Achat',`${b.title} : ton vote`,'chantier|materiel',[...(b.opts||[]).map((o,i)=>[o.name+(o.price?' · '+o.price+' €':''),'chantier|buyvote|'+b.id+'|'+i]),['Contre','chantier|buyvote|'+b.id+'|-1']]]);
  for(const w of D.ch_we||[])if((w.end||w.start)>=now&&!(D.ch_wereg||[]).some(r=>r.id===w.id+'_'+me&&r.state))W.push(['Week-end',`${w.title} : tu viens ?`,'chantier|weekends',[['Oui','chantier|wereg|'+w.id+'|oui'],['Peut-être','chantier|wereg|'+w.id+'|peut'],['Non','chantier|wereg|'+w.id+'|non']]]);
- h+=`<section class="card"><p class="lab">Attend ma réponse</p>${W.length?`<ul class="rows">${W.map(([k,t,g,o])=>`<li><button class="r" data-go="${g}"><span class="k">${k}</span><span class="t"><b>${esc(t)}</b></span><span aria-hidden="true">›</span></button>${o&&o.length&&o.length<=5?`<div class="qa">${o.map(([l,a])=>`<button data-act="${esc(a)}">${esc(l)}</button>`).join('')}</div>`:''}</li>`).join('')}</ul>`:'<p class="empty">Tu as répondu à tout.</p>'}</section>`;
+ if(W.length)C.reponse=`<section class="card" id="hc-reponse"><p class="lab">Attend ma réponse</p><ul class="rows">${W.map(([k,t,g,o])=>`<li><button class="r" data-go="${g}"><span class="k">${k}</span><span class="t"><b>${esc(t)}</b></span><span aria-hidden="true">›</span></button>${o&&o.length&&o.length<=5?`<div class="qa">${o.map(([l,a])=>`<button data-act="${esc(a)}">${esc(l)}</button>`).join('')}</div>`:''}</li>`).join('')}</ul></section>`;
+ C.weekend=weCard().replace('<section class="card wk"','<section class="card wk" id="hc-weekend"');
+ // tâches et corvées
+ const T=(D.ch_tasks||[]).filter(t=>(t.who||[]).includes(me)&&t.status!=='done').sort((a,b)=>(a.status==='doing'?0:1)-(b.status==='doing'?0:1));
+ const S=sunOf(now),du=(D.vh_choreduty||[]).find(x=>x.id===S),inD=du&&(du.who||[]).includes(me),CH=inD?(D.vh_chores||[]).filter(c=>choreDue(c,S)):[];
+ if(T.length||inD)C.taches=`<section class="card" id="hc-taches"><p class="lab">Mes tâches et corvées</p><ul class="rows">${T.slice(0,8).map(t=>{const cs=t.checks||[],k=cs.filter(x=>x.d).length,p=Math.round(tProgH(t)*100);return `<li><button class="r" data-go="chantier|taches|opentask|${esc(JSON.stringify({id:t.id}))}"><span class="k${t.status==='doing'?'':' n'}">${t.status==='doing'?'En cours':'À faire'}</span><span class="t"><b>${esc(t.title)}</b><small>${cs.length?k+'/'+cs.length+' cases cochées':t.prog?p+' %':(t.end?'pour le '+fdL(t.end):'')}</small>${cs.length||t.prog?`<span class="bar"><i style="width:${p}%"></i></span>`:''}</span><span aria-hidden="true">›</span></button></li>`}).join('')}${inD?`<li><button class="r" data-go="vie|corvees"><span class="k g">Corvées</span><span class="t"><b>${S===now?'Aujourd’hui':'Dimanche '+fdL(S)}, tu es de corvée${du.who.length>1?' avec '+esc(du.who.filter(x=>x!==me).map(nm).join(', ')):''}</b><small>${CH.length?CH.length+' corvée'+(CH.length>1?'s':'')+' : '+esc(CH.map(c=>c.name).join(', ')):'Rien à faire cette fois'}</small></span><span aria-hidden="true">›</span></button></li>`:''}</ul></section>`;
+ // solde compact
+ if(money){const t=money.t,q=money.q,c=money.c,out=money.st.filter(x=>x.from===money.lot),inn=money.st.filter(x=>x.to===money.lot);
+  C.solde=`<section class="card" id="hc-solde"><p class="lab">Mon solde</p><div class="sl"><p class="big3 ${t<0?'neg':t>0?'pos':''}">${t<0?'Tu dois '+eur(-t):t>0?'On te doit '+eur(t):'Tu es à jour'}</p>${out.length?`<button class="btn sm" data-go="argent|soldes">Rembourser</button>`:''}</div>
+  <details class="sd"><summary>Détail</summary><div class="two"><div class="mini"><small>Quotidien · par personne</small><b class="${q<0?'neg':q>0?'pos':''}">${q<0?'tu dois '+eur(-q):q>0?'on te doit '+eur(q):'à jour'}</b></div><div class="mini"><small>Copro · charges (tantièmes)</small><b class="${c<0?'neg':c>0?'pos':''}">${c<0?'tu dois '+eur(-c):c>0?'on te doit '+eur(c):'à jour'}</b></div></div>
+  ${out.length?`<p class="sub">${out.map(x=>'À '+esc(x.toN)+' : '+eur(x.amount)).join(' · ')}. ${out.length===1?'Un seul virement solde le quotidien et les charges d’un coup.':'Virements calculés pour que le groupe en fasse le moins possible.'}</p>`:inn.length?`<p class="sub">À recevoir : ${inn.map(x=>esc(x.fromN)+' '+eur(x.amount)).join(' · ')}</p>`:''}<button class="lnk" data-go="argent|soldes">Voir le détail →</button><p class="sub">Les travaux sont comptés à part (page Travaux).</p></details></section>`}
+ // dernière photo
+ {const b=latestPhoto();if(b)C.photo=`<section class="card phc" id="hc-photo"><p class="lab">Dernière photo du chantier</p><button class="phb" data-go="chantier|photos" aria-label="Voir toutes les photos"><img id="hph" alt="${esc(b.t||'Photo du chantier')}"${lastPh&&lastPh.p===b.p?` src="${esc(lastPh.u)}"`:''}></button><p class="sub" style="margin:8px 0 0">${b.d?esc(fdL(b.d,{weekday:'long',day:'numeric',month:'long'})):''}${b.z&&ZN[b.z]?' · '+esc(ZN[b.z]):''}${b.t?' · '+esc(b.t.slice(0,80)):''}</p></section>`}
+ C.avancement=gauge().replace('<section class="card cg"','<section class="card cg" id="hc-avancement"');
+ // matériel
+ const MT=(D.ch_mat||[]).filter(x=>!x.done).sort((a,b)=>(a.buyer===me?0:1)-(b.buyer===me?0:1)||(a.due||'9').localeCompare(b.due||'9'));
+ if(MT.length)C.materiel=`<section class="card" id="hc-materiel"><p class="lab">Matériel à acheter</p><ul class="rows">${MT.slice(0,6).map(x=>`<li><button class="r" data-go="chantier|materiel|open|${esc(JSON.stringify({c:'ch_mat',id:x.id}))}"><span class="k${x.buyer===me?'':' b'}">${x.buyer===me?'Pour moi':x.buyer?esc(nm(x.buyer)):'À prendre'}</span><span class="t"><b>${esc(x.name)}${x.qty?' · '+esc(x.qty):''}</b><small>${x.due?'pour le '+fdL(x.due,{weekday:'short',day:'numeric',month:'short'}):''}${x.notes?(x.due?' · ':'')+esc(x.notes):''}</small></span><span aria-hidden="true">›</span></button></li>`).join('')}</ul>${MT.length>6?`<button class="lnk" data-go="chantier|materiel">Voir les ${MT.length} articles →</button>`:''}</section>`;
  // semaine
  const days=[...Array(7)].map((_,i)=>addD(now,i));
- h+=`<section class="card"><p class="lab">La semaine à venir</p>${days.map((d,i)=>{const pr=new Set();for(const x of D.vh_stays||[])if(x.from<=d&&(x.to||x.from)>=d)pr.add(x.person);for(const x of D.ch_dispo||[])if(x.date===d&&x.state==='oui')pr.add(x.person);
-  const g=(D.vh_stays||[]).filter(x=>x.from<=d&&(x.to||x.from)>=d).reduce((a,x)=>a+(+x.guests||0),0),ml=(D.vh_meals||[]).find(x=>x.id===d),we=(D.ch_we||[]).find(w=>w.start<=d&&(w.end||w.start)>=d);
+ C.semaine=`<section class="card" id="hc-semaine"><p class="lab">La semaine à venir</p>${days.map((d,i)=>{const wid=presentOn(d),g=(D.vh_stays||[]).filter(x=>x.from<=d&&(x.to||x.from)>=d).reduce((a,x)=>a+(+x.guests||0),0),ml=(D.vh_meals||[]).find(x=>x.id===d),we=(D.ch_we||[]).find(w=>w.start<=d&&(w.end||w.start)>=d);
   const wx=meteo?.d?.time?meteo.d.time.indexOf(d):-1,wt=wx>=0?`${Math.round(meteo.d.temperature_2m_max[wx])}° ${WXT(meteo.d.weather_code[wx])}`:'';
-  const wid=[...pr].filter(mem),who=wid.map(nm);if(!who.length&&!ml?.cook?.length&&!we&&i>2)return '';
-  return `<div class="day"><div class="d"><small>${new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short'})}</small><b>${+d.slice(8)}</b></div><div class="x"><b>${who.length?wid.map(pname).join(' '):'Personne de prévu'}</b>${g?` <span class="sub">+ ${g} invité${g>1?'s':''}</span>`:''}${we?`<div class="sub" style="margin:0">🔨 ${esc(we.title)}</div>`:''}<div class="sub" style="margin:0">${ml?.cook?.length?'Repas : '+esc(ml.cook.map(nm).join(', '))+(ml.menu?' · '+esc(ml.menu):''):''}</div></div><div class="w">${wt}</div></div>`}).join('')}<button class="lnk" data-go="vie|presences">Indiquer ma présence →</button></section>`;
- h+='</div>';el.innerHTML=instHtml()+h}
+  if(!wid.length&&!ml?.cook?.length&&!we&&i>2)return '';
+  return `<div class="day"><div class="d"><small>${new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short'})}</small><b>${+d.slice(8)}</b></div><div class="x"><b>${wid.length?wid.map(pname).join(' '):'Personne de prévu'}</b>${g?` <span class="sub">+ ${g} invité${g>1?'s':''}</span>`:''}${we?`<div class="sub" style="margin:0">🔨 ${esc(we.title)}</div>`:''}<div class="sub" style="margin:0">${ml?.cook?.length?'Repas : '+esc(ml.cook.map(nm).join(', '))+(ml.menu?' · '+esc(ml.menu):''):''}</div></div><div class="w">${wt}</div></div>`}).join('')}<button class="lnk" data-go="vie|presences">Indiquer ma présence →</button></section>`;
+ // résumé en haut
+ const owes=money&&money.t<0,n=(urg?UT.length+UI.length:0)+W.length+(owes?1:0),hr=new Date().getHours(),first=(mems().find(m=>m.id===me)?.name||'').split(' ')[0];
+ const chips=[];if(UT.length+UI.length)chips.push(['urgent',`⚠️ ${UT.length+UI.length} urgence${UT.length+UI.length>1?'s':''}`,'u']);
+ if(W.length)chips.push(['reponse',`${W.length} réponse${W.length>1?'s':''} à donner`,'']);if(C.jour)chips.push(['jour','🔨 Chantier aujourd’hui','']);
+ if(T.length)chips.push(['taches',`${T.length} tâche${T.length>1?'s':''} pour toi`,'']);if(owes)chips.push(['solde',`Tu dois ${eur(-money.t)}`,'w']);
+ const hello=`<section class="hello"><h2>${hr<5||hr>=18?'Bonsoir':'Bonjour'}${first?' '+esc(first):''}</h2><p>${n?`${n} chose${n>1?'s':''} t’attend${n>1?'ent':''}.`:'Rien ne t’attend, profite !'}</p>${chips.length?`<div class="chips">${chips.map(([k,l,c])=>`<button class="chip${c?' '+c:''}" data-hj="${k}">${esc(l)}</button>`).join('')}</div>`:''}</section>`;
+ const P=homePrefs();let h='<div class="grid">'+hello+urg;for(const k of P.order)if(!P.hidden.includes(k)&&C[k])h+=C[k];
+ h+=`<div class="hfoot"><button class="lnk" data-hp="1">Personnaliser l’accueil</button></div></div>`;
+ el.innerHTML=instHtml()+h;signPh()}
+function homeCustom(){const P=homePrefs();let o=[...P.order],hid=new Set(P.hidden);
+ const draw=()=>{const s=sheet(`<h3 style="margin:6px 0 4px">Personnaliser l’accueil</h3><p class="sub" style="margin:0 0 10px">Choisis les cartes à afficher et leur ordre. Les urgences restent toujours en haut. Ce réglage est le tien : il ne change rien pour les autres.</p><ul class="hcl">${o.map((k,i)=>`<li><label><input type="checkbox" data-hv="${k}"${hid.has(k)?'':' checked'}> ${esc(HOMEC.find(c=>c[0]===k)[1])}</label><span><button data-hm="${i}|-1" aria-label="Monter"${i?'':' disabled'}>↑</button><button data-hm="${i}|1" aria-label="Descendre"${i<o.length-1?'':' disabled'}>↓</button></span></li>`).join('')}</ul><div class="wb"><button class="lnk" data-hs="reset">Ordre par défaut</button><button class="btn" data-hs="save">Enregistrer</button></div>`);
+  s.onclick=async e=>{const m=e.target.closest('[data-hm]'),v=e.target.closest('[data-hv]'),sv=e.target.closest('[data-hs]');
+   if(v){v.checked?hid.delete(v.dataset.hv):hid.add(v.dataset.hv);return}
+   if(m){const [i,d]=m.dataset.hm.split('|').map(Number);[o[i],o[i+d]]=[o[i+d],o[i]];draw();return}
+   if(sv?.dataset.hs==='reset'){o=HOMEC.map(c=>c[0]);hid=new Set();draw();return}
+   if(sv?.dataset.hs==='save'){const data={order:o,hidden:[...hid]};D.homeprefs=[...(D.homeprefs||[]).filter(x=>x.id!==me),{id:me,...data}];closeAll();renderHome();
+    const {error}=await sb.from('kv').upsert({coll:'homeprefs',id:me,data,updated_at:new Date().toISOString()});toast(error?'Réglage gardé sur cet appareil seulement':'Accueil personnalisé')}}};draw()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-hp]')){homeCustom();return}const c=e.target.closest('[data-hj]');if(!c)return;const k=c.dataset.hj,el=document.getElementById('hc-'+k);
+ if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');return}
+ const G={reponse:['decider','votes'],taches:['chantier','taches'],solde:['argent','soldes'],urgent:['vie','problemes'],jour:['chantier','taches']}[k];if(G)go(G[0],G[1])});
 
 // ---------- installation sur l’écran d’accueil
 let dip=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
