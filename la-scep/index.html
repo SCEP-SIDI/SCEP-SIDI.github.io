@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><script src="/scep-demo.js"></script>
+<head><script src="/scep-demo.js"></script><script src="/scep-ptr.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>La Scep</title>
@@ -174,7 +174,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CFG=window.HAMEAU||{};
 const sb=window.supabase.createClient(CFG.url,CFG.key);
-const SV='15';
+const SV='16';
 const APPS={comptes:'/comptes-hameau/',chantier:'/chantier-hameau/',vie:'/vie-hameau/'};
 const IC={
  accueil:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -241,7 +241,7 @@ function frame(app){if(frames[app])return frames[app];const f=document.createEle
  $('#stage').appendChild(f);frames[app]=f;return f}
 function send(app,msg){if(!ready[app]){(pending[app]??=[]).push(msg);frame(app);return}msg.scep=1;try{frames[app].contentWindow.postMessage(msg,location.origin)}catch(_){}}
 function flush(app){const l=pending[app]||[];pending[app]=[];l.forEach(m=>send(app,m))}
-addEventListener('message',e=>{if(e.origin!==location.origin||!e.data?.scep)return;const d=e.data;
+addEventListener('message',e=>{if(e.origin!==location.origin||!e.data?.scep)return;const d=e.data;if(d.type==='refresh'){load();return}
  if(d.type==='view'){const t=target();if(t&&t[2]===d.app&&t[4]&&t[4].some(v=>v[0]===d.view)){if(segView[segKey()]!==d.view){segView[segKey()]=d.view;drawNav()}return}
   if(t&&t[2]===d.app&&d.view&&d.view!==t[3]){const m=findSub(d.app,d.view);if(m&&m[2])segView[m[0]+'/'+m[1]]=m[2];if(m&&!(m[0]===route.sec&&m[1]===route.sub))history.replaceState(null,'','#'+m[0]+'/'+m[1]),route={sec:m[0],sub:m[1]},drawNav()}}
  if(d.type==='open')openUrl(d.url);
