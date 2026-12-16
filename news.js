@@ -36,7 +36,7 @@ async function check(force){if(!o||open)return;
  if(!last){await seen();if(items.length)show(items.slice(0,15),null,false);return}
  if(fresh.length)show(fresh,last,false)}
 async function show(items,last,all,hist){open=true;const g={};items.forEach(a=>{(g[a.group||'Autres']??=[]).push(a)});
-const SECT=[['Rappels',['Rappels','Problèmes']],['Argent',['Dépenses','Remboursements','Budget','Appels de fonds','Outillage']],['Chantier',['Tâches','Journal','Photos','Matériel','Week-ends']],['Vie',['Corvées','Repas','Courses','Séjours','Présences','Covoiturage','Stocks','Documents','Artisans','Histoire']],['Décider',['Sondages','Votes','Réunions','Décisions']]];
+const SECT=[['Rappels',['Rappels','Problèmes']],['Argent',['Dépenses','Remboursements','Budget','Appels de fonds','Outillage']],['Chantier',['Tâches','Journal','Photos','Matériel','Week-ends']],['Vie',['Corvées','Repas','Courses','Séjours','Présences','Covoiturage','Stocks','Documents','Artisans','Histoire','Livre d’or']],['Décider',['Sondages','Votes','Réunions','Décisions']]];
  const secOf=a=>(SECT.find(([,l])=>l.includes(a.group))||[{comptes:'Argent',chantier:'Chantier',vie:'Vie'}[a.app]||'Autres'])[0];
  const S={};items.forEach(a=>{(S[secOf(a)]??=[]).push(a)});const so=[...SECT.map(x=>x[0]),'Autres'].filter(k=>S[k]);const many=items.length>8;
  const pl=(n,w)=>{w=w.toLowerCase();return n+' '+(n>1?(/s$/.test(w)?w:/al$/.test(w)?w.replace(/al$/,'aux'):w+'s'):w)};
