@@ -36,11 +36,11 @@ async function check(force){if(!o||open)return;
  if(!last){await seen();if(items.length)show(items.slice(0,15),null,false);return}
  if(fresh.length)show(fresh,last,false)}
 async function show(items,last,all,hist){open=true;const g={};items.forEach(a=>{(g[a.group||'Autres']??=[]).push(a)});
-const SECT=[['Rappels',['Rappels','Problèmes']],['Argent',['Dépenses','Remboursements','Budget','Appels de fonds','Outillage']],['Chantier',['Tâches','Journal','Photos','Matériel','Week-ends']],['Vie',['Corvées','Repas','Courses','Séjours','Présences','Covoiturage','Stocks','Documents','Artisans','Histoire','Livre d’or']],['Décider',['Sondages','Votes','Réunions','Décisions']]];
+const SECT=[['Rappels',['Rappels','Problèmes']],['Argent',['Dépenses','Remboursements','Budget','Appels de fonds','Outillage']],['Chantier',['Tâches','Journal','Photos','Matériel','Week-ends']],['Vie',['Corvées','Repas','Courses','Séjours','Présences','Covoiturage','Stocks','Documents','Artisans','Histoire','Livre d’or']],['Décider',['Discussions','Sondages','Votes','Réunions','Décisions']]];
  const secOf=a=>(SECT.find(([,l])=>l.includes(a.group))||[{comptes:'Argent',chantier:'Chantier',vie:'Vie'}[a.app]||'Autres'])[0];
  const S={};items.forEach(a=>{(S[secOf(a)]??=[]).push(a)});const so=[...SECT.map(x=>x[0]),'Autres'].filter(k=>S[k]);const many=items.length>8;
  const pl=(n,w)=>{w=w.toLowerCase();return n+' '+(n>1?(/s$/.test(w)?w:/al$/.test(w)?w.replace(/al$/,'aux'):w+'s'):w)};
- const li=a=>`<li><span><b class="hn-t">${esc(a.group||'')}</b> ${esc(a.text)}</span><small>${esc(ago(a.at))}</small>${a.photos?.length?`<span class="ph">${a.photos.slice(0,6).map(p=>`<img data-hp="${esc(p)}" alt="Photo">`).join('')}</span>`:''}${a.url&&a.url.startsWith('/')?`<a href="${esc(a.url)}"${a.ref?` data-ref="${esc(JSON.stringify(a.ref))}"`:''}>${o.onLink?'Ouvrir':({comptes:'Voir dans les comptes',vie:'Voir dans la vie du hameau'})[a.app]||'Voir dans le chantier'} →</a>`:''}</li>`;
+ const li=a=>`<li><span><b class="hn-t">${esc(a.group||'')}</b> ${esc(a.text)}</span><small>${esc(ago(a.at))}</small>${a.id?rxHtml('act~'+a.id):''}${a.photos?.length?`<span class="ph">${a.photos.slice(0,6).map(p=>`<img data-hp="${esc(p)}" alt="Photo">`).join('')}</span>`:''}${a.url&&a.url.startsWith('/')?`<a href="${esc(a.url)}"${a.ref?` data-ref="${esc(JSON.stringify(a.ref))}"`:''}>${o.onLink?'Ouvrir':({comptes:'Voir dans les comptes',vie:'Voir dans la vie du hameau'})[a.app]||'Voir dans le chantier'} →</a>`:''}</li>`;
  const secHtml=k=>{const l=S[k],sub={};l.forEach(a=>{sub[a.group||'Autres']=(sub[a.group||'Autres']||0)+1});return `<details class="hn-s"${!many||k==='Rappels'?' open':''}><summary><b>${esc(k)}</b><span class="hn-n">${l.length}</span><small>${Object.entries(sub).map(([w,n])=>pl(n,w)).join(' · ')}</small></summary><ul>${l.slice(0,6).map(li).join('')}</ul>${l.length>6?`<ul class="hn-more" hidden>${l.slice(6).map(li).join('')}</ul><button type="button" class="hn-mb">Voir les ${l.length-6} autres</button>`:''}</details>`};
  const bd=document.createElement('div');bd.className='hn-bd';bd.setAttribute('role','dialog');bd.setAttribute('aria-modal','true');
  bd.innerHTML=`<div class="hn"><header><h2>Quoi de neuf ?</h2><p>${all?'Les dernières nouvelles du hameau':last?'Depuis ta dernière visite, '+esc(ago(last)):'Bienvenue ! Voici les dernières nouvelles'}</p></header>
@@ -72,4 +72,20 @@ async function log(e){if(!o||!e||!e.text)return;const at=new Date().toISOString(
 async function init(opts){if(o)return;o=opts;if(window.SCEP_EMBED){try{const {data}=await o.sb.auth.getUser();uid=data?.user?.id||''}catch(_){}return}css();if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});try{const {data}=await o.sb.auth.getUser();uid=data?.user?.id||''}catch(_){}
  bell();if(pushOk()&&Notification.permission==='granted'&&!(isIOS&&!standalone))subscribe().catch(()=>{});
  setTimeout(()=>check(false),400)}
-return {init,log,check,enablePush,pushOk,get unseen(){return unseen}}})();
+// ---------- réactions rapides
+const RXE=['👍','❤️','😂','👏','😮'];let RX=null,rxP=null;
+const rxCss=()=>{if(document.getElementById('rx-css'))return;const s=document.createElement('style');s.id='rx-css';s.textContent=`.rx{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0 0;flex-basis:100%}.rx button{font:inherit;font-size:13px;line-height:1;border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.08);color:inherit;border-radius:999px;padding:5px 9px;min-height:30px;cursor:pointer}.rx button.on{border-color:#2E6A4E;background:rgba(46,106,78,.16);font-weight:700}.rx .rxa{opacity:.75}.rx .rxp{display:inline-flex;gap:2px;background:rgba(127,127,127,.1);border-radius:999px;padding:2px}.rx .rxp button{border:none;background:none;font-size:20px;padding:3px 5px;min-height:34px}`;document.head.appendChild(s)};
+const rxMe=()=>o?.getMe?.()||'';
+const rxNm=id=>{try{return typeof nm==='function'?nm(id):''}catch(_){return ''}};
+function rxLoad(force){if(!o||!o.sb)return Promise.resolve();if(rxP&&!force)return rxP;rxP=(async()=>{try{const {data,error}=await o.sb.from('kv').select('data').eq('coll','react').limit(5000);if(error)return;const R={};for(const r of data||[]){const d=r.data;if(d&&d.k&&d.e&&d.by)(R[d.k]??={})[d.by]=d.e}RX=R;rxPaint()}catch(_){}})();return rxP}
+function rxInner(k,pick){const m=(RX&&RX[k])||{},me=rxMe(),c={},who={};for(const b in m){c[m[b]]=(c[m[b]]||0)+1;(who[m[b]]??=[]).push(rxNm(b))}
+ return Object.keys(c).map(e=>`<button type="button" class="${m[me]===e?'on':''}" data-re="${e}" title="${esc(who[e].filter(Boolean).join(', '))}" aria-label="${e} ${c[e]}${m[me]===e?' (ta réaction)':''}">${e} ${c[e]}</button>`).join('')+(pick?`<span class="rxp">${RXE.map(e=>`<button type="button" data-re="${e}" aria-label="Réagir ${e}">${e}</button>`).join('')}</span>`:`<button type="button" class="rxa" aria-label="Ajouter une réaction">${Object.keys(c).length?'＋':'🙂 Réagir'}</button>`)}
+function rxHtml(k){if(!o||!rxMe())return '';rxCss();if(!RX)rxLoad();return `<span class="rx" data-rk="${esc(k)}">${rxInner(k)}</span>`}
+function rxPaint(){document.querySelectorAll('.rx[data-rk]').forEach(el=>{if(!el.querySelector('.rxp'))el.innerHTML=rxInner(el.dataset.rk)})}
+document.addEventListener('click',async e=>{const sp=e.target.closest&&e.target.closest('.rx[data-rk]');if(!sp)return;e.preventDefault();e.stopPropagation();const k=sp.dataset.rk;
+ if(e.target.closest('.rxa')){sp.innerHTML=rxInner(k,true);return}
+ const b=e.target.closest('[data-re]');if(!b||!o)return;const me=rxMe();if(!me)return;const em=b.dataset.re;RX=RX||{};const m=(RX[k]??={}),cur=m[me],id=k+'|'+me;
+ try{if(cur===em){delete m[me];sp.innerHTML=rxInner(k);await o.sb.from('kv').delete().eq('coll','react').eq('id',id)}else{m[me]=em;sp.innerHTML=rxInner(k);await o.sb.from('kv').upsert({coll:'react',id,data:{k,e:em,by:me,at:new Date().toISOString()},updated_at:new Date().toISOString()})}}catch(_){}},true);
+setInterval(()=>{if(RX&&!document.hidden)rxLoad(true)},90000);
+
+return {init,log,check,enablePush,pushOk,rxHtml,rxLoad,get unseen(){return unseen}}})();
