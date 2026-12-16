@@ -3,6 +3,7 @@
  window.SCEP_SHARE=function(o){var url=location.origin+'/la-scep/#open:'+encodeURIComponent(o.path||'/la-scep/')+(o.c&&o.id?'~'+o.c+'~'+o.id:''),tx=(o.text||o.title||'La Scep');
   if(navigator.share){navigator.share({title:'La Scep',text:tx,url:url}).catch(function(){});return}
   window.open('https://wa.me/?text='+encodeURIComponent(tx+'\n'+url),'_blank','noopener')};
+ try{var ps=document.createElement('script');ps.src='/scep-ptr.js';ps.async=true;(document.head||document.documentElement).appendChild(ps)}catch(_){}
  var inFrame=false;try{inFrame=window.self!==window.top&&window.parent.location.origin===location.origin}catch(e){inFrame=false}
  if(!inFrame){
   try{if(/[?&]classic=1/.test(location.search))sessionStorage.setItem('scep-classic','1');if(sessionStorage.getItem('scep-classic'))return}catch(e){}
