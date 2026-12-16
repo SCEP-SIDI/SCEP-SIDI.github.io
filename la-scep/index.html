@@ -259,7 +259,7 @@ addEventListener('message',e=>{if(e.origin!==location.origin||!e.data?.scep)retu
  if(d.type==='modal')document.body.classList.toggle('modal',!!d.open);
  if(d.type==='state'&&stateCb[d.id]){stateCb[d.id](d.data);delete stateCb[d.id]}});
 function findSub(app,view){for(const s of SECTIONS)for(const x of s.subs)if(x[2]===app&&(x[3]===view||(x[4]||[]).some(v=>v[0]===view)))return [s.id,x[0],x[3]===view?'':view];const ex=EXTRA.find(x=>x[2]===app&&x[3]===view);return ex?['plus',ex[0]]:null}
-function openUrl(url,ref){const m=/^\/(comptes|chantier|vie)-hameau\/?#?([a-z]*)/.exec(url||'');if(!m){if(/^\/la-scep/.test(url||''))location.hash=(url.split('#')[1]||'');return}
+function openUrl(url,ref){if(/[?&]demo=1/.test(url||'')){window.open('/la-scep/?demo=1','_blank','noopener');return}const m=/^\/(comptes|chantier|vie)-hameau\/?#?([a-z]*)/.exec(url||'');if(!m){if(/^\/la-scep/.test(url||''))location.hash=(url.split('#')[1]||'');return}
  const r=findSub(m[1],m[2])||findSub(m[1],{comptes:'bilan',chantier:'taches',vie:'calendrier'}[m[1]]);if(r){if(r[2])segView[r[0]+'/'+r[1]]=r[2];else delete segView[r[0]+'/'+r[1]];go(r[0],r[1]);if(ref&&ref.c&&ref.id)send(m[1],{type:'add',what:'open',opt:ref})}}
 const stateCb={};let sid=0;
 function askState(){return new Promise(res=>{const id=++sid;stateCb[id]=res;send('comptes',{type:'state',id});setTimeout(()=>{if(stateCb[id]){delete stateCb[id];res(null)}},6000)})}
