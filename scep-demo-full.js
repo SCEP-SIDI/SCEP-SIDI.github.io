@@ -3,7 +3,7 @@
    Rien n'est envoyé : tout reste dans le navigateur, à part des vraies données. */
 (function(){
 'use strict';
-var RL=window.localStorage,PF='scepdemo:',KEY='scepdemo~db',VER=8;
+var RL=window.localStorage,PF='scepdemo:',KEY='scepdemo~db',VER=9;
 function pk(){var o=[];for(var i=0;i<RL.length;i++){var k=RL.key(i);if(k&&k.indexOf(PF)===0)o.push(k)}return o}
 var FS={getItem:function(k){return RL.getItem(PF+k)},setItem:function(k,v){RL.setItem(PF+k,String(v))},removeItem:function(k){RL.removeItem(PF+k)},
  clear:function(){pk().forEach(function(k){RL.removeItem(k)})},key:function(i){var k=pk()[i];return k?k.slice(PF.length):null},get length(){return pk().length}};
