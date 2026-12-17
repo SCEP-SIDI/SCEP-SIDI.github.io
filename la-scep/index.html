@@ -550,7 +550,7 @@ function renderHome(){if(route.sec==='outils')return renderTools();if(target()?.
  // attend ma réponse
  const W=[];
  for(const m of D.ch_meet||[])if(m.status==='sondage'&&!(D.ch_meetans||[]).some(a=>a.meet===m.id&&a.person===me))W.push(['Réunion',`${m.title} : indique tes dispos`,'decider|reunions']);
- for(const p of D.vh_polls||[])if(!p.closed&&!(D.vh_pollans||[]).some(a=>a.poll===p.id&&a.person===me))W.push(['Sondage',p.q,'decider|sondages',(p.opts||[]).map((o,i)=>[o,'vie|pollans|'+p.id+'|'+i])]);
+ for(const p of D.vh_polls||[])if(!p.closed&&!(D.vh_pollans||[]).some(a=>a.poll===p.id&&a.person===me))W.push(['Sondage',p.q+((p.opts||[]).length?'':' · question ouverte, écris ta réponse'),'decider|sondages',(p.opts||[]).length?(p.opts||[]).map((o,i)=>[o,'vie|pollans|'+p.id+'|'+i]):null]);
  for(const v of D.votes||[])if(v.status!=='clos'&&!(D.vote_ans||[]).some(a=>a.vote===v.id&&a.person===me))W.push(['Vote',v.q+(v.due?' · jusqu’au '+fdL(v.due):''),'decider|votes',(v.opts||[]).map((o,i)=>[o,'comptes|voteCast|'+v.id+'|'+i])]);
  if(isReg(me))for(const b of D.ch_buy||[])if(b.status==='vote'&&!(D.ch_buyans||[]).some(a=>a.buy===b.id&&a.person===me))W.push(['Achat',`${b.title} : ton vote`,'chantier|materiel',[...(b.opts||[]).map((o,i)=>[o.name+(o.price?' · '+o.price+' €':''),'chantier|buyvote|'+b.id+'|'+i]),['Contre','chantier|buyvote|'+b.id+'|-1']]]);
  for(const w of D.ch_we||[])if((w.end||w.start)>=now&&!(D.ch_wereg||[]).some(r=>r.id===w.id+'_'+me&&r.state))W.push(['Week-end',`${w.title} : tu viens ?`,'chantier|weekends',[['Oui','chantier|wereg|'+w.id+'|oui'],['Peut-être','chantier|wereg|'+w.id+'|peut'],['Non','chantier|wereg|'+w.id+'|non']]]);

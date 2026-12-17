@@ -3,7 +3,7 @@
    Rien n'est envoyé : tout reste dans le navigateur, à part des vraies données. */
 (function(){
 'use strict';
-var RL=window.localStorage,PF='scepdemo:',KEY='scepdemo~db',VER=6;
+var RL=window.localStorage,PF='scepdemo:',KEY='scepdemo~db',VER=7;
 function pk(){var o=[];for(var i=0;i<RL.length;i++){var k=RL.key(i);if(k&&k.indexOf(PF)===0)o.push(k)}return o}
 var FS={getItem:function(k){return RL.getItem(PF+k)},setItem:function(k,v){RL.setItem(PF+k,String(v))},removeItem:function(k){RL.removeItem(PF+k)},
  clear:function(){pk().forEach(function(k){RL.removeItem(k)})},key:function(i){var k=pk()[i];return k?k.slice(PF.length):null},get length(){return pk().length}};
@@ -96,6 +96,8 @@ function seed(){
  R('vh_issues','i3',{title:'Porte de la cave qui frotte',where:'Cave',urg:'plus_tard',desc:'',photos:[],status:'fixed',fixedBy:'m-paul',fixedAt:ts(-9),by:'m-ines',at:ts(-20)});
  R('vh_polls','p1',{q:'Pizza ou raclette samedi soir ?',opts:['Pizza au feu de bois','Raclette','Les deux !'],multi:false,by:'m-hugo',at:ts(-1),closed:false},is(-1));
  [['m-nadia',[1]],['m-hugo',[0]],['m-zoe',[1]],['m-ines',[2]]].forEach(function(a){R('vh_pollans','p1_'+a[0],{poll:'p1',person:a[0],ch:a[1],at:ts(-1)})});
+ R('vh_polls','p3',{q:'Une idée pour fêter la fin du chantier ?',opts:[],multi:false,free:true,by:'m-nadia',at:ts(-2),closed:false},is(-2));
+ R('vh_pollans','p3_m-sam',{poll:'p3',person:'m-sam',ch:[],txt:'Un grand méchoui dans le jardin, avec tous ceux qui sont venus aider.',at:ts(-2)});R('vh_pollans','p3_m-zoe',{poll:'p3',person:'m-zoe',ch:[],txt:'Une soirée diapos de l’avant / après, puis bal !',at:ts(-1)});
  R('vh_polls','p2',{q:'On va au marché de Noël d’Anduze ?',opts:['Oui','Non'],multi:false,by:'m-ines',at:ts(-15),closed:true},is(-12));
  [['m-ines',[0]],['m-lou',[0]],['m-sam',[0]],['m-paul',[1]]].forEach(function(a){R('vh_pollans','p2_'+a[0],{poll:'p2',person:a[0],ch:a[1],at:ts(-14)})});
  R('comments','c1',{ref:{c:'ch_tasks',id:'t2'},text:'@Lou il reste des bandes à joint chez toi ou j’en rachète ?',by:'m-hugo',at:new Date(Date.now()-3*36e5).toISOString(),mentions:['m-lou']});R('comments','c2',{ref:{c:'vh_issues',id:'i1'},text:'J’ai coupé l’eau sous l’évier en attendant. @tous qui a une clé à molette ?',by:'m-zoe',at:new Date(Date.now()-20*36e5).toISOString(),mentions:['m-lou','m-sam','m-hugo','m-nadia','m-paul','m-ines','m-malik']});R('react','cm~c2|m-sam',{k:'cm~c2',e:'👍',by:'m-sam'});R('react','cm~c2|m-nadia',{k:'cm~c2',e:'👍',by:'m-nadia'});
