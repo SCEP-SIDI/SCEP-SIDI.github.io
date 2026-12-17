@@ -75,6 +75,7 @@ body.has-seg .stage{top:calc(var(--topH) + var(--subH) + 42px + env(safe-area-in
 .stp{display:inline-flex;align-items:center;gap:14px}.stp button{width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px}.stp b{min-width:20px;text-align:center;font-size:18px}
 .wb{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}.wb .btn{width:auto;margin:0;padding:0 20px;height:44px}.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
 .qa{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 12px}.qa button{height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--acc);background:var(--acc-soft);color:var(--ink);font-weight:600;font-size:14px}
+.tools .tg{grid-column:1/-1}.tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}.tt{position:relative;display:grid;gap:3px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px;min-height:96px;font:inherit;cursor:pointer}.tt:hover{background:var(--soft)}.tt .ti{font-size:24px}.tt b{font-size:15px}.tt small{color:var(--mute);font-size:12.5px;line-height:1.3}.tt .nb{position:absolute;top:8px;right:8px;position:absolute}
 .pend{position:fixed;left:12px;right:12px;bottom:calc(var(--botH,64px) + env(safe-area-inset-bottom) + 10px);z-index:60;max-width:520px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:10px 12px 8px}
 .pend .ph{display:flex;align-items:center;justify-content:space-between;gap:8px}.pend .ph b{font-size:15px}.pend .px{border:0;background:var(--soft);width:34px;height:34px;border-radius:17px;flex:none}
 .pend ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px;max-height:40vh;overflow-y:auto}.pend .r{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:9px 4px;border-radius:10px;font-size:14px;min-height:44px}.pend .r:hover{background:var(--soft)}.pend .r span:nth-child(2){flex:1}
@@ -203,17 +204,22 @@ const IC={
  argent:'<path d="M17 6.5A7 7 0 1 0 17 17.5"/><path d="M4 10h9M4 14h9"/>',
  chantier:'<path d="m14 7 3-3 3 3-3 3"/><path d="M15.5 8.5 5 19l-1-1L14.5 7.5"/><path d="M3 21h8"/>',
  vie:'<path d="M5 20c0-9 6-15 15-15 0 9-6 15-15 15z"/><path d="M5 20 13 12"/>',
+ venir:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>',
+ outils:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
  decider:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>'};
 const svg=k=>`<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 const SECTIONS=[
  {id:'accueil',label:'Accueil',title:'Pour moi',subs:[]},
- {id:'argent',label:'Argent',subs:[['soldes','Soldes','comptes','bilan'],['depenses','Dépenses','comptes','depenses',[['depenses','Tout'],['quotidien','Quotidien'],['travaux','Travaux'],['charges','Charges']]],['budget','Budget','comptes','budget']]},
- {id:'chantier',label:'Chantier',subs:[['taches','Tâches','chantier','taches'],['planning','Planning','chantier','planning',[['planning','Planning'],['weekends','Week-ends']]],['photos','Photos et journal','chantier','photos',[['photos','Photos'],['journal','Journal']]],['materiel','Matériel','chantier','materiel'],['artisans','Artisans','vie','artisans']]},
- {id:'vie',label:'Vie',subs:[['presences','Présences','vie','calendrier'],['repas','Repas et courses','vie','repas'],['corvees','Corvées','vie','corvees'],['problemes','Problèmes','vie','problemes'],['autres','Autres','vie','trajets',[['trajets','Covoiturage'],['documents','Documents'],['histoire','Histoire'],['livre','Livre d’or'],['accueil','Fiche invités']]]]},
- {id:'decider',label:'Décider',subs:[['sondages','Sondages','vie','sondages'],['reunions','Réunions','chantier','reunions'],['votes','Votes','comptes','votes'],['decisions','Décisions','vie','decisions'],['discussions','Discussions','scep','discussions']]}];
+ {id:'venir',label:'Je viens',title:'Quand je viens',subs:[['presences','Qui vient','vie','calendrier'],['repas','Repas et courses','vie','repas'],['corvees','Corvées','vie','corvees']]},
+ {id:'chantier',label:'Chantier',subs:[['taches','Tâches','chantier','taches'],['planning','Planning','chantier','planning',[['planning','Planning'],['weekends','Week-ends']]],['photos','Photos et journal','chantier','photos',[['photos','Photos'],['journal','Journal']]],['materiel','Matériel','chantier','materiel']]},
+ {id:'argent',label:'Argent',subs:[['depenses','Dépenses','comptes','depenses',[['depenses','Tout'],['quotidien','Quotidien'],['travaux','Travaux'],['charges','Charges']]],['soldes','Soldes','comptes','bilan']]},
+ {id:'outils',label:'Plus',title:'Plus d’outils',subs:[]},
+ {id:'decider',label:'Décider',hidden:1,subs:[['discussions','Discussions','scep','discussions'],['sondages','Sondages','vie','sondages'],['reunions','Réunions','chantier','reunions'],['votes','Votes','comptes','votes'],['decisions','Décisions','vie','decisions']]},
+ {id:'vie',label:'Au hameau',hidden:1,subs:[['problemes','Problèmes','vie','problemes'],['autres','Autres','vie','trajets',[['trajets','Covoiturage'],['documents','Documents'],['histoire','Histoire'],['livre','Livre d’or'],['accueil','Fiche invités']]]]},
+ {id:'gestion',label:'Gestion',hidden:1,subs:[['budget','Budget','comptes','budget'],['artisans','Artisans','vie','artisans']]}];
 const EXTRA=[['reglages','Réglages','comptes','reglages'],['historique','Historique des remises à zéro','comptes','historique']];
 const secOf=id=>SECTIONS.find(s=>s.id===id);
-const ALIAS={'argent/quotidien':['argent','depenses','quotidien'],'argent/travaux':['argent','depenses','travaux'],'argent/charges':['argent','depenses','charges'],'argent/materiel':['chantier','materiel'],'argent/appels':['argent','soldes'],'argent/stocks':['vie','repas'],'argent/outils':['chantier','materiel'],'chantier/weekends':['chantier','planning','weekends'],'chantier/journal':['chantier','photos','journal'],'chantier/zones':['chantier','taches'],'vie/covoit':['vie','autres','trajets'],'vie/documents':['vie','autres','documents'],'vie/invites':['vie','autres','accueil'],'vie/histoire':['vie','autres','histoire'],'vie/livre':['vie','autres','livre'],'vie/artisans':['chantier','artisans']};
+const ALIAS={'argent/quotidien':['argent','depenses','quotidien'],'argent/travaux':['argent','depenses','travaux'],'argent/charges':['argent','depenses','charges'],'argent/materiel':['chantier','materiel'],'argent/appels':['argent','soldes'],'argent/stocks':['venir','repas'],'argent/outils':['chantier','materiel'],'chantier/weekends':['chantier','planning','weekends'],'chantier/journal':['chantier','photos','journal'],'chantier/zones':['chantier','taches'],'vie/covoit':['vie','autres','trajets'],'vie/documents':['vie','autres','documents'],'vie/invites':['vie','autres','accueil'],'vie/histoire':['vie','autres','histoire'],'vie/livre':['vie','autres','livre'],'vie/artisans':['gestion','artisans'],'chantier/artisans':['gestion','artisans'],'argent/budget':['gestion','budget'],'vie/presences':['venir','presences'],'vie/repas':['venir','repas'],'vie/corvees':['venir','corvees'],'vie/calendrier':['venir','presences']};
 const segView={},segKey=()=>route.sec+'/'+route.sub;
 const subEntry=(a,b)=>{const al=ALIAS[a+'/'+b];if(al){a=al[0];b=al[1]}return secOf(a)?.subs.find(x=>x[0]===b)};
 let route={sec:'accueil',sub:''},cfg=null,me='',myLot='',D={},frames={},ready={},pending={},lastSub={};
@@ -233,25 +239,26 @@ const lotName=id=>(cfg?.lots||[]).find(l=>l.id===id)?.name||'?';
 
 // ---------- navigation
 const isReg=id=>{const m=mems().find(x=>x.id===id);return !!m&&!m.occ};
-function badgeItems(){const o={argent:[],chantier:[],vie:[],decider:[]};if(!cfg||!me)return o;const now=today(),S=sunOf(now);
+function badgeItems(){const o={argent:[],chantier:[],venir:[],outils:[]};o.vie=o.outils;o.decider=o.outils;if(!cfg||!me)return o;const now=today(),S=sunOf(now);
  if(money)for(const x of money.st.filter(x=>x.from===money.lot))o.argent.push(['💶',`Tu dois ${eur(x.amount)} à ${x.toN} : un virement à faire`,'argent|soldes']);
  for(const w of (D.ch_we||[]).filter(w=>(w.end||w.start)>=now&&!(D.ch_wereg||[]).some(r=>r.id===w.id+'_'+me&&r.state)))o.chantier.push(['📅',`Week-end chantier ${w.start?'du '+fdS(w.start):''}${w.title?' (« '+w.title+' »)':''} : dis si tu viens`,'chantier|weekends']);
  for(const x of (D.ch_mat||[]).filter(x=>!x.done&&x.buyer===me))o.chantier.push(['🛒',`Tu as dit que tu achetais : ${x.name}`,'chantier|materiel']);
  if(isReg(me))for(const b of (D.ch_buy||[]).filter(b=>b.status==='vote'&&!(D.ch_buyans||[]).some(a=>a.buy===b.id&&a.person===me)))o.chantier.push(['🗳️',`Achat à valider : ${b.title||b.name||'sans titre'}`,'chantier|materiel']);
- const du=(D.vh_choreduty||[]).find(x=>x.id===S);if(du&&!du.done&&(du.who||[]).includes(me))o.vie.push(['🧹','C’est ton tour de corvée ce dimanche','vie|corvees']);
+ const du=(D.vh_choreduty||[]).find(x=>x.id===S);if(du&&!du.done&&(du.who||[]).includes(me))o.venir.push(['🧹','C’est ton tour de corvée ce dimanche','vie|corvees']);
  for(const x of (D.vh_issues||[]).filter(x=>x.status==='open'&&x.urg==='urgent'))o.vie.push(['⚠️',`Problème urgent : ${x.title}`,'vie|problemes']);
  for(const m of (D.ch_meet||[]).filter(m=>m.status==='sondage'&&!(D.ch_meetans||[]).some(a=>a.meet===m.id&&a.person===me)))o.decider.push(['📆',`Réunion « ${m.title||'sans titre'} » : choisis tes dates`,'decider|reunions']);
  for(const p of (D.vh_polls||[]).filter(p=>!p.closed&&!(D.vh_pollans||[]).some(a=>a.poll===p.id&&a.person===me)))o.decider.push(['📊',`Sondage : ${p.q}`,'decider|sondages']);
  for(const v of (D.votes||[]).filter(v=>v.status!=='clos'&&!(D.vote_ans||[]).some(a=>a.vote===v.id&&a.person===me)))o.decider.push(['🗳️',`Vote : ${v.q}`,'decider|votes']);
  try{for(const x of myQs())o.decider.push(['💬',`${nm(x.by)} te pose une question sur « ${thTitle(x.ref.c,x.ref.id)} »`,'th:'+x.ref.c+'~'+x.ref.id])}catch(_){}
  return o}
-function badges(){const I=badgeItems(),o={};for(const k in I)o[k]=I[k].length;return o}
+function badges(){const I=badgeItems();return {argent:I.argent.length,chantier:I.chantier.length,venir:I.venir.length,outils:I.outils.length}}
 const pendHid=new Set();let pendSec='';
-function showPend(){const el=$('#pend');if(!el)return;const t=target(),sec=route.sec,L=(badgeItems()[sec]||[]),key=sec+':'+L.map(x=>x[1]).join('|');
- if(!L.length||pendHid.has(key)||sec==='accueil'||route.sec==='plus'){el.hidden=true;return}
- const S=secOf(sec);el.innerHTML=`<div class="ph"><b>🔔 ${L.length===1?'1 chose':L.length+' choses'} pour toi dans ${esc(S?.label||'')}</b><button type="button" class="px" data-pend-x="${esc(key)}" aria-label="Fermer">✕</button></div><ul>${L.slice(0,6).map(x=>`<li><button type="button" class="r" ${x[2].startsWith('th:')?`data-th="${esc(x[2].slice(3))}"`:`data-go="${esc(x[2])}"`} data-pend="1"><span aria-hidden="true">${x[0]}</span><span>${esc(x[1])}</span><span aria-hidden="true">›</span></button></li>`).join('')}</ul>${L.length>6?`<p class="sub">et ${L.length-6} autre${L.length>7?'s':''}</p>`:''}`;el.hidden=false}
+function showPend(){const el=$('#pend');if(!el)return;const t=target(),sec=route.sec,L=(badgeItems()[navSec()]||[]),key=navSec()+':'+L.map(x=>x[1]).join('|');
+ if(!L.length||pendHid.has(key)||sec==='accueil'||sec==='outils'){el.hidden=true;return}
+ const S=secOf(navSec());el.innerHTML=`<div class="ph"><b>🔔 ${L.length===1?'1 chose':L.length+' choses'} pour toi dans ${esc(S?.label||'')}</b><button type="button" class="px" data-pend-x="${esc(key)}" aria-label="Fermer">✕</button></div><ul>${L.slice(0,6).map(x=>`<li><button type="button" class="r" ${x[2].startsWith('th:')?`data-th="${esc(x[2].slice(3))}"`:`data-go="${esc(x[2])}"`} data-pend="1"><span aria-hidden="true">${x[0]}</span><span>${esc(x[1])}</span><span aria-hidden="true">›</span></button></li>`).join('')}</ul>${L.length>6?`<p class="sub">et ${L.length-6} autre${L.length>7?'s':''}</p>`:''}`;el.hidden=false}
 document.addEventListener('click',e=>{const x=e.target.closest('[data-pend-x]');if(x){pendHid.add(x.dataset.pendX);$('#pend').hidden=true;return}if(e.target.closest('[data-pend]'))setTimeout(()=>{$('#pend').hidden=true},0)},true);
-function navHtml(){const B=badges();return SECTIONS.map(s=>{const n=B[s.id]||0;return `<button class="nv${route.sec===s.id?' on':''}" data-sec="${s.id}"${route.sec===s.id?' aria-current="page"':''}${n?` aria-label="${s.label}, ${n} en attente"`:''}><span class="ic">${svg(s.id)}${n?`<i class="nb">${n>9?'9+':n}</i>`:''}</span><span>${s.label}</span></button>`}).join('')}
+const navSec=()=>{const s=secOf(route.sec);return route.sec==='plus'||s?.hidden?'outils':route.sec};
+function navHtml(){const B=badges(),cur=navSec();return SECTIONS.filter(s=>!s.hidden).map(s=>{const n=B[s.id]||0;return `<button class="nv${cur===s.id?' on':''}" data-sec="${s.id}"${cur===s.id?' aria-current="page"':''}${n?` aria-label="${s.label}, ${n} en attente"`:''}><span class="ic">${svg(s.id)}${n?`<i class="nb">${n>9?'9+':n}</i>`:''}</span><span>${s.label}</span></button>`}).join('')}
 function updBadges(){$('#bot').innerHTML=navHtml();$('#side').innerHTML=navHtml();if(!$('#pend')?.hidden)showPend()}
 function drawNav(){$('#bot').innerHTML=navHtml();$('#side').innerHTML=navHtml();
  const s=secOf(route.sec),subs=s?s.subs:[],ex=EXTRA.find(x=>x[0]===route.sub);
@@ -269,7 +276,7 @@ function target(){if(route.sec==='plus')return EXTRA.find(x=>x[0]===route.sub);c
 function apply(){if(location.hash.startsWith('#fil~')){const [,c0,i0]=location.hash.split('~');history.replaceState(null,'','#accueil');setTimeout(()=>openThread(decodeURIComponent(c0),decodeURIComponent(i0||'')),300)}
  if(location.hash.startsWith('#open:')){const [p0,c0,i0]=location.hash.slice(6).split('~'),u=decodeURIComponent(p0);history.replaceState(null,'','#accueil');openUrl(u,c0&&i0?{c:decodeURIComponent(c0),id:decodeURIComponent(i0)}:null);if(location.hash!=='#accueil')return}
  {const [a0,b0]=location.hash.replace(/^#/,'').split('/'),al=ALIAS[a0+'/'+b0];if(al){if(al[2])segView[al[0]+'/'+al[1]]=al[2];history.replaceState(null,'','#'+al[0]+'/'+al[1])}}
- route=parse(location.hash);if(route.sec!=='plus'&&route.sub)lastSub[route.sec]=route.sub;drawNav();closeAll();{const ps=route.sec;if(ps!==pendSec){pendSec=ps;showPend()}else if(!$('#pend').hidden)showPend()}
+ route=parse(location.hash);if(route.sec!=='plus'&&route.sub)lastSub[route.sec]=route.sub;drawNav();closeAll();{const ps=navSec();if(ps!==pendSec){pendSec=ps;showPend()}else if(!$('#pend').hidden)showPend()}
  const t=target(),nat=!!t&&t[2]==='scep';$('#home').classList.toggle('on',!t||nat);
  for(const k in frames)frames[k].classList.toggle('on',!!t&&t[2]===k);
  if(!t||nat){$('#loading').classList.remove('on');renderHome();return}
@@ -300,7 +307,7 @@ document.addEventListener('click',e=>{const wk=e.target.closest('[data-wk]');if(
  const g=e.target.closest('[data-go]');if(g){const [a,b,w,opt]=g.dataset.go.split('|');go(a,b);if(w){const t=subEntry(a,b);if(t)send(t[2],{type:'add',what:w,opt:opt?JSON.parse(opt):{}})}}});
 
 // ---------- roue du +
-const WH=[['Dépense','#2E6A4E','argent','depenses','depense'],['Courses','#B5541F','vie','repas','courses'],['Tâche','#2C4A6B','chantier','taches','tache'],['Journal','#6B5B8A','chantier','photos','journal'],['Photo','#8C7B66','chantier','photos','qphoto'],['Présence','#3E7C86','vie','presences','presence'],['Réunion','#7A4E2C','decider','reunions','reunion']];
+const WH=[['Dépense','#2E6A4E','argent','depenses','depense'],['Courses','#B5541F','venir','repas','courses'],['Tâche','#2C4A6B','chantier','taches','tache'],['Journal','#6B5B8A','chantier','photos','journal'],['Photo','#8C7B66','chantier','photos','qphoto'],['Présence','#3E7C86','venir','presences','presence'],['Réunion','#7A4E2C','decider','reunions','reunion']];
 const fabL={};
 const spread=(n,a,b)=>n<2?[0]:[...Array(n)].map((_,i)=>a+(b-a)*i/(n-1));
 function openWheel(x,y){const t0=target(),fl=t0&&fabL[t0[2]],ctx=fl&&fl.label&&fl.view===(t0[4]?(segView[segKey()]||t0[3]):t0[3])&&!WH.some(it=>it[2]===route.sec&&it[3]===route.sub)?[fl.label.replace(/^\+\s*/,''),'#4A5A52',route.sec,route.sub,'',t0[2]]:null;const L=ctx?[ctx,...WH]:WH;openWheel.L=L;const W=innerWidth,H=innerHeight,cx=Math.max(40,Math.min(W-40,x)),cy=Math.max(100,Math.min(H-40,y));
@@ -311,7 +318,7 @@ function openWheel(x,y){const t0=target(),fl=t0&&fabL[t0[2]],ctx=fl&&fl.label&&f
  $('#veil').hidden=false;w.hidden=false;w.querySelector('[data-wi]').focus()}
 $('#fab').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();openWheel(r.left+r.width/2,r.top+r.height/2)};
 $('#addTop').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();openWheel(r.left+r.width/2,r.top+r.height/2+150)};
-$('#wheel').addEventListener('click',e=>{if(e.target.closest('[data-wx]'))return closeAll();const b=e.target.closest('[data-wi]');if(!b)return;const it=(openWheel.L||WH)[+b.dataset.wi];closeAll();if(it[4]==='qphoto'){$('#qph').click();return}if(it[5]){send(it[5],{type:'fab'});return}go(it[2],it[3]);if(it[4]){const t=secOf(it[2]).subs.find(x=>x[0]===it[3]);send(t[2],{type:'add',what:it[4]})}});
+$('#wheel').addEventListener('click',e=>{if(e.target.closest('[data-wx]'))return closeAll();const b=e.target.closest('[data-wi]');if(!b)return;const it=(openWheel.L||WH)[+b.dataset.wi];closeAll();if(it[4]==='qphoto'){$('#qph').click();return}if(it[5]){send(it[5],{type:'fab'});return}go(it[2],it[3]);if(it[4]){const t=subEntry(it[2],it[3]);if(t)send(t[2],{type:'add',what:it[4]})}});
 $('#veil').onclick=closeAll;
 $('#qph').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;go('chantier','photos');send('chantier',{type:'add',what:'photoFiles',opt:{files:fs}});toast('Envoi de '+(fs.length>1?fs.length+' photos':'la photo')+'…')};
 addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
@@ -370,7 +377,7 @@ async function exportXlsx(json){toast('Préparation de la sauvegarde…');let ro
  XLSX.writeFile(wb,`la-scep-sauvegarde-${today()}.xlsx`);toast('Sauvegarde Excel téléchargée')}
 
 // ---------- premier lancement
-const GUIDE=[['👋','Bienvenue dans La Scep','Tout le hameau au même endroit. En bas, cinq sections : <b>Accueil</b> (ce qui t’attend), <b>Argent</b>, <b>Chantier</b>, <b>Vie</b> et <b>Décider</b>. Une pastille orange sur une section veut dire que quelque chose t’y attend.'],
+const GUIDE=[['👋','Bienvenue dans La Scep','Tout le hameau au même endroit. En bas, quatre onglets : <b>Accueil</b> (ce qui t’attend), <b>Je viens</b> (présences, repas, corvées), <b>Chantier</b> et <b>Argent</b>. Tous les autres outils (votes, sondages, problèmes, documents…) sont dans <b>Plus</b>. Une pastille orange sur une section veut dire que quelque chose t’y attend.'],
  ['➕','Pour ajouter, le bouton +','En bas à droite : une dépense, une tâche, une photo, une réunion, tes présences… Dans chaque page, le bouton vert en haut ajoute aussi. Le petit <b>i</b> à côté d’un titre explique la page.'],
  ['🔎','Retrouver et suivre','La <b>loupe</b> en haut cherche partout : une dépense, une tâche, un artisan, une discussion… La <b>cloche</b> montre ce qui s’est passé depuis ta dernière visite. Un 🙂 sous un message ou une photo permet de réagir sans écrire.'],
  ['💬','Discuter, taguer, décider','Chaque tâche, problème, achat et réunion a son bouton <b>💬 Discussion</b>. Écris <b>@prénom</b> pour poser une question à quelqu’un : il est prévenu, et la question apparaît sur son accueil.'],
@@ -444,13 +451,13 @@ function index(){const o=[],add=(k,t,m,go,c)=>o.push({k,t,m,go,c,s:norm(t+' '+m)
 
 // ---------- données pour l'accueil et la recherche
 const COLLS=['vh_polls','vh_pollans','expenses','ch_tasks','vh_chores','votes','vote_ans','ch_meet','ch_meetans','ch_we','ch_wereg','ch_dispo','vh_stays','vh_meals','vh_rides','vh_docs','vh_pros','vh_dec','vh_stock','ch_mat','vh_choreduty','vh_issues','ch_buy','ch_buyans','nudge','vh_hist','vh_book','homeprefs','ch_log','vh_gstays','comments','cread'];
-async function load(){const {data,error}=await sb.from('kv').select('coll,id,data').in('coll',COLLS);if(error){const o={};for(const c of COLLS){try{o[c]=(JSON.parse(localStorage.getItem('hameau-kv-'+c)||'[]')).map(([id,d])=>({id,...d}))}catch(_){o[c]=[]}}D={...D,...o};if(route.sec==='accueil'||target()?.[2]==='scep')renderHome();return}
- const o={};for(const c of COLLS)o[c]=[];for(const r of data||[])o[r.coll].push({id:r.id,...r.data});D={...D,...o};try{localStorage.setItem('scep-D-'+me,JSON.stringify(D))}catch(_){}updBadges();pushTC();if(route.sec==='accueil'||target()?.[2]==='scep')renderHome()}
+async function load(){const {data,error}=await sb.from('kv').select('coll,id,data').in('coll',COLLS);if(error){const o={};for(const c of COLLS){try{o[c]=(JSON.parse(localStorage.getItem('hameau-kv-'+c)||'[]')).map(([id,d])=>({id,...d}))}catch(_){o[c]=[]}}D={...D,...o};if(route.sec==='accueil'||route.sec==='outils'||target()?.[2]==='scep')renderHome();return}
+ const o={};for(const c of COLLS)o[c]=[];for(const r of data||[])o[r.coll].push({id:r.id,...r.data});D={...D,...o};try{localStorage.setItem('scep-D-'+me,JSON.stringify(D))}catch(_){}updBadges();pushTC();if(route.sec==='accueil'||route.sec==='outils'||target()?.[2]==='scep')renderHome()}
 let meteo=null;
 async function loadMeteo(){if(meteo&&Date.now()-meteo.t<3*36e5)return;try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=44.14&longitude=3.70&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=Europe%2FParis&forecast_days=8');const j=await r.json();meteo={t:Date.now(),d:j.daily};renderHome()}catch(_){}}
 const WXT=c=>c==null?'':c<=1?'soleil':c<=3?'nuages':c<=48?'brouillard':c<=67?'pluie':c<=77?'neige':c<=82?'averses':c<=86?'neige':'orage';
 let money=null;
-async function loadMoney(){const s=await askState();if(s){money=s;updBadges();if(route.sec==='accueil'||target()?.[2]==='scep')renderHome()}}
+async function loadMoney(){const s=await askState();if(s){money=s;updBadges();if(route.sec==='accueil'||route.sec==='outils'||target()?.[2]==='scep')renderHome()}}
 
 // ---------- accueil « Pour moi »
 let weEdit=false;
@@ -514,8 +521,16 @@ function latestPhoto(){let best=null;const cand=(p,d,t,z,c)=>{if(typeof p!=='str
  for(const t of D.ch_tasks||[])(t.photos||[]).forEach((p,i)=>{if(p&&p.d)cand(p.p,p.d,t.title,t.zone,i)});return best}
 async function signPh(){const b=latestPhoto(),im=$('#hph');if(!b||!im)return;if(lastPh&&lastPh.p===b.p&&lastPh.t>Date.now()-50*60e3){im.src=lastPh.u;return}
  try{const {data}=await sb.storage.from('tickets').createSignedUrl(b.p,3600);if(data?.signedUrl){lastPh={p:b.p,u:data.signedUrl,t:Date.now()};const i2=$('#hph');if(i2)i2.src=data.signedUrl}}catch(_){}}
+// ---------- page « Plus d’outils »
+const TOOLS=[['Décider',[['💬','Discussions','decider|discussions','Les échanges sur les tâches, achats et réunions'],['📊','Sondages','decider|sondages','Pizza ou raclette ? Une question rapide'],['📆','Réunions','decider|reunions','Trouver une date, l’ordre du jour, le compte rendu'],['🗳️','Votes','decider|votes','Les votes aux tantièmes de la copro'],['📜','Décisions','decider|decisions','Le registre de ce qui a été décidé']]],
+ ['Au hameau',[['⚠️','Problèmes','vie|problemes','Une fuite, une panne : le signaler et suivre'],['🚗','Covoiturage','vie|covoit','Proposer ou rejoindre un trajet'],['📁','Documents','vie|documents','Actes, assurances, devis, plans'],['🕰️','Histoire','vie|histoire','La frise des grandes étapes du hameau'],['📖','Livre d’or','vie|livre','Les mots des invités et des amis'],['🏡','Fiche invités','vie|invites','Ce que voient les invités, et leurs codes']]],
+ ['Gestion',[['📈','Budget','gestion|budget','Les travaux prévus et ce qui est dépensé'],['🧰','Artisans','gestion|artisans','Le carnet d’adresses des pros'],['⚙️','Réglages','plus|reglages','Appartements, personnes, mots de passe'],['🎓','Visite guidée','demo','Découvrir l’appli avec de fausses données']]]];
+function renderTools(){const el=$('#home'),I=badgeItems().outils,cnt=g=>g==='decider|discussions'?I.filter(x=>x[2].startsWith('th:')).length:I.filter(x=>x[2]===g).length;
+ el.innerHTML=`<div class="grid tools">${TOOLS.map(([t,L])=>`<section class="card tg"><p class="lab">${esc(t)}</p><div class="tl">${L.map(([ic,n,g,d])=>{const c=cnt(g);return `<button class="tt" ${g==='demo'?'data-tdemo="1"':`data-go="${esc(g)}"`}><span class="ti" aria-hidden="true">${ic}</span><b>${esc(n)}</b><small>${esc(d)}</small>${c?`<i class="nb" aria-label="${c} en attente">${c}</i>`:''}</button>`}).join('')}</div></section>`).join('')}</div>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-tdemo]'))window.open('/la-scep/?demo=1','_blank','noopener')});
+
 const SKEL=`<div class="grid" aria-busy="true" aria-label="Chargement"><section class="hello"><i class="sk" style="width:55%;height:28px"></i><i class="sk" style="width:35%"></i></section>${[0,1,2].map(()=>`<section class="card"><i class="sk" style="width:40%"></i><i class="sk"></i><i class="sk" style="width:80%"></i><i class="sk" style="width:65%"></i></section>`).join('')}</div>`;
-function renderHome(){if(target()?.[2]==='scep')return renderDisc();if(route.sec!=='accueil')return;const el=$('#home');if(!cfg||!D.ch_tasks){el.innerHTML=SKEL;return}
+function renderHome(){if(route.sec==='outils')return renderTools();if(target()?.[2]==='scep')return renderDisc();if(route.sec!=='accueil')return;const el=$('#home');if(!cfg||!D.ch_tasks){el.innerHTML=SKEL;return}
  const now=today(),C={};
  // urgences (toujours en premier)
  const UT=(D.ch_tasks||[]).filter(t=>t.urg==='urgent'&&t.status!=='done'),UI=(D.vh_issues||[]).filter(x=>x.status!=='fixed'&&x.urg==='urgent'),OI=(D.vh_issues||[]).filter(x=>x.status==='open'&&x.urg!=='urgent');
