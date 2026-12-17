@@ -30,6 +30,7 @@ async function check(force){if(!o||open)return;
  let q=o.sb.from('kv').select('id,data,updated_at').eq('coll','activity').order('updated_at',{ascending:false}).limit(force?60:200);
  if(last&&!force)q=q.gt('updated_at',last);
  const {data:rows,error}=await q;if(error)return;
+ for(const r of rows||[])if(r.data?.sched&&!r.data.pushed)o.sb.functions.invoke('notify',{body:{id:r.id}}).catch(()=>{});
  const me=o.getMe?.()||'';let items=(rows||[]).map(r=>({...r.data,id:r.id,at:r.data.at||r.updated_at})).filter(a=>a.text&&(!a.to||!a.to.length||a.to.includes(me)));
  const fresh=items.filter(a=>(!last||a.at>last)&&a.by!==me);unseen=fresh.length;bell();
  if(force){show(fresh,last,false,items.slice(0,60));return}
