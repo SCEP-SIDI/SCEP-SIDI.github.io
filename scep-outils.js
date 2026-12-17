@@ -64,7 +64,7 @@ const css=document.createElement('style');css.textContent=`
 #oxEd .tb button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;min-width:56px;flex:none}#oxEd .tb button i{font-style:normal;font-size:19px}
 #oxEd .tb button.on{background:color-mix(in srgb,var(--acc) 16%,var(--card));border-color:var(--acc)}
 #oxEd .cv{flex:1;position:relative;overflow:hidden;background:#fff;touch-action:none}
-#oxEd .cv svg{width:100%;height:100%;display:block}
+#oxEd .cv [data-cvs]{position:absolute;inset:0}#oxEd .cv svg{width:100%;height:100%;display:block}
 #oxEd .hint{position:absolute;left:50%;transform:translateX(-50%);top:10px;background:#1F2A24;color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;pointer-events:none;max-width:90%;text-align:center}
 #oxEd .zm{position:absolute;right:10px;bottom:10px;display:grid;gap:6px}#oxEd .zm button{width:42px;height:42px;border-radius:21px;border:1px solid var(--line);background:var(--card);font-size:20px}
 #oxEd .ep{border-top:1px solid var(--line);padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));display:grid;gap:8px;max-height:42vh;overflow:auto;background:var(--card)}
@@ -181,7 +181,7 @@ function hint(t){const h=$('#oxEd [data-hint]');if(!h)return;h.textContent=t||''
 function snap(v){return Math.round(v/10)*10}
 function edPush(){ED.hist.push(JSON.stringify(ED.doc));if(ED.hist.length>80)ED.hist.shift();ED.fut=[];ED.dirty=true}
 function edDraw(){const c=$('#oxEd [data-cvs]');if(!c)return;const [x,y,w,h]=ED.vb;const g=Math.max(10,Math.pow(10,Math.round(Math.log10(Math.max(w,h)/14))));
- let svg=planSvg(ED.doc,{edit:true,sel:ED.sel,vb:ED.vb,cal:ED.calP});svg=svg.replace('<svg ',`<svg preserveAspectRatio="xMidYMid meet" `).replace('>',`><defs><pattern id="oxg" width="${g}" height="${g}" patternUnits="userSpaceOnUse"><path d="M${g} 0H0V${g}" fill="none" stroke="#e6e3dc" stroke-width="${g/30}"/></pattern></defs><rect x="${x-w}" y="${y-h}" width="${w*3}" height="${h*3}" fill="url(#oxg)"/>`);
+ let svg=planSvg(ED.doc,{edit:true,sel:ED.sel,vb:ED.vb,cal:ED.calP});svg=svg.replace('<svg ',`<svg preserveAspectRatio="xMidYMid meet" `).replace('>',`><defs><pattern id="oxg" width="${g}" height="${g}" patternUnits="userSpaceOnUse"><path d="M${g} 0H0V${g}" fill="none" stroke="#e6e3dc" stroke-width="${g/30}"/></pattern></defs><rect x="${x-w*20}" y="${y-h*20}" width="${w*41}" height="${h*41}" fill="url(#oxg)"/>`);
  c.innerHTML=svg;c.querySelector('svg').style.height='100%';hydrateBg(c);
  $$('#oxEd [data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===ED.tool))}
 function svgPt(e){const sv=$('#oxEd svg');const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(sv.getScreenCTM().inverse());return [q.x,q.y]}
