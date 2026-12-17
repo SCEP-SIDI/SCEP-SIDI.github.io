@@ -75,7 +75,7 @@ body.has-seg .stage{top:calc(var(--topH) + var(--subH) + 42px + env(safe-area-in
 .stp{display:inline-flex;align-items:center;gap:14px}.stp button{width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px}.stp b{min-width:20px;text-align:center;font-size:18px}
 .wb{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}.wb .btn{width:auto;margin:0;padding:0 20px;height:44px}.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
 .qa{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 12px}.qa button{height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--acc);background:var(--acc-soft);color:var(--ink);font-weight:600;font-size:14px}
-.tools .tg{grid-column:1/-1}.tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}.tt{position:relative;display:grid;gap:3px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px;min-height:96px;font:inherit;cursor:pointer}.tt:hover{background:var(--soft)}.tt .ti{font-size:24px}.tt b{font-size:15px}.tt small{color:var(--mute);font-size:12.5px;line-height:1.3}.tt .nb{position:absolute;top:8px;right:8px;position:absolute}
+.tools .tg{grid-column:1/-1}.tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}.tt{position:relative;display:grid;gap:3px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px;min-height:96px;font:inherit;cursor:pointer}.tt:hover{background:var(--soft)}.tt.tn{border-color:color-mix(in srgb,var(--warn) 45%,var(--line));background:color-mix(in srgb,var(--warn) 6%,var(--card))}.tnew{background:var(--warn);color:#fff;border-radius:6px;font-size:10px;font-weight:800;padding:2px 5px;letter-spacing:.04em;vertical-align:middle}.tt .ti{font-size:24px}.tt b{font-size:15px}.tt small{color:var(--mute);font-size:12.5px;line-height:1.3}.tt .nb{position:absolute;top:8px;right:8px;position:absolute}
 .pend{position:fixed;left:12px;right:12px;bottom:calc(var(--botH,64px) + env(safe-area-inset-bottom) + 10px);z-index:60;max-width:520px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:10px 12px 8px}
 .pend .ph{display:flex;align-items:center;justify-content:space-between;gap:8px}.pend .ph b{font-size:15px}.pend .px{border:0;background:var(--soft);width:34px;height:34px;border-radius:17px;flex:none}
 .pend ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px;max-height:40vh;overflow-y:auto}.pend .r{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:9px 4px;border-radius:10px;font-size:14px;min-height:44px}.pend .r:hover{background:var(--soft)}.pend .r span:nth-child(2){flex:1}
@@ -197,7 +197,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CFG=window.HAMEAU||{};
 const sb=window.supabase.createClient(CFG.url,CFG.key);
-const SV='22';
+const SV='23';
 const APPS={comptes:'/comptes-hameau/',chantier:'/chantier-hameau/',vie:'/vie-hameau/'};
 const IC={
  accueil:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -214,9 +214,12 @@ const SECTIONS=[
  {id:'chantier',label:'Chantier',subs:[['taches','Tâches','chantier','taches'],['planning','Planning','chantier','planning',[['planning','Planning'],['weekends','Week-ends']]],['photos','Photos et journal','chantier','photos',[['photos','Photos'],['journal','Journal']]],['materiel','Matériel','chantier','materiel']]},
  {id:'argent',label:'Argent',subs:[['depenses','Dépenses','comptes','depenses',[['depenses','Tout'],['quotidien','Quotidien'],['travaux','Travaux'],['charges','Charges']]],['soldes','Soldes','comptes','bilan']]},
  {id:'outils',label:'Plus',title:'Plus d’outils',subs:[]},
- {id:'decider',label:'Décider',hidden:1,subs:[['discussions','Discussions','scep','discussions'],['sondages','Sondages','vie','sondages'],['reunions','Réunions','chantier','reunions'],['votes','Votes','comptes','votes'],['decisions','Décisions','vie','decisions']]},
+ {id:'decider',label:'Décider',hidden:1,subs:[['discussions','Discussions','scep','discussions'],['sondages','Sondages','vie','sondages'],['reunions','Réunions','chantier','reunions'],['votes','Votes','comptes','votes'],['decisions','Décisions','vie','decisions'],['idees','Boîte à idées','scep','idees']]},
  {id:'vie',label:'Au hameau',hidden:1,subs:[['problemes','Problèmes','vie','problemes'],['autres','Autres','vie','trajets',[['trajets','Covoiturage'],['documents','Documents'],['histoire','Histoire'],['livre','Livre d’or'],['accueil','Fiche invités']]]]},
- {id:'gestion',label:'Gestion',hidden:1,subs:[['budget','Budget','comptes','budget'],['artisans','Artisans','vie','artisans']]}];
+ {id:'gestion',label:'Gestion',hidden:1,subs:[['budget','Budget','comptes','budget'],['artisans','Artisans','vie','artisans']]},
+ {id:'lieu',label:'Le lieu',title:'Plan du hameau',hidden:1,subs:[['plan','Plan du hameau','scep','plan']]},
+ {id:'atelier',label:'Atelier',title:'Atelier du chantier',hidden:1,subs:[['fiches','Fiches pratiques','scep','fiches'],['calcul','Calculateur','scep','calcul'],['benevoles','Bénévoles','scep','benevoles']]},
+ {id:'ensemble',label:'Vie ensemble',hidden:1,subs:[['fetes','Fêtes','scep','fetes'],['chiffres','En chiffres','scep','chiffres']]}];
 const EXTRA=[['reglages','Réglages','comptes','reglages'],['historique','Historique des remises à zéro','comptes','historique']];
 const secOf=id=>SECTIONS.find(s=>s.id===id);
 const ALIAS={'argent/quotidien':['argent','depenses','quotidien'],'argent/travaux':['argent','depenses','travaux'],'argent/charges':['argent','depenses','charges'],'argent/materiel':['chantier','materiel'],'argent/appels':['argent','soldes'],'argent/stocks':['venir','repas'],'argent/outils':['chantier','materiel'],'chantier/weekends':['chantier','planning','weekends'],'chantier/journal':['chantier','photos','journal'],'chantier/zones':['chantier','taches'],'vie/covoit':['vie','autres','trajets'],'vie/documents':['vie','autres','documents'],'vie/invites':['vie','autres','accueil'],'vie/histoire':['vie','autres','histoire'],'vie/livre':['vie','autres','livre'],'vie/artisans':['gestion','artisans'],'chantier/artisans':['gestion','artisans'],'argent/budget':['gestion','budget'],'vie/presences':['venir','presences'],'vie/repas':['venir','repas'],'vie/corvees':['venir','corvees'],'vie/calendrier':['venir','presences']};
@@ -263,7 +266,7 @@ function updBadges(){$('#bot').innerHTML=navHtml();$('#side').innerHTML=navHtml(
 function drawNav(){$('#bot').innerHTML=navHtml();$('#side').innerHTML=navHtml();
  const s=secOf(route.sec),subs=s?s.subs:[],ex=EXTRA.find(x=>x[0]===route.sub);
  $('#title').textContent=ex?ex[1]:s?(s.title||s.label):'';
- const show=subs.length>0&&!ex;$('#subs').hidden=!show;document.body.classList.toggle('has-subs',show);
+ const show=subs.length>1&&!ex;$('#subs').hidden=!show;document.body.classList.toggle('has-subs',show);
  $('#subs').innerHTML=subs.map(([k,l])=>`<button class="chip${route.sub===k?' on':''}" data-sub="${k}"${route.sub===k?' aria-current="page"':''}>${l}</button>`).join('');
  const on=$('#subs .chip.on');if(on)on.scrollIntoView({inline:'nearest',block:'nearest'});
  const t=!ex&&s?s.subs.find(x=>x[0]===route.sub):null,g=t&&t[4];$('#seg2').hidden=!g;document.body.classList.toggle('has-seg',!!g);
@@ -447,10 +450,15 @@ function index(){const o=[],add=(k,t,m,go,c)=>o.push({k,t,m,go,c,s:norm(t+' '+m)
  for(const x of D.vh_issues||[])add('Problème',x.title||'',[x.where||'',x.text||x.note||''].filter(Boolean).join(' · '),'vie|problemes','r');
  for(const x of D.comments||[])if(x.ref)add('Discussion',thTitle(x.ref.c,x.ref.id),nm(x.by)+' : '+x.text,'th:'+x.ref.c+'~'+x.ref.id);
  for(const x of D.vh_book||[])add('Livre d’or',(x.text||'').slice(0,90),x.guest?x.name||'':nm(x.by),'vie|livre');
+ for(const x of D.fiches||[])add('Fiche pratique',x.title,[x.cat,x.mat].filter(Boolean).join(' · '),'atelier|fiches');
+ for(const x of D.ideas||[])add('Idée',x.title,x.text||'','decider|idees');
+ for(const x of D.events||[])add('Fête',x.title,[x.date,x.place].filter(Boolean).join(' · '),'ensemble|fetes');
+ for(const x of D.volunteers||[])add('Bénévole',x.name,(x.skills||[]).join(', '),'atelier|benevoles');
+ for(const p of D.plans||[])for(const r of p.rooms||[])if(!r.link)add('Pièce',r.n,(ZN[p.zone]||'Hameau')+' · '+(r.w*r.h/10000).toLocaleString('fr-FR',{maximumFractionDigits:1})+' m²','lieu|plan');
  return o.filter(x=>x.t)}
 
 // ---------- données pour l'accueil et la recherche
-const COLLS=['vh_polls','vh_pollans','expenses','ch_tasks','vh_chores','votes','vote_ans','ch_meet','ch_meetans','ch_we','ch_wereg','ch_dispo','vh_stays','vh_meals','vh_rides','vh_docs','vh_pros','vh_dec','vh_stock','ch_mat','vh_choreduty','vh_issues','ch_buy','ch_buyans','nudge','vh_hist','vh_book','homeprefs','ch_log','vh_gstays','comments','cread'];
+const COLLS=['vh_polls','vh_pollans','expenses','ch_tasks','vh_chores','votes','vote_ans','ch_meet','ch_meetans','ch_we','ch_wereg','ch_dispo','vh_stays','vh_meals','vh_rides','vh_docs','vh_pros','vh_dec','vh_stock','ch_mat','vh_choreduty','vh_issues','ch_buy','ch_buyans','nudge','vh_hist','vh_book','homeprefs','ch_log','vh_gstays','comments','cread','plans','fiches','events','evrsvp','volunteers','ideas','ideavote'];
 async function load(){const {data,error}=await sb.from('kv').select('coll,id,data').in('coll',COLLS);if(error){const o={};for(const c of COLLS){try{o[c]=(JSON.parse(localStorage.getItem('hameau-kv-'+c)||'[]')).map(([id,d])=>({id,...d}))}catch(_){o[c]=[]}}D={...D,...o};if(route.sec==='accueil'||route.sec==='outils'||target()?.[2]==='scep')renderHome();return}
  const o={};for(const c of COLLS)o[c]=[];for(const r of data||[])o[r.coll].push({id:r.id,...r.data});D={...D,...o};try{localStorage.setItem('scep-D-'+me,JSON.stringify(D))}catch(_){}updBadges();pushTC();if(route.sec==='accueil'||route.sec==='outils'||target()?.[2]==='scep')renderHome()}
 let meteo=null;
@@ -522,15 +530,18 @@ function latestPhoto(){let best=null;const cand=(p,d,t,z,c)=>{if(typeof p!=='str
 async function signPh(){const b=latestPhoto(),im=$('#hph');if(!b||!im)return;if(lastPh&&lastPh.p===b.p&&lastPh.t>Date.now()-50*60e3){im.src=lastPh.u;return}
  try{const {data}=await sb.storage.from('tickets').createSignedUrl(b.p,3600);if(data?.signedUrl){lastPh={p:b.p,u:data.signedUrl,t:Date.now()};const i2=$('#hph');if(i2)i2.src=data.signedUrl}}catch(_){}}
 // ---------- page « Plus d’outils »
-const TOOLS=[['Décider',[['💬','Discussions','decider|discussions','Les échanges sur les tâches, achats et réunions'],['📊','Sondages','decider|sondages','Pizza ou raclette ? Une question rapide'],['📆','Réunions','decider|reunions','Trouver une date, l’ordre du jour, le compte rendu'],['🗳️','Votes','decider|votes','Les votes aux tantièmes de la copro'],['📜','Décisions','decider|decisions','Le registre de ce qui a été décidé']]],
- ['Au hameau',[['⚠️','Problèmes','vie|problemes','Une fuite, une panne : le signaler et suivre'],['🚗','Covoiturage','vie|covoit','Proposer ou rejoindre un trajet'],['📁','Documents','vie|documents','Actes, assurances, devis, plans'],['🕰️','Histoire','vie|histoire','La frise des grandes étapes du hameau'],['📖','Livre d’or','vie|livre','Les mots des invités et des amis'],['🏡','Fiche invités','vie|invites','Ce que voient les invités, et leurs codes']]],
- ['Gestion',[['📈','Budget','gestion|budget','Les travaux prévus et ce qui est dépensé'],['🧰','Artisans','gestion|artisans','Le carnet d’adresses des pros'],['⚙️','Réglages','plus|reglages','Appartements, personnes, mots de passe'],['🎓','Visite guidée','demo','Découvrir l’appli avec de fausses données']]]];
+const TOOLS=[['Le lieu',[['🗺️','Plan du hameau','lieu|plan','Les pièces, aujourd’hui et demain',1],['🕰️','Histoire','vie|histoire','La frise des grandes étapes du hameau'],['📁','Documents','vie|documents','Actes, assurances, devis, plans']]],
+ ['Chantier',[['📘','Fiches pratiques','atelier|fiches','Comment faire, étape par étape',1],['🧮','Calculateur','atelier|calcul','Les matériaux pour une pièce',1],['🙌','Bénévoles','atelier|benevoles','Celles et ceux qui viennent aider',1],['🧰','Artisans','gestion|artisans','Le carnet d’adresses des pros'],['📈','Budget','gestion|budget','Les travaux prévus et ce qui est dépensé']]],
+ ['Vie ensemble',[['🎉','Fêtes','ensemble|fetes','Qui vient, qui ramène quoi',1],['📊','En chiffres','ensemble|chiffres','Le chantier en un coup d’œil',1],['🚗','Covoiturage','vie|covoit','Proposer ou rejoindre un trajet'],['📖','Livre d’or','vie|livre','Les mots des invités et des amis'],['🏡','Fiche invités','vie|invites','Ce que voient les invités, et leurs codes']]],
+ ['Décider',[['💡','Boîte à idées','decider|idees','Proposer une idée, voter 👍',1],['💬','Discussions','decider|discussions','Les échanges sur les tâches, achats et réunions'],['📊','Sondages','decider|sondages','Une question rapide au groupe'],['📆','Réunions','decider|reunions','Trouver une date, l’ordre du jour, le compte rendu'],['🗳️','Votes','decider|votes','Les votes aux tantièmes de la copro'],['📜','Décisions','decider|decisions','Le registre de ce qui a été décidé']]],
+ ['Au quotidien',[['⚠️','Problèmes','vie|problemes','Une fuite, une panne : le signaler et suivre']]],
+ ['Réglages et aide',[['⚙️','Réglages','plus|reglages','Appartements, personnes, mots de passe'],['🎓','Visite guidée','demo','Découvrir l’appli avec de fausses données']]]];
 function renderTools(){const el=$('#home'),I=badgeItems().outils,cnt=g=>g==='decider|discussions'?I.filter(x=>x[2].startsWith('th:')).length:I.filter(x=>x[2]===g).length;
- el.innerHTML=`<div class="grid tools">${TOOLS.map(([t,L])=>`<section class="card tg"><p class="lab">${esc(t)}</p><div class="tl">${L.map(([ic,n,g,d])=>{const c=cnt(g);return `<button class="tt" ${g==='demo'?'data-tdemo="1"':`data-go="${esc(g)}"`}><span class="ti" aria-hidden="true">${ic}</span><b>${esc(n)}</b><small>${esc(d)}</small>${c?`<i class="nb" aria-label="${c} en attente">${c}</i>`:''}</button>`}).join('')}</div></section>`).join('')}</div>`}
+ el.innerHTML=`<div class="grid tools">${TOOLS.map(([t,L])=>`<section class="card tg"><p class="lab">${esc(t)}</p><div class="tl">${L.map(([ic,n,g,d,nw])=>{const c=cnt(g),isN=nw&&today()<'2027-02-01';return `<button class="tt${isN?' tn':''}" ${g==='demo'?'data-tdemo="1"':`data-go="${esc(g)}"`}><span class="ti" aria-hidden="true">${ic}</span><b>${esc(n)}${isN?' <span class="tnew">NOUVEAU</span>':''}</b><small>${esc(d)}</small>${c?`<i class="nb" aria-label="${c} en attente">${c}</i>`:''}</button>`}).join('')}</div></section>`).join('')}</div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-tdemo]'))window.open('/la-scep/?demo=1','_blank','noopener')});
 
 const SKEL=`<div class="grid" aria-busy="true" aria-label="Chargement"><section class="hello"><i class="sk" style="width:55%;height:28px"></i><i class="sk" style="width:35%"></i></section>${[0,1,2].map(()=>`<section class="card"><i class="sk" style="width:40%"></i><i class="sk"></i><i class="sk" style="width:80%"></i><i class="sk" style="width:65%"></i></section>`).join('')}</div>`;
-function renderHome(){if(route.sec==='outils')return renderTools();if(target()?.[2]==='scep')return renderDisc();if(route.sec!=='accueil')return;const el=$('#home');if(!cfg||!D.ch_tasks){el.innerHTML=SKEL;return}
+function renderHome(){if(route.sec==='outils')return renderTools();if(target()?.[2]==='scep'){const v=target()[3];if(v==='discussions')return renderDisc();if(window.SCEP_OUT){try{window.SCEP_OUT.render(v)}catch(x){console.error(x);$('#home').innerHTML='<p class="empty">Cette page n’a pas pu s’afficher.</p>'}}else $('#home').innerHTML=SKEL;return}if(route.sec!=='accueil')return;const el=$('#home');if(!cfg||!D.ch_tasks){el.innerHTML=SKEL;return}
  const now=today(),C={};
  // urgences (toujours en premier)
  const UT=(D.ch_tasks||[]).filter(t=>t.urg==='urgent'&&t.status!=='done'),UI=(D.vh_issues||[]).filter(x=>x.status!=='fixed'&&x.urg==='urgent'),OI=(D.vh_issues||[]).filter(x=>x.status==='open'&&x.urg!=='urgent');
@@ -599,7 +610,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-hp]')){homeCust
  const G={question:['decider','discussions'],reponse:['decider','votes'],taches:['chantier','taches'],solde:['argent','soldes'],urgent:['vie','problemes'],jour:['chantier','taches']}[k];if(G)go(G[0],G[1])});
 
 // ---------- discussions
-const THT={ch_tasks:['Tâche','chantier|taches|opentask'],vh_issues:['Problème','vie|problemes'],ch_buy:['Achat','chantier|materiel'],ch_meet:['Réunion','decider|reunions']};
+const THT={ch_tasks:['Tâche','chantier|taches|opentask'],vh_issues:['Problème','vie|problemes'],ch_buy:['Achat','chantier|materiel'],ch_meet:['Réunion','decider|reunions'],fiches:['Fiche pratique','atelier|fiches'],events:['Fête','ensemble|fetes'],ideas:['Idée','decider|idees']};
 const thItem=(c,id)=>(D[c]||[]).find(x=>x.id===id);
 const thTitle=(c,id)=>{const x=thItem(c,id);return x?(x.title||x.q||x.name||'?'):'Élément supprimé'};
 const thMsgs=(c,id)=>(D.comments||[]).filter(x=>x.ref?.c===c&&x.ref?.id===id).sort((a,b)=>(a.at||'').localeCompare(b.at||''));
@@ -685,5 +696,6 @@ async function start(){let {data:{session}}=await sb.auth.getSession();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();loadMoney();loadMeteo()}})}
 start();
 </script>
+<script src="/scep-outils.js?v=1"></script>
 </body>
 </html>
