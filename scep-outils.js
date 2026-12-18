@@ -425,8 +425,59 @@ const mlab=m=>{const s=new Date(m+'-15T12:00').toLocaleDateString('fr-FR',{month
 async function film(id){const P=(D.monthly||[]).filter(x=>x.spot===id).sort((a,b)=>a.month.localeCompare(b.month));const im=document.querySelector(`[data-film="${CSS.escape(id)}"]`),lab=document.querySelector(`[data-filmlab="${CSS.escape(id)}"]`);if(!im||P.length<2)return;MS.play=id;
  const U=await Promise.all(P.map(p=>signed(p.path)));U.forEach(u=>{const i=new Image();i.src=u});
  for(let k=0;k<P.length;k++){if(MS.play!==id)return;im.src=U[k];lab.textContent=mlab(P[k].month);await new Promise(r=>setTimeout(r,900))}MS.play=''}
+// =====================================================================  LA BD DE LA SEMAINE
+(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap';document.head.appendChild(l);
+ const c=document.createElement('style');c.textContent=`.bd .cover{background:var(--ink);color:var(--bg);border-radius:6px;padding:14px 16px;border:3px solid var(--ink)}.bd .cover small{display:block;font-size:13px;opacity:.75}.bd .cover b{display:block;font:700 24px/1.15 Bitter,Georgia,serif;margin-top:4px}.bd .cover i{font:normal 20px 'Patrick Hand',cursive;color:#E3B54A}
+.bd .bg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bd .pan{position:relative;background:#F8F8F5;color:#23292B;border:3px solid #23292B;border-radius:6px;min-height:170px;overflow:hidden;padding:32px 10px 56px}.bd .pan.w{grid-column:1/-1}.bd .pan.ph{padding:0;min-height:230px}.bd .pan.ph.w{min-height:260px}
+.bd .pan img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.18) saturate(1.25)}.bd .pan.ph::after{content:'';position:absolute;inset:0;background:radial-gradient(rgba(0,0,0,.16) 1px,transparent 1.4px) 0 0/5px 5px;mix-blend-mode:multiply;pointer-events:none}
+.bd .cap{position:absolute;top:0;left:0;z-index:2;background:#E3B54A;border-right:3px solid #23292B;border-bottom:3px solid #23292B;padding:2px 9px;font:17px 'Patrick Hand',cursive;color:#23292B}
+.bd .bub{position:relative;z-index:2;background:#fff;color:#23292B;border:2.5px solid #23292B;border-radius:16px;padding:6px 10px;font:18px/1.15 'Patrick Hand',cursive;display:inline-block;max-width:92%}.bd .bub::after{content:'';position:absolute;left:20px;bottom:-12px;border:6px solid transparent;border-top:8px solid #23292B}.bd .bub::before{content:'';position:absolute;left:22px;bottom:-7px;border:4px solid transparent;border-top:6px solid #fff;z-index:1}
+.bd .pan.ph .bub{position:absolute;left:10px;right:auto;bottom:62px;max-width:80%}.bd .bdw{position:absolute;left:10px;bottom:10px;z-index:2;display:flex;gap:4px}.bd .bdw .av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 16px 'Fira Sans',sans-serif;color:#fff;border:2.5px solid #23292B;background:var(--c)}
+.bd .sfx{position:absolute;right:10px;top:34px;z-index:2;font:700 26px Bitter,serif;color:#A9452B;transform:rotate(-8deg);text-shadow:2px 2px 0 #fff}.bd .big{font:700 46px/1 Bitter,serif;text-align:center;margin-top:6px}.bd .sm{font:18px/1.2 'Patrick Hand',cursive;text-align:center}.bd .end{text-align:center;font:20px 'Patrick Hand',cursive;margin:4px 0}
+.bd .arch{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bd .arch button{text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 10px;font:14px inherit;font-family:inherit;cursor:pointer}.bd .arch button.on{border-color:var(--acc)}.bd .arch small{display:block;color:var(--mute)}`;document.head.appendChild(c)})();
+const BDS={w:''};
+const monday=d=>{const x=new Date(d+'T12:00'),k=(x.getDay()+6)%7;return addD(d,-k)};
+const ms2=t=>!t?0:typeof t==='number'?t:(Date.parse(t)||0);
+const dayName=d=>{const s=new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long'});return s.charAt(0).toUpperCase()+s.slice(1)};
+const fstn=id=>(nm(id)||'').split(/[ &]/)[0];
+const avb=id=>{const a=pav(id);return `<span class="av" style="--c:${pcol(id)}">${esc(a||(nm(id)||'?').replace(/[^\p{L}]/gu,'').slice(0,2).toUpperCase())}</span>`};
+const cut=(t,n)=>{t=String(t||'').trim();return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,'')+'…':t};
+function bdWeek(w0){const w1=addD(w0,6),inW=d=>d&&d>=w0&&d<=w1,t0=Date.parse(w0+'T00:00'),t1=Date.parse(w1+'T23:59');
+ const logs=(D.ch_log||[]).filter(l=>inW(l.date)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||ms2(a.createdAt)-ms2(b.createdAt));
+ const done=(D.ch_tasks||[]).filter(t=>t.status==='done'&&ms2(t.doneAt)>=t0&&ms2(t.doneAt)<=t1);
+ const exps=(D.expenses||[]).filter(e=>e.kind!=='transfer'&&inW(e.date)&&e.amount>=10000).sort((a,b)=>b.amount-a.amount);
+ const iss=(D.vh_issues||[]).filter(x=>ms2(x.at)>=t0&&ms2(x.at)<=t1);
+ const meals=(D.vh_meals||[]).filter(m=>inW(m.date||m.id)&&(m.cook||[]).length);
+ const book=(D.vh_book||[]).filter(b=>ms2(b.at)>=t0&&ms2(b.at)<=t1+864e5);
+ const ppl=new Set();for(const l of logs)(l.who||[l.by]).forEach(x=>x&&ppl.add(x));try{for(let d=w0;d<=w1;d=addD(d,1))presentOn(d).forEach(x=>ppl.add(x))}catch(_){}
+ const P=[];for(const l of logs)for(const p of (l.photos||[])){const pa=p?.p||p;if(pa&&typeof pa==='string')P.push({p:pa,l})}
+ // choisir jusqu'à 6 photos : d'abord le week-end, des journées et des auteurs différents
+ const we=d=>{const k=new Date(d+'T12:00').getDay();return k===0||k===6};P.sort((a,b)=>(we(b.l.date)-we(a.l.date)));const pick=[],seen=new Set();for(const x of P){const k=x.l.id;if(seen.has(k))continue;seen.add(k);pick.push(x);if(pick.length>=6)break}for(const x of P){if(pick.length>=6)break;if(!pick.includes(x))pick.push(x)}pick.sort((a,b)=>(a.l.date||'').localeCompare(b.l.date||''));
+ const T=[];if(done[0])T.push(cut(done[0].title,32));if(iss[0])T.push(cut(iss[0].title,28));if(ppl.size>=3)T.push(`${ppl.size} au hameau`);if(meals[0]&&T.length<3)T.push(`les fourneaux de ${fstn(meals[0].cook[0])}`);if(exps[0]&&T.length<3)T.push(cut(exps[0].title,24).toLowerCase());
+ return {w0,w1,logs,done,exps,iss,meals,book,ppl:[...ppl].filter(x=>typeof mem!=='function'||mem(x)),pick,title:T.slice(0,3).join(' · ')||'Une semaine tranquille',empty:!logs.length&&!done.length&&!exps.length&&!iss.length&&!meals.length&&!P.length}}
+function bdNum(w0){const ds=[...(D.ch_log||[]).map(l=>l.date),...(D.expenses||[]).map(e=>e.date)].filter(Boolean).sort();const f=ds[0]?monday(ds[0]):w0;return Math.max(1,Math.round((Date.parse(w0)-Date.parse(f))/(7*864e5))+1)}
+OX.bdLatest=()=>{const t=today(),wd=new Date(t+'T12:00').getDay(),h=new Date().getHours();return (wd===0&&h>=18)?monday(t):addD(monday(t),-7)};
+OX.bdTitle=w0=>bdWeek(w0).title;
+function renderBD(){const el=H(),w0=BDS.w||OX.bdLatest(),B=bdWeek(w0),f=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+ const pan=[];
+ const photoPan=(x,w)=>{const l=x.l,who=(l.who&&l.who.length?l.who:[l.by]).filter(Boolean).slice(0,4);return `<div class="pan ph${w?' w':''}"><img data-p="${esc(x.p)}" alt=""><span class="cap">${esc(dayName(l.date))}</span>${l.text?`<span class="bub">${esc(cut(l.text,90))}</span>`:''}<span class="bdw">${who.map(avb).join('')}</span></div>`};
+ if(B.exps[0]){const e=B.exps[0];pan.push(`<div class="pan"><span class="cap">${esc(dayName(e.date))}</span><span class="bub">J’ai payé ${esc((t=>t.charAt(0).toLowerCase()+t.slice(1))(cut(e.title,40)))} !</span><span class="bdw">${avb(e.payer)}</span><span class="sm" style="position:absolute;right:10px;bottom:14px">${eur(e.amount)}</span></div>`)}
+ if(B.iss[0]){const x=B.iss[0],wet=/fuite|eau|goutte|inond|tuyau/i.test(x.title+' '+(x.desc||''));pan.push(`<div class="pan"><span class="cap">${esc(dayName(new Date(ms2(x.at)).toISOString().slice(0,10)))}</span><span class="sfx">${wet?'Plic !':'Aïe !'}</span><span class="bub" style="margin-top:26px">${esc(cut(x.title,60))}…</span><span class="bdw">${avb(x.by)}</span></div>`)}
+ B.pick.forEach((x,i)=>pan.push(photoPan(x,i===0||B.pick.length%2===1&&i===B.pick.length-1)));
+ if(!B.pick.length&&B.ppl.length>=2)pan.push(`<div class="pan w"><span class="cap">Au hameau</span><span class="bub">${B.ppl.length} au hameau cette semaine !</span><span class="bdw">${B.ppl.slice(0,7).map(avb).join('')}</span></div>`);
+ if(B.meals[0]){const m=B.meals[0];pan.push(`<div class="pan"><span class="cap">${esc(dayName(m.date||m.id))} soir</span><span class="bub">${m.menu?esc(cut(m.menu,40))+' pour tout le monde !':'À table, c’est prêt !'}</span><span class="bdw">${(m.cook||[]).slice(0,3).map(avb).join('')}</span></div>`)}
+ if(B.done.length)pan.push(`<div class="pan"><span class="cap">Le chantier</span><div class="big">+${B.done.length}</div><div class="sm">pierre${B.done.length>1?'s':''} au mur<br>${esc(cut(B.done[0].title,50))}${B.done.length>1?' et la suite':''}</div></div>`);
+ const bk=B.book.find(b=>b.q==='wk')||B.book[0];if(bk)pan.push(`<div class="pan w"><span class="cap">Le mot de la fin</span><span class="bub">${esc(cut(bk.text,120))}</span>${bk.by?`<span class="bdw">${avb(bk.by)}</span>`:''}</div>`);
+ // nombre impair de petites cases : la dernière prend toute la largeur
+ const small=pan.filter(x=>!x.includes('pan w')&&!x.includes('ph w')).length;if(small%2===1){const k=pan.map((x,i)=>[x,i]).filter(([x])=>!x.includes(' w"')).pop();if(k)pan[k[1]]=k[0].replace('class="pan','class="pan w')}
+ const weeks=[];for(let k=1;k<=10;k++){const w=addD(OX.bdLatest(),-7*(k-1));if(w===w0)continue;const b=bdWeek(w);if(!b.empty)weeks.push([w,b.title]);if(weeks.length>=6)break}
+ el.innerHTML=`<div class="ox bd"><div class="cover"><small>La BD de la semaine · n° ${bdNum(w0)}</small><b>${esc(B.title)}</b><i>du ${f(B.w0)} au ${f(B.w1)}</i></div>
+ ${B.empty?`<div class="pan w" style="min-height:140px"><span class="cap">Cette semaine</span><span class="bub">Rien de neuf au hameau… les loirs dorment.</span></div>`:`<div class="bg">${pan.join('')}</div>`}
+ <p class="end">À la semaine prochaine…</p>${typeof window.HameauNews?.rxHtml==='function'?window.HameauNews.rxHtml('bd~'+w0):''}
+ ${weeks.length||BDS.w?`<p class="lab" style="margin:10px 0 0">Les numéros précédents</p><div class="arch">${BDS.w&&BDS.w!==OX.bdLatest()?`<button data-ox="bdw:">Le dernier numéro<small>${esc(OX.bdTitle(OX.bdLatest()))}</small></button>`:''}${weeks.map(([w,t])=>`<button data-ox="bdw:${w}">n° ${bdNum(w)} · ${f(w)}<small>${esc(cut(t,40))}</small></button>`).join('')}</div>`:''}
+ <p class="sub" style="margin:6px 0 0">Elle se fabrique toute seule chaque dimanche à 18 h, avec les photos du journal, les dépenses, les problèmes, les repas et les mots de la semaine. Plus vous mettez de photos et de mots dans le journal, plus elle est réussie.</p></div>`;hydrate(el)}
 // =====================================================================  AIGUILLAGE
-OX.render=view=>{const f={plan:renderPlan,fiches:renderFiches,calcul:renderCalc,fetes:renderFetes,chiffres:renderChiffres,benevoles:renderBenev,idees:renderIdees,mois:renderMois}[view];if(f)f();else H().innerHTML='<p class="empty">Page introuvable.</p>'};
+OX.render=view=>{const f={plan:renderPlan,fiches:renderFiches,calcul:renderCalc,fetes:renderFetes,chiffres:renderChiffres,benevoles:renderBenev,idees:renderIdees,mois:renderMois,bd:renderBD}[view];if(f)f();else H().innerHTML='<p class="empty">Page introuvable.</p>'};
 document.addEventListener('change',e=>{const z=e.target.closest('[data-oxz]');if(z){PS.zone=z.value;PS.lvl='';PS.ver='dem';PS.cmp=false;rer()}});
 document.addEventListener('input',e=>{const c=e.target.closest('[data-oxcmp]');if(c){PS.pos=+c.value;const v=c.dataset.vb.split(',').map(Number),x=v[0]+v[2]*PS.pos/100,pv=c.closest('.pv');pv.querySelector('[data-oxclip]')?.setAttribute('x',x);const l=pv.querySelector('[data-oxline]');if(l){l.setAttribute('x1',x);l.setAttribute('x2',x)}}});
 document.addEventListener('click',async e=>{
@@ -469,6 +520,7 @@ document.addEventListener('click',async e=>{
   case 'madd':{const n=prompt('Quel endroit ? (par exemple : la façade sud, le jardin, la grange)');if(!n||!n.trim())return;const id=nid();await put('mspots',id,{name:n.trim().slice(0,60),by:me,at:Date.now()});log('Le hameau qui change',`${nm(me)} a ajouté un endroit à photographier chaque mois : ${n.trim()}`,'/la-scep/#ensemble/mois');return rer()}
   case 'mdel':{const sp=(D.mspots||[]).find(x=>x.id===v);if(!sp||!confirm(`Retirer « ${sp.name} » ? Les photos déjà prises restent enregistrées.`))return;await del('mspots',v);return rer()}
   case 'mplay':return film(v);
+  case 'bdw':BDS.w=v;rer();scrollTo(0,0);return;
   case 'iv':{const k=v+'|'+me;if((D.ideavote||[]).some(x=>x.id===k))await del('ideavote',k);else await put('ideavote',k,{idea:v,by:me});return rer()}
  }});
 })();

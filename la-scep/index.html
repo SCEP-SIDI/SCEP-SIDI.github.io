@@ -228,7 +228,7 @@ const SECTIONS=[
  {id:'gestion',label:'Gestion',hidden:1,subs:[['budget','Budget','comptes','budget'],['artisans','Artisans','vie','artisans']]},
  {id:'lieu',label:'Le lieu',title:'Plan du hameau',hidden:1,subs:[['plan','Plan du hameau','scep','plan']]},
  {id:'atelier',label:'Atelier',title:'Atelier du chantier',hidden:1,subs:[['fiches','Fiches pratiques','scep','fiches'],['calcul','Calculateur','scep','calcul'],['benevoles','Bénévoles','scep','benevoles']]},
- {id:'ensemble',label:'Vie ensemble',hidden:1,subs:[['fetes','Fêtes','scep','fetes'],['chiffres','En chiffres','scep','chiffres'],['mois','Le hameau qui change','scep','mois']]}];
+ {id:'ensemble',label:'Vie ensemble',hidden:1,subs:[['fetes','Fêtes','scep','fetes'],['chiffres','En chiffres','scep','chiffres'],['mois','Le hameau qui change','scep','mois'],['bd','La BD','scep','bd']]}];
 const EXTRA=[['reglages','Réglages','comptes','reglages'],['historique','Historique des remises à zéro','comptes','historique']];
 const secOf=id=>SECTIONS.find(s=>s.id===id);
 const ALIAS={'argent/quotidien':['argent','depenses','quotidien'],'argent/travaux':['argent','depenses','travaux'],'argent/charges':['argent','depenses','charges'],'argent/materiel':['chantier','materiel'],'argent/appels':['argent','soldes'],'argent/stocks':['venir','repas'],'argent/outils':['chantier','materiel'],'chantier/weekends':['chantier','planning','weekends'],'chantier/journal':['chantier','photos','journal'],'chantier/zones':['chantier','taches'],'vie/covoit':['vie','autres','trajets'],'vie/documents':['vie','autres','documents'],'vie/invites':['vie','autres','accueil'],'vie/histoire':['vie','autres','histoire'],'vie/livre':['vie','autres','livre'],'vie/artisans':['gestion','artisans'],'chantier/artisans':['gestion','artisans'],'argent/budget':['gestion','budget'],'vie/presences':['venir','presences'],'vie/repas':['venir','repas'],'vie/corvees':['venir','corvees'],'vie/calendrier':['venir','presences']};
@@ -549,7 +549,7 @@ async function signPh(){const b=latestPhoto(),im=$('#hph');if(!b||!im)return;if(
 // ---------- page « Plus d’outils »
 const TOOLS=[['Le lieu',[['🗺️','Plan du hameau','lieu|plan','Les pièces, aujourd’hui et demain',1],['🕰️','Histoire','vie|histoire','La frise des grandes étapes du hameau'],['📁','Documents','vie|documents','Actes, assurances, devis, plans']]],
  ['Chantier',[['📘','Fiches pratiques','atelier|fiches','Comment faire, étape par étape',1],['🧮','Calculateur','atelier|calcul','Les matériaux pour une pièce',1],['🙌','Bénévoles','atelier|benevoles','Celles et ceux qui viennent aider',1],['🧰','Artisans','gestion|artisans','Le carnet d’adresses des pros'],['📈','Budget','gestion|budget','Les travaux prévus et ce qui est dépensé']]],
- ['Vie ensemble',[['🎉','Fêtes','ensemble|fetes','Qui vient, qui ramène quoi',1],['📊','En chiffres','ensemble|chiffres','Le chantier en un coup d’œil',1],['📷','Le hameau qui change','ensemble|mois','La photo du mois, et le film de l’année',1],['🚗','Covoiturage','vie|covoit','Proposer ou rejoindre un trajet'],['📖','Livre d’or','vie|livre','Les mots des invités et des amis'],['🏡','Fiche invités','vie|invites','Ce que voient les invités, et leurs codes']]],
+ ['Vie ensemble',[['🎉','Fêtes','ensemble|fetes','Qui vient, qui ramène quoi',1],['📊','En chiffres','ensemble|chiffres','Le chantier en un coup d’œil',1],['📷','Le hameau qui change','ensemble|mois','La photo du mois, et le film de l’année',1],['📖','La BD de la semaine','ensemble|bd','Chaque dimanche, la semaine racontée en BD avec vos photos',1],['🚗','Covoiturage','vie|covoit','Proposer ou rejoindre un trajet'],['📖','Livre d’or','vie|livre','Les mots des invités et des amis'],['🏡','Fiche invités','vie|invites','Ce que voient les invités, et leurs codes']]],
  ['Décider',[['💡','Boîte à idées','decider|idees','Proposer une idée, voter 👍',1],['💬','Discussions','decider|discussions','Les échanges sur les tâches, achats et réunions'],['📊','Sondages','decider|sondages','Une question rapide au groupe'],['📆','Réunions','decider|reunions','Trouver une date, l’ordre du jour, le compte rendu'],['🗳️','Votes','decider|votes','Les votes aux tantièmes de la copro'],['📜','Décisions','decider|decisions','Le registre de ce qui a été décidé']]],
  ['Au quotidien',[['⚠️','Problèmes','vie|problemes','Une fuite, une panne : le signaler et suivre']]],
  ['Réglages et aide',[['⚙️','Réglages','plus|reglages','Appartements, personnes, mots de passe'],['🎓','Visite guidée','demo','Découvrir l’appli avec de fausses données']]]];
@@ -719,7 +719,7 @@ async function start(){let {data:{session}}=await sb.auth.getSession();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();loadMoney();loadMeteo()}})}
 start();
 </script>
-<script src="/scep-outils.js?v=6"></script>
-<script src="/scep-vibe.js?v=3"></script>
+<script src="/scep-outils.js?v=7"></script>
+<script src="/scep-vibe.js?v=4"></script>
 </body>
 </html>
