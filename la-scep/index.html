@@ -228,7 +228,7 @@ const SECTIONS=[
  {id:'gestion',label:'Gestion',hidden:1,subs:[['budget','Budget','comptes','budget'],['artisans','Artisans','vie','artisans']]},
  {id:'lieu',label:'Le lieu',title:'Plan du hameau',hidden:1,subs:[['plan','Plan du hameau','scep','plan']]},
  {id:'atelier',label:'Atelier',title:'Atelier du chantier',hidden:1,subs:[['fiches','Fiches pratiques','scep','fiches'],['calcul','Calculateur','scep','calcul'],['benevoles','Bénévoles','scep','benevoles']]},
- {id:'ensemble',label:'Vie ensemble',hidden:1,subs:[['fetes','Fêtes','scep','fetes'],['chiffres','En chiffres','scep','chiffres']]}];
+ {id:'ensemble',label:'Vie ensemble',hidden:1,subs:[['fetes','Fêtes','scep','fetes'],['chiffres','En chiffres','scep','chiffres'],['mois','Le hameau qui change','scep','mois']]}];
 const EXTRA=[['reglages','Réglages','comptes','reglages'],['historique','Historique des remises à zéro','comptes','historique']];
 const secOf=id=>SECTIONS.find(s=>s.id===id);
 const ALIAS={'argent/quotidien':['argent','depenses','quotidien'],'argent/travaux':['argent','depenses','travaux'],'argent/charges':['argent','depenses','charges'],'argent/materiel':['chantier','materiel'],'argent/appels':['argent','soldes'],'argent/stocks':['venir','repas'],'argent/outils':['chantier','materiel'],'chantier/weekends':['chantier','planning','weekends'],'chantier/journal':['chantier','photos','journal'],'chantier/zones':['chantier','taches'],'vie/covoit':['vie','autres','trajets'],'vie/documents':['vie','autres','documents'],'vie/invites':['vie','autres','accueil'],'vie/histoire':['vie','autres','histoire'],'vie/livre':['vie','autres','livre'],'vie/artisans':['gestion','artisans'],'chantier/artisans':['gestion','artisans'],'argent/budget':['gestion','budget'],'vie/presences':['venir','presences'],'vie/repas':['venir','repas'],'vie/corvees':['venir','corvees'],'vie/calendrier':['venir','presences']};
@@ -404,6 +404,7 @@ function guide(i){i=i||0;let g=$('#guide');if(!g){g=document.createElement('div'
 // ---------- menu Plus
 $('#bWho').onclick=()=>{const s=sheet(`<h2>${esc(nm(me)||'Moi')}</h2><div class="menu">
  <button data-m="color">Ma couleur et mon avatar<small>${pname(me)}pour te reconnaître partout</small></button>
+ <button data-m="night">Sombre le soir<small>${(()=>{try{return localStorage.getItem('scep-night')==='0'}catch(_){return false}})()?'désactivé : l’appli suit ton téléphone':'activé : l’appli passe en sombre de 21 h à 7 h'}</small></button>
  <button data-m="reglages">Réglages<small>appartements, personnes</small></button>
  <button data-m="pw">Mon mot de passe</button>
  ${isAdmin?'<button data-m="pwa">Mots de passe des membres<small>admin</small></button>':''}
@@ -432,6 +433,7 @@ $('#bWho').onclick=()=>{const s=sheet(`<h2>${esc(nm(me)||'Moi')}</h2><div class=
   if(m==='xlsx'||m==='json'){closeAll();exportXlsx(m==='json').catch(x=>toast(x.message||'Échec de la sauvegarde'));return}
   if(m==='guide'){closeAll();return guide()}
   if(m==='autosave')return autoSaves();
+  if(m==='night'){let off=false;try{off=localStorage.getItem('scep-night')==='0';localStorage.setItem('scep-night',off?'1':'0')}catch(_){}window.SCEP_VIBE?.night();closeAll();toast(off?'L’appli passera en sombre le soir':'L’appli suit maintenant ton téléphone');return}
   if(m==='demo'){closeAll();if(window.SCEP_DEMO_TOUR)return window.SCEP_DEMO_TOUR(0);window.open('/la-scep/?demo=1','_blank','noopener');return}
   if(m==='notif'){closeAll();const sh=sheet('<h2>Notifications</h2><p class="sub" id="nMsg">Autorise les notifications quand le téléphone te le demande.</p>');await window.HameauNews.enablePush(sh.querySelector('#nMsg'));return}
   if(m==='stock')return;
@@ -469,7 +471,7 @@ function index(){const o=[],add=(k,t,m,go,c)=>o.push({k,t,m,go,c,s:norm(t+' '+m)
  return o.filter(x=>x.t)}
 
 // ---------- données pour l'accueil et la recherche
-const COLLS=['vh_polls','vh_pollans','expenses','ch_tasks','vh_chores','votes','vote_ans','ch_meet','ch_meetans','ch_we','ch_wereg','ch_dispo','vh_stays','vh_meals','vh_rides','vh_docs','vh_pros','vh_dec','vh_stock','ch_mat','vh_choreduty','vh_issues','ch_buy','ch_buyans','nudge','vh_hist','vh_book','homeprefs','ch_log','vh_gstays','comments','cread','plans','fiches','events','evrsvp','volunteers','ideas','ideavote'];
+const COLLS=['vh_polls','vh_pollans','expenses','ch_tasks','vh_chores','votes','vote_ans','ch_meet','ch_meetans','ch_we','ch_wereg','ch_dispo','vh_stays','vh_meals','vh_rides','vh_docs','vh_pros','vh_dec','vh_stock','ch_mat','vh_choreduty','vh_issues','ch_buy','ch_buyans','nudge','vh_hist','vh_book','homeprefs','ch_log','vh_gstays','comments','cread','plans','fiches','events','evrsvp','volunteers','ideas','ideavote','monthly','mspots'];
 async function load(){const {data,error}=await sb.from('kv').select('coll,id,data').in('coll',COLLS);if(error){const o={};for(const c of COLLS){try{o[c]=(JSON.parse(localStorage.getItem('hameau-kv-'+c)||'[]')).map(([id,d])=>({id,...d}))}catch(_){o[c]=[]}}D={...D,...o};if(route.sec==='accueil'||route.sec==='outils'||target()?.[2]==='scep')renderHome();return}
  const o={};for(const c of COLLS)o[c]=[];for(const r of data||[])o[r.coll].push({id:r.id,...r.data});D={...D,...o};try{localStorage.setItem('scep-D-'+me,JSON.stringify(D))}catch(_){}updBadges();pushTC();if(route.sec==='accueil'||route.sec==='outils'||target()?.[2]==='scep')renderHome()}
 let meteo=null;
@@ -501,8 +503,8 @@ function weCard(){if(!me)return '';const {fri,sat,sun,mon}=weWin(),dsp=(p,d)=>(D
  return h+'</section>'}
 function wallCard(){const T=(D.ch_tasks||[]).filter(t=>!/^x-/.test(t.zone||''));if(!T.length)return '';const p=Math.round(T.reduce((a,t)=>a+tProgH(t),0)*100/T.length),m0=today().slice(0,7),dm=T.filter(t=>t.status==='done'&&t.doneAt&&new Date(t.doneAt).toISOString().slice(0,7)===m0).length;
  let r=7;const Rn=()=>(r=(r*9301+49297)%233280)/233280,W=340,rows=5,rh=17,st=[];for(let y=0;y<rows;y++){let x=-Rn()*16;while(x<W){const w=24+Rn()*34,hh=rh-Rn()*4;st.push([x,(rows-1-y)*rh+(rh-hh)/2,w,hh]);x+=w+2}}
- const n=Math.round(st.length*p/100),pal=['var(--s1)','var(--s2)','var(--s3)','var(--s4)'];let g='';st.forEach(([x,y,w,h],i)=>{const x0=Math.max(0,x)+1,ww=Math.min(x+w,W)-x0-1,f=i<n,rx=(3+Rn()*5).toFixed(1),ry=(4+Rn()*3).toFixed(1),c=pal[Math.floor(Rn()*4)];if(ww>3)g+=`<rect x="${x0.toFixed(1)}" y="${(y+1).toFixed(1)}" width="${ww.toFixed(1)}" height="${(h-2).toFixed(1)}" rx="${rx}" ry="${ry}" style="fill:${f?c:'none'};stroke:${f?'none':'var(--stone2)'}" stroke-width="1.3"${f?'':' stroke-dasharray="3 3"'}/>`});
- return `<section class="card wall" id="hc-avancement"><button class="wb" data-go="chantier|taches" aria-label="Avancement du chantier : ${p} %"><span class="wr"><b>${p} %</b><span>du chantier est fait${dm?`<br>${dm} tâche${dm>1?'s':''} finie${dm>1?'s':''} ce mois`:''}</span></span><svg viewBox="0 0 ${W} ${rows*rh}" aria-hidden="true">${g}</svg></button><div class="wl"><span>Le mur se monte à chaque tâche finie</span><button class="lnk" data-go="lieu|plan">Voir le plan</button></div></section>`}
+ const n=Math.round(st.length*p/100),pal=['var(--s1)','var(--s2)','var(--s3)','var(--s4)'];let g='';st.forEach(([x,y,w,h],i)=>{const x0=Math.max(0,x)+1,ww=Math.min(x+w,W)-x0-1,f=i<n,rx=(3+Rn()*5).toFixed(1),ry=(4+Rn()*3).toFixed(1),c=pal[Math.floor(Rn()*4)];if(ww>3)g+=`<rect${f?` class="wf" data-i="${i}"`:''} x="${x0.toFixed(1)}" y="${(y+1).toFixed(1)}" width="${ww.toFixed(1)}" height="${(h-2).toFixed(1)}" rx="${rx}" ry="${ry}" style="fill:${f?c:'none'};stroke:${f?'none':'var(--stone2)'}" stroke-width="1.3"${f?'':' stroke-dasharray="3 3"'}/>`});
+ return `<section class="card wall" id="hc-avancement"><button class="wb" data-go="chantier|taches" aria-label="Avancement du chantier : ${p} %"><span class="wr"><b data-roll="wall" data-v="${p}" data-sfx=" %">${p} %</b><span>du chantier est fait${dm?`<br>${dm} tâche${dm>1?'s':''} finie${dm>1?'s':''} ce mois`:''}</span></span>${window.SCEP_VIBE?SCEP_VIBE.sky():''}<svg class="wsvg" viewBox="0 0 ${W} ${rows*rh}" aria-hidden="true">${g}</svg></button><div class="wl"><span>Le mur se monte à chaque tâche finie</span><button class="lnk" data-go="lieu|plan">Voir le plan</button></div></section>`}
 function gauge(){const T=(D.ch_tasks||[]).filter(t=>!/^x-/.test(t.zone||''));if(!T.length)return '';const dn=T.filter(t=>t.status==='done').length,dg=T.filter(t=>t.status==='doing').length,tp=t=>t.status==='done'?1:(t.checks||[]).length?t.checks.filter(x=>x.d).length/t.checks.length:(t.prog||0)/100,p=Math.round(T.reduce((a,t)=>a+tp(t),0)*100/T.length);
  const nx=T.filter(t=>t.status==='doing').sort((a,b)=>(a.start||'9').localeCompare(b.start||'9'))[0]||T.filter(t=>t.status!=='done').sort((a,b)=>(a.start||'9').localeCompare(b.start||'9'))[0];
  return `<section class="card cg"><p class="lab">Avancement du chantier</p><p class="big2">${p} %</p><div class="bar"><i style="width:${p}%"></i></div><p class="sub" style="margin:0">${dn} tâche${dn>1?'s':''} finie${dn>1?'s':''} · ${dg} en cours · ${T.length-dn-dg} à faire</p>${nx?`<button class="lnk" data-go="chantier|taches|opentask|${esc(JSON.stringify({id:nx.id}))}">Prochaine étape : ${esc(nx.title)} →</button>`:''}</section>`}
@@ -547,7 +549,7 @@ async function signPh(){const b=latestPhoto(),im=$('#hph');if(!b||!im)return;if(
 // ---------- page « Plus d’outils »
 const TOOLS=[['Le lieu',[['🗺️','Plan du hameau','lieu|plan','Les pièces, aujourd’hui et demain',1],['🕰️','Histoire','vie|histoire','La frise des grandes étapes du hameau'],['📁','Documents','vie|documents','Actes, assurances, devis, plans']]],
  ['Chantier',[['📘','Fiches pratiques','atelier|fiches','Comment faire, étape par étape',1],['🧮','Calculateur','atelier|calcul','Les matériaux pour une pièce',1],['🙌','Bénévoles','atelier|benevoles','Celles et ceux qui viennent aider',1],['🧰','Artisans','gestion|artisans','Le carnet d’adresses des pros'],['📈','Budget','gestion|budget','Les travaux prévus et ce qui est dépensé']]],
- ['Vie ensemble',[['🎉','Fêtes','ensemble|fetes','Qui vient, qui ramène quoi',1],['📊','En chiffres','ensemble|chiffres','Le chantier en un coup d’œil',1],['🚗','Covoiturage','vie|covoit','Proposer ou rejoindre un trajet'],['📖','Livre d’or','vie|livre','Les mots des invités et des amis'],['🏡','Fiche invités','vie|invites','Ce que voient les invités, et leurs codes']]],
+ ['Vie ensemble',[['🎉','Fêtes','ensemble|fetes','Qui vient, qui ramène quoi',1],['📊','En chiffres','ensemble|chiffres','Le chantier en un coup d’œil',1],['📷','Le hameau qui change','ensemble|mois','La photo du mois, et le film de l’année',1],['🚗','Covoiturage','vie|covoit','Proposer ou rejoindre un trajet'],['📖','Livre d’or','vie|livre','Les mots des invités et des amis'],['🏡','Fiche invités','vie|invites','Ce que voient les invités, et leurs codes']]],
  ['Décider',[['💡','Boîte à idées','decider|idees','Proposer une idée, voter 👍',1],['💬','Discussions','decider|discussions','Les échanges sur les tâches, achats et réunions'],['📊','Sondages','decider|sondages','Une question rapide au groupe'],['📆','Réunions','decider|reunions','Trouver une date, l’ordre du jour, le compte rendu'],['🗳️','Votes','decider|votes','Les votes aux tantièmes de la copro'],['📜','Décisions','decider|decisions','Le registre de ce qui a été décidé']]],
  ['Au quotidien',[['⚠️','Problèmes','vie|problemes','Une fuite, une panne : le signaler et suivre']]],
  ['Réglages et aide',[['⚙️','Réglages','plus|reglages','Appartements, personnes, mots de passe'],['🎓','Visite guidée','demo','Découvrir l’appli avec de fausses données']]]];
@@ -586,13 +588,13 @@ function renderHome(){if(route.sec==='outils')return renderTools();if(target()?.
  // tâches et corvées
  const T=(D.ch_tasks||[]).filter(t=>(t.who||[]).includes(me)&&t.status!=='done').sort((a,b)=>(a.status==='doing'?0:1)-(b.status==='doing'?0:1));
  const S=sunOf(now),du=(D.vh_choreduty||[]).find(x=>x.id===S),inD=du&&(du.who||[]).includes(me),CH=inD?(D.vh_chores||[]).filter(c=>choreDue(c,S)):[];
- for(const t of T.slice(0,8)){const cs=t.checks||[],k=cs.filter(x=>x.d).length,p=Math.round(tProgH(t)*100);TD.push(TI('t',`data-go="chantier|taches|opentask|${esc(JSON.stringify({id:t.id}))}"`,'',esc(t.title),(t.status==='doing'?'En cours':'À faire')+(cs.length?', '+k+' cases sur '+cs.length:t.prog?', '+p+' %':(t.end?', pour le '+fdL(t.end):'')),cs.length||t.prog?`<span class="bar"><i style="width:${p}%"></i></span>`:'')+'</li>')}
+ for(const t of T.slice(0,8)){const cs=t.checks||[],k=cs.filter(x=>x.d).length,p=Math.round(tProgH(t)*100);TD.push(TI('t',`data-go="chantier|taches|opentask|${esc(JSON.stringify({id:t.id}))}"`,'',esc(t.title),(t.status==='doing'?'En cours':'À faire')+(cs.length?', '+k+' cases sur '+cs.length:t.prog?', '+p+' %':(t.end?', pour '+((window.SCEP_VIBE&&SCEP_VIBE.rel(t.end))||'le '+fdL(t.end)):'')),cs.length||t.prog?`<span class="bar"><i style="width:${p}%"></i></span>`:'')+'</li>')}
  if(inD)TD.push(TI('t','data-go="vie|corvees"','',`${S===now?'Aujourd’hui':'Dimanche '+fdL(S)}, tu es de corvée${du.who.length>1?' avec '+esc(du.who.filter(x=>x!==me).map(nm).join(', ')):''}`,CH.length?esc(CH.map(c=>c.name).join(', ')):'Rien à faire cette fois')+'</li>');
  for(const x of OI)TD.push(TI('n','data-go="vie|problemes"','',esc(x.title),'Problème signalé'+(x.where?', '+esc(x.where):''))+'</li>');
  if(TD.length)C.todo=`<section class="card todo" id="hc-todo"><h3 class="lab">À faire pour toi <small>${TD.length}</small></h3><ul class="rows">${TD.slice(0,6).join('')}</ul>${TD.length>6?`<details class="more"><summary>${TD.length-6} autre${TD.length-6>1?'s':''} chose${TD.length-6>1?'s':''}</summary><ul class="rows">${TD.slice(6).join('')}</ul></details>`:''}${MQ.length?'<button class="lnk" data-go="decider|discussions">Toutes les discussions</button>':''}</section>`;
  // solde compact
  if(money){const t=money.t,q=money.q,c=money.c,out=money.st.filter(x=>x.from===money.lot),inn=money.st.filter(x=>x.to===money.lot);
-  C.solde=`<section class="card" id="hc-solde"><p class="lab">Mon solde</p><div class="sl"><p class="big3 ${t<0?'neg':t>0?'pos':''}">${t<0?'Tu dois '+eur(-t):t>0?'On te doit '+eur(t):'Tu es à jour'}</p>${out.length?`<button class="btn sm" data-go="argent|soldes">Rembourser</button>`:''}</div>
+  C.solde=`<section class="card" id="hc-solde"><p class="lab">Mon solde</p><div class="sl"><p class="big3 ${t<0?'neg':t>0?'pos':''}">${t<0?'Tu dois <span data-roll="solde" data-v="'+(-t)+'" data-eur>'+eur(-t)+'</span>':t>0?'On te doit <span data-roll="solde" data-v="'+t+'" data-eur>'+eur(t)+'</span>':'Tu es à jour 👌'}</p>${out.length?`<button class="btn sm" data-go="argent|soldes">Rembourser</button>`:''}</div>
   <details class="sd"><summary>Détail</summary><div class="two"><div class="mini"><small>Quotidien · par personne</small><b class="${q<0?'neg':q>0?'pos':''}">${q<0?'tu dois '+eur(-q):q>0?'on te doit '+eur(q):'à jour'}</b></div><div class="mini"><small>Copro · charges (tantièmes)</small><b class="${c<0?'neg':c>0?'pos':''}">${c<0?'tu dois '+eur(-c):c>0?'on te doit '+eur(c):'à jour'}</b></div></div>
   ${out.length?`<p class="sub">${out.map(x=>'À '+esc(x.toN)+' : '+eur(x.amount)).join(' · ')}. ${out.length===1?'Un seul virement solde le quotidien et les charges d’un coup.':'Virements calculés pour que le groupe en fasse le moins possible.'}</p>`:inn.length?`<p class="sub">À recevoir : ${inn.map(x=>esc(x.fromN)+' '+eur(x.amount)).join(' · ')}</p>`:''}<button class="lnk" data-go="argent|soldes">Voir le détail →</button><p class="sub">Les travaux sont comptés à part (page Travaux).</p></details></section>`}
  // dernière photo
@@ -612,9 +614,10 @@ function renderHome(){if(route.sec==='outils')return renderTools();if(target()?.
  const wa=(D.ch_we||[]).find(w=>w.start<=now&&(w.end||w.start)>=now),wn=wa?null:(D.ch_we||[]).filter(w=>w.start>now&&w.start<=addD(now,7)).sort((a,b)=>a.start.localeCompare(b.start))[0];
  let sub;if(wa){const k=presentOn(now).length+gOnS(now).length;sub=k?`${k} personne${k>1?'s':''} au hameau aujourd’hui.`:'Personne n’a encore dit qu’il était là.'}
  else if(wn){const k=presentOn(wn.start).length+gOnS(wn.start).length;sub=k?`${new Date(wn.start+'T12:00').getDay()===6||new Date(wn.start+'T12:00').getDay()===5?'Ce week-end':'Le '+fdL(wn.start)}, ${k} personne${k>1?'s':''} ${k>1?'montent':'monte'} au hameau.`:`Week-end de chantier le ${fdL(wn.start)}.`}
- else sub=n?`${n} chose${n>1?'s':''} pour toi.`:'Rien ne t’attend, profite !';
- const hello=`<section class="hello"><h2>${wa?'Bon week-end':hr<5||hr>=18?'Bonsoir':'Bonjour'}${first?(wa?', ':' ')+esc(first):''}</h2><p>${esc(sub)}</p></section>`;
- const P=homePrefs();let h='<div class="grid">'+hello+urg;const ord=C.jour?['jour',...P.order.filter(k=>k!=='jour')]:P.order;for(const k of ord)if(!P.hidden.includes(k)&&C[k])h+=C[k];
+ else sub=n?`${n} chose${n>1?'s':''} pour toi.`:['Rien ne t’attend. Va ramasser des châtaignes 🌰','Rien ne t’attend, profite !','Rien à faire pour toi. Le hameau tient tout seul.','Rien ne t’attend. Les loirs dorment tranquilles.'][new Date().getDate()%4];
+ const VB=window.SCEP_VIBE,hx=VB?VB.helloExtra({wa,now}):'',VC=VB?VB.cards({wa,now}):'';
+ const hello=`<section class="hello"><h2>${wa?'Bon week-end':hr<5||hr>=18?'Bonsoir':'Bonjour'}${first?(wa?', ':' ')+esc(first):''}</h2><p>${esc(sub)}</p>${hx}</section>`;
+ const P=homePrefs();let h='<div class="grid">'+hello+urg+VC;const ord=C.jour?['jour',...P.order.filter(k=>k!=='jour')]:P.order;for(const k of ord)if(!P.hidden.includes(k)&&C[k])h+=C[k];
  h+=`<div class="hfoot"><button class="lnk" data-hp="1">Personnaliser l’accueil</button></div></div>`;
  el.innerHTML=instHtml()+h;signPh()}
 function homeCustom(){const P=homePrefs();let o=[...P.order],hid=new Set(P.hidden);
@@ -716,6 +719,7 @@ async function start(){let {data:{session}}=await sb.auth.getSession();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();loadMoney();loadMeteo()}})}
 start();
 </script>
-<script src="/scep-outils.js?v=5"></script>
+<script src="/scep-outils.js?v=6"></script>
+<script src="/scep-vibe.js?v=1"></script>
 </body>
 </html>

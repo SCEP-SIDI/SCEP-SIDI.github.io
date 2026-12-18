@@ -27,6 +27,7 @@ async function pdfToImg(file){if(!window.pdfjsLib){await new Promise((res,rej)=>
 async function upload(file,dir){let b=file;if(file.type==='application/pdf'||/\.pdf$/i.test(file.name||''))b=await pdfToImg(file);else b=await shrink(file);const path=`${dir}/${new Date().getFullYear()}/${crypto.randomUUID()}.jpg`;const {error}=await sb.storage.from('tickets').upload(path,b,{contentType:'image/jpeg'});if(error)throw error;return path}
 const imgSize=p=>new Promise(r=>{signed(p).then(u=>{const i=new Image();i.onload=()=>r([i.naturalWidth,i.naturalHeight]);i.onerror=()=>r([1000,700]);i.src=u})});
 
+OX.upload=(f,dir)=>upload(f,dir);OX.signed=p=>signed(p);
 // =====================================================================  STYLES
 const css=document.createElement('style');css.textContent=`
 .ox{display:grid;gap:12px;max-width:900px;margin:0 auto}
@@ -128,7 +129,7 @@ function renderPlan(){const el=H(),z=PS.zone,vs=pickVer(z),ls=pickLvl(z,PS.ver),
   const rs=(doc.rooms||[]).filter(r=>!r.link),tot=rs.reduce((s,r)=>s+area(r),0);
   if(rs.length)h+=`<p class="sub" style="margin:0">${rs.length} pièce${rs.length>1?'s':''} · ${f1(tot)} m² · ${(doc.rooms||[]).some(r=>r.link)?'touche un bâtiment pour l’ouvrir':'touche une pièce pour sa fiche'}${doc.by?' · dessiné par '+esc(nm(doc.by)):''}</p>`;
   else if((doc.rooms||[]).some(r=>r.link))h+=`<p class="sub" style="margin:0">Touche un appartement pour voir ses pièces.</p>`;
-  if(z!=='site'){const T=(D.ch_tasks||[]).filter(t=>t.zone===z);if(T.length){const pc=Math.round(T.reduce((s,t)=>s+tProgH(t),0)/T.length*100);h+=`<section class="card"><div class="bar2" style="justify-content:space-between"><div><b>Avancement de ${esc(ZNAME(z))}</b><p class="sub" style="margin:0">${T.filter(t=>t.status==='done').length} tâches finies sur ${T.length} · ${pc} %</p></div></div><div class="bar" style="margin-top:8px"><i style="width:${pc}%"></i></div></section>`}}}
+  if(z!=='site'){const T=(D.ch_tasks||[]).filter(t=>t.zone===z);if(T.length){const pc=Math.round(T.reduce((s,t)=>s+tProgH(t),0)/T.length*100);h+=`<section class="card"><div class="bar2" style="justify-content:space-between"><div><b>Avancement de ${esc(ZNAME(z))}</b><p class="sub" style="margin:0">${(k=>k+(k>1?' tâches finies':' tâche finie'))(T.filter(t=>t.status==='done').length)} sur ${T.length} · ${pc} %</p></div></div><div class="bar" style="margin-top:8px"><i style="width:${pc}%"></i></div></section>`}}}
  else h+=`<p class="empty">Pas encore de plan ici.</p>`;
  h+=`<div class="bar2">${doc&&!PS.cmp?`<button class="gh" data-ox="pedit">✏️ Modifier ce plan</button>`:''}<button class="gh" data-ox="pnew">＋ Nouveau plan</button>${doc&&!PS.cmp?`<button class="gh" data-ox="pver">⧉ Nouvelle version</button>`:''}</div></div>`;
  el.innerHTML=h;hydrateBg(el)}
@@ -358,7 +359,7 @@ function stats(p){const t=today(),from=p==='mois'?t.slice(0,8)+'01':p==='annee'?
 function renderChiffres(){const el=H(),s=stats(CH.p),mx=Math.max(1,...s.months.map(m=>m[1]));
  el.innerHTML=`<div class="ox"><div class="seg">${[['mois','Ce mois'],['annee','Cette année'],['tout','Depuis le début']].map(([k,l])=>`<button data-ox="cp:${k}" class="${k===CH.p?'on':''}">${l}</button>`).join('')}</div>
  <section class="card" style="background:var(--acc);color:#fff;border:0"><p class="lab" style="color:rgba(255,255,255,.8)">Avancement du chantier</p><b style="font-size:38px;letter-spacing:-.02em">${s.prog} %</b><div class="bar" style="background:rgba(255,255,255,.25);margin-top:8px"><i style="width:${s.prog}%;background:#fff"></i></div></section>
- <div class="kpis">${[[s.done,'tâches finies'],[s.we,'week-ends de chantier'],[s.vol,'bénévoles venus aider'],[s.logs,'entrées au journal'],[s.photos,'photos du chantier'],[eur(s.trav),'dépensés en travaux'],[s.nights,'nuits passées au hameau'],[s.dec,'décisions prises']].map(([v,l])=>`<div class="kpi"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+ <div class="kpis">${[[s.done,s.done>1?'tâches finies':'tâche finie'],[s.we,s.we>1?'week-ends de chantier':'week-end de chantier'],[s.vol,s.vol>1?'bénévoles venus aider':'bénévole venu aider'],[s.logs,s.logs>1?'entrées au journal':'entrée au journal'],[s.photos,s.photos>1?'photos du chantier':'photo du chantier'],[eur(s.trav),'dépensés en travaux'],[s.nights,s.nights>1?'nuits passées au hameau':'nuit passée au hameau'],[s.dec,s.dec>1?'décisions prises':'décision prise']].map(([v,l])=>`<div class="kpi"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
  <section class="card"><p class="lab">Activité du chantier par mois</p><svg viewBox="0 0 330 110" width="100%">${s.months.map((m,i)=>{const h=Math.round(m[1]/mx*80);return `<rect x="${10+i*54}" y="${88-h}" width="38" height="${h||1}" rx="5" fill="${i===5?'var(--acc)':'#9cc3ad'}"/><text x="${29+i*54}" y="${84-h}" font-size="10" text-anchor="middle" fill="currentColor">${m[1]||''}</text><text x="${29+i*54}" y="104" font-size="10" text-anchor="middle" fill="#6B746E">${esc(m[0])}</text>`}).join('')}</svg><p class="sub" style="margin:0">Tâches finies et entrées du journal.</p></section>
  <button class="btn" data-ox="retro">🎞️ Voir la rétrospective ${CH.p==='mois'?'du mois':CH.p==='annee'?today().slice(0,4):'du chantier'}</button></div>`}
 async function retro(){const s=stats(CH.p),lab=CH.p==='mois'?'Ce mois-ci':CH.p==='annee'?'L’année '+today().slice(0,4):'Depuis le début',t=today(),from=CH.p==='mois'?t.slice(0,8)+'01':CH.p==='annee'?t.slice(0,4)+'-01-01':'0000';
@@ -411,8 +412,21 @@ function ideaForm(x){x=x||{};const s=sheet(`<h2>${x.id?'Modifier l’idée':'Nou
 function ideaStatus(x){const s=sheet(`<h2>Où en est cette idée ?</h2><p class="sub">${esc(x.title)}</p><div class="menu">${Object.entries(ST2).map(([k,v])=>`<button data-ist="${k}">${v[0]}${x.status===k||(!x.status&&k==='new')?' ✓':''}</button>`).join('')}</div>${x.status!=='adopted'?'':`<p class="sub">Une idée adoptée peut être mise à l’ordre du jour de la prochaine réunion.</p>`}`);
  s.onclick=async e=>{const b=e.target.closest('[data-ist]');if(!b)return;await put('ideas',x.id,{...strip(x),status:b.dataset.ist});if(b.dataset.ist!=='new')log('Idées',`L’idée « ${x.title} » est ${ST2[b.dataset.ist][0].replace('✓ ','').toLowerCase()}`,'/la-scep/#decider/idees');closeAll();rer()}}
 
+// =====================================================================  LE HAMEAU QUI CHANGE (photo du mois)
+const MS={play:''};
+function renderMois(){const el=H(),S=(D.mspots||[]).slice().sort((a,b)=>(a.at||0)-(b.at||0)),m=today().slice(0,7);
+ el.innerHTML=`<div class="ox"><p class="sub" style="margin:0">Chaque mois, une photo prise du même endroit et avec le même cadrage. Au bout de quelques mois, on regarde le hameau changer comme dans un film. L’accueil rappelle de prendre la photo au début du mois.</p>
+ ${S.length?S.map(sp=>{const P=(D.monthly||[]).filter(x=>x.spot===sp.id).sort((a,b)=>a.month.localeCompare(b.month)),has=P.some(x=>x.month===m),last=P[P.length-1];
+  return `<section class="card"><div class="bar2" style="justify-content:space-between"><b style="font:600 17px Bitter,Georgia,serif">${esc(sp.name)}</b><span class="sub">${P.length} photo${P.length>1?'s':''}</span></div>
+  ${last?`<div style="position:relative;margin-top:10px;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:var(--soft)"><img data-p="${esc(last.path)}" data-film="${esc(sp.id)}" alt="${esc(sp.name)}" style="width:100%;height:100%;object-fit:cover;display:block"><span data-filmlab="${esc(sp.id)}" style="position:absolute;left:10px;bottom:10px;background:rgba(20,24,26,.7);color:#fff;border-radius:8px;padding:3px 9px;font-size:13px">${esc(mlab(last.month))}</span></div>`:'<p class="sub">Pas encore de photo.</p>'}
+  <div class="bar2" style="margin-top:10px">${P.length>1?`<button class="btn" data-ox="mplay:${esc(sp.id)}">▶ Voir le film</button>`:''}<label class="gh" style="cursor:pointer">${has?'Remplacer la photo de ce mois':'📷 Photo de ce mois'}<input type="file" accept="image/*" capture="environment" data-vbf="${esc(sp.id)}" hidden></label><button class="lnk" data-ox="mdel:${esc(sp.id)}" style="color:var(--warn)">Retirer</button></div></section>`}).join(''):'<p class="empty">Pas encore d’endroit. Choisis-en un ou deux qu’on photographiera chaque mois : la façade, le jardin, une pièce en travaux…</p>'}
+ <button class="btn" data-ox="madd">＋ Un endroit à photographier</button></div>`;hydrate(el)}
+const mlab=m=>{const s=new Date(m+'-15T12:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});return s.charAt(0).toUpperCase()+s.slice(1)};
+async function film(id){const P=(D.monthly||[]).filter(x=>x.spot===id).sort((a,b)=>a.month.localeCompare(b.month));const im=document.querySelector(`[data-film="${CSS.escape(id)}"]`),lab=document.querySelector(`[data-filmlab="${CSS.escape(id)}"]`);if(!im||P.length<2)return;MS.play=id;
+ const U=await Promise.all(P.map(p=>signed(p.path)));U.forEach(u=>{const i=new Image();i.src=u});
+ for(let k=0;k<P.length;k++){if(MS.play!==id)return;im.src=U[k];lab.textContent=mlab(P[k].month);await new Promise(r=>setTimeout(r,900))}MS.play=''}
 // =====================================================================  AIGUILLAGE
-OX.render=view=>{const f={plan:renderPlan,fiches:renderFiches,calcul:renderCalc,fetes:renderFetes,chiffres:renderChiffres,benevoles:renderBenev,idees:renderIdees}[view];if(f)f();else H().innerHTML='<p class="empty">Page introuvable.</p>'};
+OX.render=view=>{const f={plan:renderPlan,fiches:renderFiches,calcul:renderCalc,fetes:renderFetes,chiffres:renderChiffres,benevoles:renderBenev,idees:renderIdees,mois:renderMois}[view];if(f)f();else H().innerHTML='<p class="empty">Page introuvable.</p>'};
 document.addEventListener('change',e=>{const z=e.target.closest('[data-oxz]');if(z){PS.zone=z.value;PS.lvl='';PS.ver='dem';PS.cmp=false;rer()}});
 document.addEventListener('input',e=>{const c=e.target.closest('[data-oxcmp]');if(c){PS.pos=+c.value;const v=c.dataset.vb.split(',').map(Number),x=v[0]+v[2]*PS.pos/100,pv=c.closest('.pv');pv.querySelector('[data-oxclip]')?.setAttribute('x',x);const l=pv.querySelector('[data-oxline]');if(l){l.setAttribute('x1',x);l.setAttribute('x2',x)}}});
 document.addEventListener('click',async e=>{
@@ -452,6 +466,9 @@ document.addEventListener('click',async e=>{
   case 'inew':return ideaForm(null);
   case 'ied':return ideaForm((D.ideas||[]).find(x=>x.id===v));
   case 'ist':{const x=(D.ideas||[]).find(y=>y.id===v);if(x)ideaStatus(x);return}
+  case 'madd':{const n=prompt('Quel endroit ? (par exemple : la façade sud, le jardin, la grange)');if(!n||!n.trim())return;const id=nid();await put('mspots',id,{name:n.trim().slice(0,60),by:me,at:Date.now()});log('Le hameau qui change',`${nm(me)} a ajouté un endroit à photographier chaque mois : ${n.trim()}`,'/la-scep/#ensemble/mois');return rer()}
+  case 'mdel':{const sp=(D.mspots||[]).find(x=>x.id===v);if(!sp||!confirm(`Retirer « ${sp.name} » ? Les photos déjà prises restent enregistrées.`))return;await del('mspots',v);return rer()}
+  case 'mplay':return film(v);
   case 'iv':{const k=v+'|'+me;if((D.ideavote||[]).some(x=>x.id===k))await del('ideavote',k);else await put('ideavote',k,{idea:v,by:me});return rer()}
  }});
 })();
