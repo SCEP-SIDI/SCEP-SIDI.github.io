@@ -146,6 +146,14 @@ if(sh)new MutationObserver(()=>{if(sh.hidden){dS=null;return}setTimeout(()=>{con
 document.addEventListener('input',e=>{if(!dS||!dS.fresh||!sh.contains(e.target))return;const v=flds().map(val);if(v.join('\u0001')===dS.init)return;LS.set(dS.k,{t:Date.now(),v})},true);
 document.addEventListener('submit',e=>{if(sh&&sh.contains(e.target)&&dS){try{localStorage.removeItem(dS.k)}catch(_){}dS.fresh=false}},true);
 
+// ---------------------------------------------------------------- fenêtre ouverte : fond figé, clavier qui ne cache rien
+(function(){const st=document.createElement('style');st.textContent='.sheet{overscroll-behavior:contain}body.vblock #home{overflow:hidden!important}body.vblock{overscroll-behavior:none}';document.head.appendChild(st);
+ const fit=()=>{const s=document.getElementById('sheet');const open=s&&!s.hidden;document.body.classList.toggle('vblock',!!open);if(!open||innerWidth>=900){if(s){s.style.bottom='';s.style.maxHeight=''}return}const vv=window.visualViewport;if(!vv)return;const kb=innerHeight-vv.height-vv.offsetTop;if(kb>100){s.style.bottom=kb+'px';s.style.maxHeight=Math.max(220,vv.height-16)+'px'}else{s.style.bottom='';s.style.maxHeight=''}};
+ const show=()=>{const a=document.activeElement,s=document.getElementById('sheet');if(a&&s&&s.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))try{a.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}};
+ const s0=document.getElementById('sheet');if(s0)new MutationObserver(fit).observe(s0,{attributes:true,attributeFilter:['hidden']});
+ window.visualViewport&&visualViewport.addEventListener('resize',()=>{fit();setTimeout(show,60)});
+ document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('#sheet'))setTimeout(()=>{fit();show()},320)},true)})();
+
 // ---------------------------------------------------------------- 39 · dates comme on parle
 VB.rel=d=>{if(!d)return '';const t=today();if(d===t)return 'aujourd’hui';if(d===addD(t,1))return 'demain';if(d===addD(t,-1))return 'hier';if(d>t&&d<=addD(t,6))return new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long'});return ''};
 })();

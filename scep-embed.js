@@ -100,3 +100,17 @@
  document.addEventListener('input',function(e){var d=e.target.closest&&e.target.closest('dialog');if(!d)return;var s=dState.get(d);if(!s||!s.fresh)return;var v=fields(d).map(val);if(v.join('\u0001')===s.init)return;try{localStorage.setItem(s.key,JSON.stringify({t:Date.now(),v:v}))}catch(_){}},true);
  document.addEventListener('submit',function(e){var d=e.target.closest&&e.target.closest('dialog');if(!d)return;var s=dState.get(d);if(s){try{localStorage.removeItem(s.key)}catch(_){}s.fresh=false}},true);
 })();
+// ---- Fenêtre ouverte : le fond ne bouge plus, et le clavier ne cache plus ce qu'on écrit
+(function(){var R=document.documentElement;if(!R.classList.contains('scep-embed'))return;
+ var st=document.createElement('style');st.textContent='html.scep-lock,html.scep-lock body{overflow:hidden!important;overscroll-behavior:none!important}html.scep-embed dialog{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}html.scep-embed dialog.scep-kb{margin:6px auto auto!important;top:0!important;inset-block-start:0!important}';(document.head||R).appendChild(st);
+ var PV=null,FR=null;try{PV=window.parent.visualViewport;FR=window.frameElement}catch(e){}
+ var sy=0;function lock(on){if(on&&!R.classList.contains('scep-lock')){sy=window.scrollY;R.classList.add('scep-lock')}else if(!on&&R.classList.contains('scep-lock')){R.classList.remove('scep-lock');window.scrollTo(0,sy)}}
+ function fit(){var d=document.querySelector('dialog[open]');lock(!!d);if(!d)return;var avail=innerHeight;try{if(PV&&FR){var top=FR.getBoundingClientRect().top;avail=Math.min(innerHeight,PV.height+PV.offsetTop-top)}else if(window.visualViewport)avail=visualViewport.height}catch(e){}
+  var kb=avail<innerHeight-120;d.classList.toggle('scep-kb',kb);if(kb){d.style.maxHeight=Math.max(200,avail-12)+'px';if(getComputedStyle(d).height===innerHeight+'px'||d.id==='tv')d.style.height=Math.max(200,avail-12)+'px'}else{d.style.maxHeight='';d.style.height=''}}
+ function showFocus(){var a=document.activeElement,d=document.querySelector('dialog[open]');if(a&&d&&d.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){try{a.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){a.scrollIntoView()}}}
+ new MutationObserver(function(){setTimeout(fit,0)}).observe(R,{subtree:true,attributes:true,attributeFilter:['open']});
+ try{(PV||window.visualViewport).addEventListener('resize',function(){fit();setTimeout(showFocus,60)})}catch(e){}
+ addEventListener('resize',function(){fit();setTimeout(showFocus,60)});
+ document.addEventListener('focusin',function(e){if(e.target.closest&&e.target.closest('dialog'))setTimeout(function(){fit();showFocus()},320)},true);
+ document.addEventListener('close',function(){setTimeout(fit,0)},true);
+})();
