@@ -32,6 +32,7 @@ const css=document.createElement('style');css.textContent=`
 .top .title{transition:font-size .2s ease}.top.cmp .title{font-size:17px}.top.cmp{box-shadow:0 2px 10px rgba(0,0,0,.08)}
 .vbdraft{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 12px}.vbdraft span{flex:1;min-width:160px}.vbdraft button{border:0;background:none;color:var(--acc);font:inherit;font-weight:600;padding:6px 4px;min-height:36px;cursor:pointer}
 .num,.big3,[data-roll]{font-variant-numeric:tabular-nums}
+#hc-photo .phb{touch-action:pan-y}#hc-photo img{-webkit-user-drag:none;user-select:none}
 @media(prefers-reduced-motion:reduce){.wall rect.drop,.wall rect.oups,.sheet:not([hidden]),#veil:not([hidden]),#home.on,iframe.on{animation:none}}
 `;document.head.appendChild(css);
 
@@ -41,7 +42,7 @@ VB.night();setInterval(VB.night,300000);
 
 // ---------------------------------------------------------------- 4 · depuis ta dernière visite
 const SK='scep-seen';let seen0=LS.get(SK,0);
-const markSeen=()=>LS.set(SK,Date.now());
+const markSeen=()=>LS.set(SK,Date.now());VB.seen=()=>seen0;
 setTimeout(markSeen,15000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)markSeen();else{const v=LS.get(SK,0);if(Date.now()-v>3*3600e3){seen0=v;rer();setTimeout(markSeen,15000)}}});
 function since(){if(!seen0||Date.now()-seen0<3*3600e3||!me)return '';const B=[];
@@ -83,13 +84,18 @@ const ym=()=>today().slice(0,7);
 function moisCard(){const S=(D.mspots||[]);if(!S.length||+today().slice(8)>12)return '';const m=ym();if(LS.get('scep-mois',null)===m)return '';const sp=S.find(s=>!(D.monthly||[]).some(x=>x.id===s.id+'~'+m));if(!sp)return '';
  const prev=(D.monthly||[]).filter(x=>x.spot===sp.id&&x.month<m).sort((a,b)=>b.month.localeCompare(a.month))[0];
  return `<section class="card vbcard" id="hc-mois"><p class="lab">📷 La photo du mois : ${esc(sp.name)}</p><div class="pm">${prev?`<img data-vbp="${esc(prev.path)}" alt="La photo du mois dernier">`:''}<p style="margin:0">${prev?'Prends-la du même endroit que le mois dernier, avec le même cadrage.':'La première ! Choisis bien ton point de vue : on le reprendra chaque mois.'}</p></div><div class="row" style="margin-top:10px"><label class="btn sm" style="cursor:pointer">Prendre la photo<input type="file" accept="image/*" capture="environment" data-vbf="${esc(sp.id)}" hidden></label><button class="lnk" data-vb="mx">Plus tard</button></div></section>`}
-VB.cards=({now})=>{if(!me)return '';let h='';try{h+=bilan(now)+dimq(now)+moisCard()}catch(x){console.error(x)}return h};
+function soir(now){const h=hr(),day=h>=19?now:h<11?addD(now,-1):null;if(!day)return '';if(!(D.ch_we||[]).some(w=>w.start<=day&&(w.end||w.start)>=day))return '';let here=false;try{here=presentOn(day).includes(me)}catch(_){}if(!here)return '';if(LS.get('scep-soir',null)===day)return '';
+ const A=(D.ch_log||[]).filter(l=>l.q==='soir'&&l.date===day);if(A.some(l=>l.by===me))return '';
+ return `<section class="card vbcard" id="hc-soir"><p class="lab">📓 Qu’est-ce qui a avancé ${day===now?'aujourd’hui':'hier'} ?</p><p class="sub" style="margin:0">Quelques mots pour le journal du chantier${A.length?` : ${A.length} déjà, de ${esc(A.map(l=>first(l.by)).join(', '))}`:''}.</p>${A.length?`<ul class="sub" style="margin:6px 0 0;padding-left:18px">${A.slice(-3).map(l=>`<li>${esc(first(l.by))} : ${esc((l.text||'').slice(0,90))}</li>`).join('')}</ul>`:''}<textarea rows="2" maxlength="500" data-vbs placeholder="Les plaques côté chambre sont posées, reste les bandes."></textarea><div class="row"><select data-vbz style="font:15px inherit;font-family:inherit;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink)"><option value="">Où ? (facultatif)</option>${Object.entries(ZN).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('')}</select><button class="btn sm" data-vb="so" data-v="${esc(day)}">Ajouter au journal</button><button class="lnk" data-vb="sox" data-v="${esc(day)}">Pas ce soir</button></div></section>`}
+VB.cards=({now})=>{if(!me)return '';let h='';try{h+=soir(now)+bilan(now)+dimq(now)+moisCard()}catch(x){console.error(x)}return h};
 
 // ---------------------------------------------------------------- actions des cartes
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-vb]');if(!b)return;const a=b.dataset.vb,v=b.dataset.v;
  if(a==='bx'){LS.set('scep-bilan',v);return rer()}
  if(a==='dqx'){LS.set('scep-dimq',v);return rer()}
  if(a==='mx'){LS.set('scep-mois',ym());return rer()}
+ if(a==='sox'){LS.set('scep-soir',v);return rer()}
+ if(a==='so'){const sec=b.closest('section'),t=sec.querySelector('[data-vbs]').value.trim(),z=sec.querySelector('[data-vbz]').value;if(!t)return toast('Écris quelques mots d’abord');b.disabled=true;try{await put('ch_log',Date.now().toString(36)+Math.random().toString(36).slice(2,6),{date:v,who:[me],zone:z,task:'',text:t,photos:[],createdAt:Date.now(),by:me,q:'soir'});try{window.HameauNews?.log({group:'Journal',text:`${nm(me)} : ${t.slice(0,90)}`,url:'/chantier-hameau/#journal'})}catch(_){}toast('Ajouté au journal du chantier 📓');rer()}catch(_){b.disabled=false}}
  if(a==='dq'){const t=b.closest('section').querySelector('[data-vbt]').value.trim();if(!t)return toast('Écris une phrase d’abord');b.disabled=true;try{await put('vh_book',Date.now().toString(36)+Math.random().toString(36).slice(2,6),{name:nm(me),text:t,by:me,member:true,q:'wk',at:Date.now()});LS.set('scep-dimq',v);toast('Ajouté au livre d’or 📖');rer()}catch(_){b.disabled=false}}});
 document.addEventListener('change',async e=>{const f=e.target.closest('[data-vbf]');if(!f||!f.files?.[0])return;const sp=f.dataset.vbf,m=ym();toast('Envoi de la photo…');try{const path=await SCEP_OUT.upload(f.files[0],'mois');await put('monthly',sp+'~'+m,{spot:sp,month:m,path,by:me,at:Date.now()});toast('Photo du mois enregistrée 📷');rer()}catch(x){toast('Envoi impossible : '+(x.message||x))}});
 
@@ -104,6 +110,14 @@ addEventListener('click',e=>{const w=e.target.closest&&e.target.closest('.wall .
  if(taps>=7){taps=0;const fs=[...w.querySelectorAll('rect.wf')];const r=fs[Math.floor(Math.random()*fs.length)];if(r){r.classList.remove('oups');void r.getBBox();r.classList.add('oups');setTimeout(()=>r.classList.remove('oups'),3500)}buzz(30);const ppl=(typeof mems==='function'?mems():[]).filter(m=>m.id!==me);const p=ppl[Math.floor(Math.random()*ppl.length)];toast(p?`Oups, c’est ${first(p.id)} qui l’a posée 😅`:'Oups, une pierre de travers 😅');return}
  tapT=setTimeout(()=>{const n=taps;taps=0;if(n<3)go('chantier','taches')},360)},true);
 
+// ---------------------------------------------------------------- 58 · glisser la photo de l'accueil
+let PH=null,phI=0,phS=null;
+function phList(){const o=[];for(const l of (D.ch_log||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||ms(b.createdAt)-ms(a.createdAt)))for(const p of (l.photos||[]).slice().reverse()){const pa=p?.p||p;if(pa&&typeof pa==='string')o.push({p:pa,d:l.date,t:l.text||l.title||'',z:l.zone})}return o}
+async function phShow(card,i){PH=PH||phList();if(!PH.length)return;phI=Math.max(0,Math.min(PH.length-1,i));const x=PH[phI],im=card.querySelector('#hph'),lb=card.querySelector('.phl');const u=await SCEP_OUT.signed(x.p);if(u&&im){im.style.opacity='.35';im.onload=()=>{im.style.transition='opacity .2s';im.style.opacity='1'};im.src=u}
+ if(lb)lb.innerHTML=`<b>${esc((x.t||'Photo du chantier').slice(0,90))}</b>${x.d?esc(fdL(x.d,{weekday:'long',day:'numeric',month:'long'})):''}${x.z&&ZN[x.z]?', '+esc(ZN[x.z]):''}`;let c=card.querySelector('.phn');if(!c){c=document.createElement('span');c.className='phn';c.style.cssText='position:absolute;top:10px;right:10px;background:rgba(20,24,26,.6);color:#fff;border-radius:999px;padding:3px 9px;font-size:12.5px';card.querySelector('.phb').appendChild(c)}c.textContent=`${phI+1} / ${PH.length}`}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#hc-photo .phb');if(!b)return;phS={x:e.clientX,y:e.clientY,b}},true);
+document.addEventListener('pointerup',e=>{if(!phS)return;const s0=phS;phS=null;const dx=e.clientX-s0.x,dy=e.clientY-s0.y;if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.3)return;const card=s0.b.closest('#hc-photo');if(!card.dataset.ph){card.dataset.ph=1;PH=phList();phI=0}const sup=ev=>{ev.preventDefault();ev.stopImmediatePropagation();removeEventListener('click',sup,true)};addEventListener('click',sup,true);setTimeout(()=>removeEventListener('click',sup,true),400);phShow(card,phI+(dx<0?1:-1));buzz(6)},true);
+document.addEventListener('touchmove',e=>{if(phS&&Math.abs(e.touches[0].clientX-phS.x)>Math.abs(e.touches[0].clientY-phS.y))e.preventDefault()},{passive:false});
 // ---------------------------------------------------------------- 35 · tirer une fenêtre vers le bas pour la fermer
 let dg=null;
 document.addEventListener('pointerdown',e=>{const s=e.target.closest&&e.target.closest('#sheet');if(!s||innerWidth>=900)return;const top=s.getBoundingClientRect().top;if(e.clientY-top>64||s.scrollTop>0||e.target.closest('input,textarea,select,button,a'))return;dg={s,y:e.clientY,dy:0}},true);
