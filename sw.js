@@ -2,6 +2,13 @@
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 const CACHE='hameau-v2';
+// Photos du chantier : chaque photo est téléchargée une seule fois par téléphone, puis servie depuis le cache
+// (les liens signés changent à chaque affichage, donc on range la photo sous son chemin, sans le jeton).
+const PHOTOS='scep-photos-v1';
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;let u;try{u=new URL(r.url)}catch(_){return}
+ if(!/\.supabase\.co$/.test(u.host)||!/^\/storage\/v1\/object\/(sign|public|authenticated)\//.test(u.pathname))return;
+ const key=u.origin+u.pathname.replace('/object/sign/','/object/x/').replace('/object/public/','/object/x/').replace('/object/authenticated/','/object/x/');
+ e.respondWith(caches.open(PHOTOS).then(async c=>{const m=await c.match(key);if(m)return m;const res=await fetch(r.url,{mode:'cors',credentials:'omit'}).catch(()=>fetch(r));if(res&&res.ok&&res.type!=='opaque'){try{await c.put(key,res.clone())}catch(_){}}return res}))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
  const same=u.origin===self.location.origin,lib=['cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'].includes(u.host);
  if(!same&&!lib)return;
