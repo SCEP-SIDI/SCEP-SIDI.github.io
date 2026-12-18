@@ -221,7 +221,7 @@ const SECTIONS=[
  {id:'accueil',label:'Accueil',title:'Pour moi',subs:[]},
  {id:'venir',label:'Je viens',title:'Quand je viens',subs:[['presences','Qui vient','vie','calendrier'],['repas','Repas et courses','vie','repas'],['corvees','Corvées','vie','corvees']]},
  {id:'chantier',label:'Chantier',subs:[['taches','Tâches','chantier','taches'],['planning','Planning','chantier','planning',[['planning','Planning'],['weekends','Week-ends']]],['photos','Photos et journal','chantier','photos',[['photos','Photos'],['journal','Journal']]],['materiel','Matériel','chantier','materiel']]},
- {id:'argent',label:'Argent',subs:[['depenses','Dépenses','comptes','depenses',[['depenses','Tout'],['quotidien','Quotidien'],['travaux','Travaux'],['charges','Charges']]],['soldes','Soldes','comptes','bilan']]},
+ {id:'argent',label:'Argent',subs:[['soldes','Solde','comptes','bilan'],['depenses','Dépenses','comptes','depenses',[['depenses','Tout'],['quotidien','Quotidien'],['travaux','Travaux'],['charges','Charges']]]]},
  {id:'outils',label:'Plus',title:'Plus d’outils',subs:[]},
  {id:'decider',label:'Décider',hidden:1,subs:[['discussions','Discussions','scep','discussions'],['sondages','Sondages','vie','sondages'],['reunions','Réunions','chantier','reunions'],['votes','Votes','comptes','votes'],['decisions','Décisions','vie','decisions'],['idees','Boîte à idées','scep','idees']]},
  {id:'vie',label:'Au hameau',hidden:1,subs:[['problemes','Problèmes','vie','problemes'],['autres','Autres','vie','trajets',[['trajets','Covoiturage'],['documents','Documents'],['histoire','Histoire'],['livre','Livre d’or'],['accueil','Fiche invités']]]]},
@@ -315,7 +315,7 @@ const stateCb={};let sid=0;
 function askState(){return new Promise(res=>{const id=++sid;stateCb[id]=res;send('comptes',{type:'state',id});setTimeout(()=>{if(stateCb[id]){delete stateCb[id];res(null)}},6000)})}
 
 document.addEventListener('click',e=>{const wk=e.target.closest('[data-wk]');if(wk){weAct(wk.dataset.wk,wk);return}const qa=e.target.closest('[data-act]');if(qa){quickAct(qa.dataset.act,qa);return}
- const n=e.target.closest('[data-sec]');if(n){const s=n.dataset.sec;go(s,s===route.sec?'':lastSub[s]||'');return}
+ const n=e.target.closest('[data-sec]');if(n){const s=n.dataset.sec;if(s==='argent'&&route.sec!=='argent'){delete lastSub.argent;go('argent','soldes');return}go(s,s===route.sec?'':lastSub[s]||'');return}
  const c=e.target.closest('[data-sub]');if(c){go(route.sec,c.dataset.sub);return}
  const sg=e.target.closest('[data-seg]');if(sg){const t=target();segView[segKey()]=sg.dataset.seg;drawNav();if(t)send(t[2],{type:'go',view:sg.dataset.seg});return}
  const g=e.target.closest('[data-go]');if(g){const [a,b,w,opt]=g.dataset.go.split('|');go(a,b);if(w){const t=subEntry(a,b);if(t)send(t[2],{type:'add',what:w,opt:opt?JSON.parse(opt):{}})}}});
