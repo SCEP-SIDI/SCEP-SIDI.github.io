@@ -295,7 +295,7 @@ function apply(){if(location.hash.startsWith('#fil~')){const [,c0,i0]=location.h
  for(const k in frames)frames[k].classList.toggle('on',!!t&&t[2]===k);
  if(!t||nat){$('#loading').classList.remove('on');renderHome();return}
  const f=frame(t[2]);send(t[2],{type:'go',view:t[4]?(segView[segKey()]||t[3]):t[3]});$('#loading').classList.toggle('on',!ready[t[2]])}
-function frame(app){if(frames[app])return frames[app];const f=document.createElement('iframe');f.title=app;f.src=APPS[app]+'?scep='+SV+(target()?.[2]===app?'#'+target()[3]:'');if(target()?.[2]===app)f.classList.add('on');
+function frame(app){if(frames[app])return frames[app];const f=document.createElement('iframe');f.title=app;f.allow='camera';f.src=APPS[app]+'?scep='+SV+(target()?.[2]===app?'#'+target()[3]:'');if(target()?.[2]===app)f.classList.add('on');
  f.addEventListener('load',()=>{setTimeout(()=>{ready[app]=true;flush(app);send(app,{type:'tcounts',m:tcMap()});if(target()?.[2]===app)$('#loading').classList.remove('on')},500)});
  $('#stage').appendChild(f);frames[app]=f;return f}
 function send(app,msg){if(!ready[app]){(pending[app]??=[]).push(msg);frame(app);return}msg.scep=1;try{frames[app].contentWindow.postMessage(msg,location.origin)}catch(_){}}
