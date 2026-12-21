@@ -163,9 +163,9 @@ window.SCEP_ILL=[
 })();
 
 (function(){if(window.parent===window)return;var P;try{P=window.parent;void P.document}catch(e){return}
- document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-pid]');if(!a||!P.SCEP_PROFILE)return;e.preventDefault();e.stopPropagation();P.SCEP_PROFILE(a.getAttribute('data-pid'))},true);
+ (function(){var t=null,x0=0,y0=0,fired=0;function stop(){if(t){clearTimeout(t);t=null}}document.addEventListener('pointerdown',function(e){var a=e.target.closest&&e.target.closest('[data-pid]');stop();fired=0;if(!a||!P.SCEP_PROFILE)return;x0=e.clientX;y0=e.clientY;t=setTimeout(function(){t=null;fired=Date.now();try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}P.SCEP_PROFILE(a.getAttribute('data-pid'));},520)},true);document.addEventListener('pointermove',function(e){if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)stop()},true);['pointerup','pointercancel','scroll'].forEach(function(n){document.addEventListener(n,stop,true)});document.addEventListener('click',function(e){if(fired&&Date.now()-fired<1500){fired=0;e.preventDefault();e.stopPropagation()}},true);document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('[data-pid]'))e.preventDefault()},true)})();
  try{P.SCEP_AVCSS&&P.SCEP_AVCSS(document)}catch(e){}
- var st=document.createElement('style');st.textContent='[data-pid]{cursor:pointer}';(document.head||document.documentElement).appendChild(st)})();
+ var st=document.createElement('style');st.textContent='[data-pid]{cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}';(document.head||document.documentElement).appendChild(st)})();
 
 // ---- icônes au trait à la place des emojis dans les boutons
 (function(){
