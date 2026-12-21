@@ -16,14 +16,14 @@
  st.textContent='html.scep-embed body>header{display:none!important}html.scep-embed #fab{display:none!important}'+
  'html.scep-embed main.wrap,html.scep-embed #view{padding-top:12px;padding-bottom:120px}'+
  'html.scep-embed{--bg:light-dark(#F8F8F5,#242A2C);--page:light-dark(#ECEDE8,#1B2022);--ink:light-dark(#23292B,#ECEDE8);--mute:light-dark(#5E676A,#9AA3A5);--line:light-dark(#D6D8D1,#343C3E);--soft:light-dark(#E8EAE4,#2B3234);--acc:light-dark(#6B3D22,#C98A5A);--acc-ink:light-dark(#ffffff,#1B2022);--slate:light-dark(#6B3D22,#2B3234);--ok:light-dark(#4D6B33,#8FB06C);--pos:light-dark(#4D6B33,#8FB06C);--doing:light-dark(#A87508,#E3B54A);--neg:light-dark(#A9452B,#E07F62);--moss:light-dark(#4D6B33,#8FB06C);--broom:light-dark(#D9A430,#E3B54A);--stone2:light-dark(#B3B5AC,#4A5355)}'+
- 'html.scep-embed body{background:var(--page);font-family:"Fira Sans",system-ui,sans-serif}html.scep-embed h1,html.scep-embed h2,html.scep-embed h3,html.scep-embed .big{font-family:Bitter,Georgia,serif!important;font-weight:600;letter-spacing:-.01em}html.scep-embed .big{font-weight:700}html.scep-embed .ug,html.scep-embed .tvs>b{text-transform:none!important;letter-spacing:0!important}'+
+ 'html.scep-embed body{background:var(--page);font-family:"DM Sans",system-ui,sans-serif}html.scep-embed h1,html.scep-embed h2,html.scep-embed h3,html.scep-embed .big{font-family:Fraunces,Georgia,serif!important;font-weight:600;letter-spacing:-.01em}html.scep-embed .big{font-weight:700}html.scep-embed .ug,html.scep-embed .tvs>b{text-transform:none!important;letter-spacing:0!important}'+
  'html.scep-embed #status{margin-top:8px}html.scep-embed [hidden]{display:none!important}html.scep-embed #hOff{display:none!important}'+
  'html.scep-embed .scep-ea{margin:4px 0 8px}html.scep-embed .scep-intro{display:none}html.scep-embed .scep-io .scep-intro{display:block}html.scep-embed .scep-i{display:inline-flex;align-items:center;justify-content:center;margin-left:8px;width:26px;height:26px;border-radius:13px;border:1.5px solid var(--mute,#5b6870);background:none;color:var(--mute,#5b6870);font:italic 700 14px/1 Georgia,serif;vertical-align:middle;cursor:pointer;padding:0}html.scep-embed .scep-io .scep-i{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}'+
  'html.scep-embed #view>section,html.scep-embed main>section{padding:20px 0}html.scep-embed .sh>.pri,html.scep-embed .sh .act>.pri{min-height:40px;padding:8px 14px}'+
  'html.scep-embed .scep-xw{position:sticky;top:0;height:0;z-index:30}html.scep-embed .scep-x{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:20px;border:1px solid var(--line,#e1e6e9);background:var(--bg,#fff);color:var(--ink,#1b2226);font:400 26px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.12)}html.scep-embed dialog[open]>*:not(.scep-xw) h3:first-child,html.scep-embed dialog[open] form>h3:first-of-type,html.scep-embed dialog[open] .pad>h3:first-child{padding-right:44px}'+
  '@media(min-width:960px){html.scep-embed dialog[open]{position:fixed;inset:0 0 0 auto;margin:0;height:100vh;max-height:100vh;width:min(560px,50vw);max-width:none;border-radius:0;border:0;border-left:1px solid var(--line);box-shadow:-12px 0 40px rgba(0,0,0,.18)}html.scep-embed dialog::backdrop{background:rgba(0,0,0,.08)}html.scep-embed:has(dialog[open]) main.wrap{margin-left:16px;margin-right:auto;max-width:calc(100vw - min(560px,50vw) - 32px)}}';
  (document.head||root).appendChild(st);
- var fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700&family=Fira+Sans:wght@400;500;600&display=swap';(document.head||root).appendChild(fl);
+ var fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap';(document.head||root).appendChild(fl);
  function post(m){m.scep=1;m.app=app;try{parent.postMessage(m,location.origin)}catch(e){}}
  var TC={};function deco(){var l=document.querySelectorAll('[data-thread]');for(var i=0;i<l.length;i++){var b=l[i],k=b.getAttribute('data-thread').split('|').slice(0,2).join('~'),n=TC[k]||0,t='💬 '+(n?n+' message'+(n>1?'s':''):'Discussion');if(b.textContent!==t)b.textContent=t}}
  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-thread]');if(!b)return;e.preventDefault();e.stopPropagation();var p=b.getAttribute('data-thread').split('|');post({type:'thread',c:p[0],id:p[1]})},true);
@@ -176,4 +176,20 @@ window.SCEP_ILL=[
  var fix=function(root){(root||document).querySelectorAll('button,label.ghost,label.btn,label.gh,a.btn,a.ghost,.pala button').forEach(function(b){var t=b.firstChild;while(t&&t.nodeType===1&&((t.tagName==='SPAN'&&!t.textContent.trim())||t.classList&&t.classList.contains('eicw')))t=t.nextSibling;if(!t||t.nodeType!==3)return;var m=t.nodeValue.match(RX);if(!m)return;var old=b.querySelector(':scope>.eicw');if(old)old.remove();b.dataset.eic='1';t.nodeValue=t.nodeValue.slice(m[0].length);var w=document.createElement('span');w.className='eicw';w.innerHTML=svg(M[m[2]]);b.insertBefore(w,t)})};
  var st=document.createElement('style');st.textContent='.eicw{display:inline-flex;vertical-align:-3px;margin-right:6px}.eicw:only-child{margin-right:0}';(document.head||document.documentElement).appendChild(st);
  var q=0;new MutationObserver(function(){if(q)return;q=1;requestAnimationFrame(function(){q=0;fix()})}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});setTimeout(fix,200);
+})();
+// ===== Schiste & genêt : couleurs, typo et sensation dans les pages
+(function(){
+ var st=document.createElement('style');st.textContent=
+ ':root{--bg:light-dark(#FFFFFF,#1A221E);--card:var(--bg);--page:light-dark(#EEF0EA,#101513);--ink:light-dark(#18201C,#EEF0EA);--mute:light-dark(#5C6660,#9AA49E);--line:light-dark(#DCE0D8,#26302B);--soft:light-dark(#E9ECE5,#222B27);--acc:light-dark(#234A37,#F2C230);--acc-ink:light-dark(#FFFFFF,#18201C);--slate:light-dark(#234A37,#222B27);--ok:light-dark(#2E6A4A,#7FB08F);--pos:light-dark(#2E6A4A,#7FB08F);--doing:light-dark(#B58A0E,#F2C230);--neg:light-dark(#C2472A,#E4785E);--moss:light-dark(#234A37,#7FB08F);--broom:#F2C230;--stone2:light-dark(#C3C8BF,#3A4540)}'+
+ 'body{font-family:"DM Sans",system-ui,sans-serif!important;-webkit-font-smoothing:antialiased}'+
+ 'h1,h2,h3,.lab{font-family:Fraunces,Georgia,serif;letter-spacing:-.015em}'+
+ 'h2{font-weight:600}'+
+ 'button,.pri,.ghost,label.ghost,.chip,.fc{-webkit-tap-highlight-color:transparent}'+
+ 'button:not(:disabled),.pri,.ghost{transition:transform .22s cubic-bezier(.2,1.5,.4,1),background-color .2s,color .2s,box-shadow .2s,border-color .2s}'+
+ 'button:not(:disabled):active,label.ghost:active{transform:scale(.96)}'+
+ '.pri{border-radius:14px}.ghost{border-radius:12px}'+
+ 'dialog[open]{animation:dlgin .42s cubic-bezier(.2,1.12,.35,1)}@keyframes dlgin{from{opacity:0;transform:translateY(24px) scale(.97)}}'+
+ 'dialog::backdrop{background:rgba(10,14,12,.5);animation:bdin .25s ease-out}@keyframes bdin{from{opacity:0}}'+
+ '@media (prefers-reduced-motion:reduce){dialog[open],dialog::backdrop{animation:none}button:active{transform:none!important}}';
+ (document.head||document.documentElement).appendChild(st);
 })();
