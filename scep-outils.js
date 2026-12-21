@@ -36,27 +36,27 @@ const css=document.createElement('style');css.textContent=`
 .ox .caps{display:grid;gap:8px}.ox .cap{display:flex;gap:12px;align-items:center;background:var(--card);border:1px dashed var(--stone2,var(--line));border-radius:14px;padding:12px}.ox .cap .env{font-size:28px;filter:saturate(.7)}.ox .cap div{flex:1;display:grid}.ox .cap small{color:var(--mute);font-size:13px}
 .ox .capo .capt{font:400 16px/1.5 Bitter,Georgia,serif;margin:8px 0}
 .ox .enqt{margin:2px 0 0;font:600 19px/1.25 Bitter,Georgia,serif}.ox .enq.fnd{opacity:.85}.ox .enqf{margin:8px 0 0;font-weight:600;color:var(--ok,#3E7A52)}
-.ox .sus{display:flex;flex-wrap:wrap;gap:8px}.ox .sus>button,.ox .sus>label{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;padding:8px 6px;border:1px solid var(--line);background:var(--card);border-radius:14px;font:500 13px inherit;font-family:inherit;color:var(--ink);cursor:pointer}.ox .sus>button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}.ox .sus b{font-weight:400;font-size:12px;min-height:14px}.ox .sus i{display:block;font-style:normal;color:var(--warn);font-size:11px}.ox .sus .add{justify-content:center;color:var(--mute)}.ox .sus.pick label input{position:absolute;opacity:0}.ox .sus.pick label:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
-.sus.pick{display:flex;flex-wrap:wrap;gap:8px}.sus.pick>button,.sus.pick>label{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;padding:8px 6px;border:1px solid var(--line);background:var(--card);border-radius:14px;font:500 13px inherit;font-family:inherit;color:var(--ink);cursor:pointer;position:relative}.sus.pick label input{position:absolute;opacity:0}.sus.pick label:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.ox .sus{display:flex;flex-wrap:wrap;gap:8px}.ox .sus>button,.ox .sus>label{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;padding:8px 6px;border:1px solid var(--line);background:var(--card);border-radius:14px;font-weight:500;font-size:13px;font-family:inherit;color:var(--ink);cursor:pointer}.ox .sus>button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}.ox .sus b{font-weight:400;font-size:12px;min-height:14px}.ox .sus i{display:block;font-style:normal;color:var(--warn);font-size:11px}.ox .sus .add{justify-content:center;color:var(--mute)}.ox .sus.pick label input{position:absolute;opacity:0}.ox .sus.pick label:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.sus.pick{display:flex;flex-wrap:wrap;gap:8px}.sus.pick>button,.sus.pick>label{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;padding:8px 6px;border:1px solid var(--line);background:var(--card);border-radius:14px;font-weight:500;font-size:13px;font-family:inherit;color:var(--ink);cursor:pointer;position:relative}.sus.pick label input{position:absolute;opacity:0}.sus.pick label:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
 .ox .clues{margin:10px 0 0;padding-left:18px;font-size:14px}.ox .clues li{margin:2px 0}
 .ox .dia p{margin:0 0 4px;font:italic 400 16px/1.45 Bitter,Georgia,serif}
 .ox .alb{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.ox .alb figure{margin:0}.ox .alb img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block;background:var(--soft)}.ox .alb figcaption{font-size:12.5px;color:var(--mute);margin-top:3px}
 
 .ox .bar2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ox .seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
-.ox .seg button{flex:1;min-width:max-content;border:0;background:none;padding:8px 10px;border-radius:9px;font:600 14px inherit;font-family:inherit;color:var(--mute);cursor:pointer}
+.ox .seg button{flex:1;min-width:max-content;border:0;background:none;padding:8px 10px;border-radius:9px;font-weight:600;font-size:14px;font-family:inherit;color:var(--mute);cursor:pointer}
 .ox .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.ox .chs{display:flex;gap:6px;flex-wrap:wrap}.ox .chs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13.5px inherit;font-family:inherit;cursor:pointer}.ox .chs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ox .chs{display:flex;gap:6px;flex-wrap:wrap}.ox .chs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-weight:600;font-size:13.5px;font-family:inherit;cursor:pointer}.ox .chs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ox .pv{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px;overflow:hidden;touch-action:manipulation}
 .ox .pv svg{display:block;width:100%;height:auto;max-height:62vh}
 .ox .leg{display:flex;gap:6px;flex-wrap:wrap}.ox .leg span{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:var(--card);display:inline-flex;gap:5px;align-items:center}.ox .leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
-.ox .gh{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;font:600 14.5px inherit;font-family:inherit;cursor:pointer}
+.ox .gh{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;font-weight:600;font-size:14.5px;font-family:inherit;cursor:pointer}
 .ox .li{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;width:100%;font:inherit;color:var(--ink);cursor:pointer}
 .ox .li .ic{width:46px;height:46px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:23px;flex:none}
 .ox .li b{font-size:15px}.ox .li small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
 .ox .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.ox .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}.ox .kpi b{display:block;font-size:26px;letter-spacing:-.02em}.ox .kpi small{color:var(--mute);font-size:12.5px}
 .ox .tg{display:inline-block;font-size:12px;background:var(--soft);border-radius:999px;padding:2px 8px;margin:3px 3px 0 0}
-.ox .vote{flex:none;width:54px;border:1px solid var(--line);border-radius:12px;text-align:center;padding:6px 0;font:800 15px inherit;font-family:inherit;background:var(--card);color:var(--ink);cursor:pointer}.ox .vote.on{background:color-mix(in srgb,var(--acc) 16%,var(--card));border-color:var(--acc)}.ox .vote span{display:block;font-size:17px}
+.ox .vote{flex:none;width:54px;border:1px solid var(--line);border-radius:12px;text-align:center;padding:6px 0;font-weight:800;font-size:15px;font-family:inherit;background:var(--card);color:var(--ink);cursor:pointer}.ox .vote.on{background:color-mix(in srgb,var(--acc) 16%,var(--card));border-color:var(--acc)}.ox .vote span{display:block;font-size:17px}
 .ox .pill{display:inline-block;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;background:var(--soft)}
 .ox .dt{width:52px;text-align:center;flex:none;border-radius:12px;background:color-mix(in srgb,var(--acc) 14%,var(--card));padding:6px 0;line-height:1.15}.ox .dt b{display:block;font-size:20px}.ox .dt small{font-size:11px;font-weight:700;text-transform:uppercase}
 .ox ol.st{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:10px}.ox ol.st li{display:grid;grid-template-columns:30px 1fr;gap:8px;line-height:1.45}.ox ol.st li::before{counter-increment:s;content:counter(s);width:26px;height:26px;border-radius:13px;background:var(--acc);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}
@@ -70,7 +70,7 @@ const css=document.createElement('style');css.textContent=`
 #oxEd{position:fixed;inset:0;z-index:2000;background:var(--bg);display:flex;flex-direction:column}
 #oxEd .eh{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);padding-top:max(10px,env(safe-area-inset-top))}
 #oxEd .eh b{flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#oxEd .eh button,#oxEd .tb button,#oxEd .ep button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 10px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+#oxEd .eh button,#oxEd .tb button,#oxEd .ep button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 10px;font-weight:600;font-size:14px;font-family:inherit;cursor:pointer}
 #oxEd .eh .ok{background:var(--acc);color:#fff;border-color:var(--acc)}
 #oxEd .tb{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);overflow-x:auto}
 #oxEd .tb button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;min-width:56px;flex:none}#oxEd .tb button i{font-style:normal;font-size:19px}
@@ -451,7 +451,7 @@ const monday=d=>{const x=new Date(d+'T12:00'),k=(x.getDay()+6)%7;return addD(d,-
 const ms2=t=>!t?0:typeof t==='number'?t:(Date.parse(t)||0);
 const dayName=d=>{const s=new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long'});return s.charAt(0).toUpperCase()+s.slice(1)};
 const fstn=id=>(nm(id)||'').split(/[ &]/)[0];
-const avb=id=>{const a=pav(id);return `<span class="av" style="--c:${pcol(id)}">${esc(a||(nm(id)||'?').replace(/[^\p{L}]/gu,'').slice(0,2).toUpperCase())}</span>`};
+const avb=id=>{const a=pav(id);return `<span class="av" data-pid="${esc(id)}" style="--c:${pcol(id)}">${esc(a||(nm(id)||'?').replace(/[^\p{L}]/gu,'').slice(0,2).toUpperCase())}</span>`};
 const cut=(t,n)=>{t=String(t||'').trim();return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,'')+'…':t};
 function bdWeek(w0){const w1=addD(w0,6),inW=d=>d&&d>=w0&&d<=w1,t0=Date.parse(w0+'T00:00'),t1=Date.parse(w1+'T23:59');
  const logs=(D.ch_log||[]).filter(l=>inW(l.date)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||ms2(a.createdAt)-ms2(b.createdAt));

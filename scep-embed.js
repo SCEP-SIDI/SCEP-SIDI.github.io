@@ -122,10 +122,47 @@
   'dialog form>.btns:last-child,dialog form>.foot:last-child{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:3}';
  (document.head||R).appendChild(st);
  // 1 · le bouton + se fait petit quand on descend
- var ly=0;addEventListener('scroll',function(){var y=scrollY;if(Math.abs(y-ly)<12)return;try{P.SCEP_FAB&&P.SCEP_FAB(y>ly&&y>80)}catch(e){}ly=y},{passive:true});
+ var ly=0,sr=0;addEventListener('scroll',function(){if(!sr){sr=1;requestAnimationFrame(function(){sr=0;try{P.SCEP_SCR&&P.SCEP_SCR(scrollY)}catch(e){}})}},{passive:true});addEventListener('scroll',function(){var y=scrollY;if(Math.abs(y-ly)<12)return;try{P.SCEP_FAB&&P.SCEP_FAB(y>ly&&y>80)}catch(e){}ly=y},{passive:true});
  // 6 · « Nouveau » : seulement depuis ta dernière visite, et il s'efface une minute après avoir été vu
  var K='scep-nw',S;try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){S={}}
  window.SCEP_NEW=function(id,at){var seen=0;try{seen=P.SCEP_VIBE&&P.SCEP_VIBE.seen()||0}catch(e){}at=typeof at==='number'?at:Date.parse(at)||0;if(!seen||!at||at<=seen||at<Date.now()-14*864e5||!id)return false;var now=Date.now();if(S[id]&&now-S[id]>60000)return false;if(!S[id]){S[id]=now;try{var ks=Object.keys(S);if(ks.length>400)ks.sort(function(a,b){return S[a]-S[b]}).slice(0,200).forEach(function(k){delete S[k]});localStorage.setItem(K,JSON.stringify(S))}catch(e){}}return true};
  // 32 · après une fenêtre, on revient exactement là où on était
  var saved=null;new MutationObserver(function(ms){ms.forEach(function(m){var d=m.target;if(d.tagName!=='DIALOG')return;if(d.open){if(saved==null)saved=scrollY}else if(saved!=null){var y=saved;saved=null;var back=function(){if(Math.abs(scrollY-y)>4)scrollTo(0,y)};requestAnimationFrame(back);setTimeout(back,120);setTimeout(back,450)}})}).observe(R,{subtree:true,attributes:true,attributeFilter:['open']});
 })();
+
+// ---- Lot « grosse appli » : hiérarchie des boutons, chiffres alignés, statuts unifiés, illustrations, bouton + contextuel
+window.SCEP_ILL=[
+// la maison aux lauzes
+'<svg viewBox="0 0 160 96" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 86h132"/><path d="M34 86V48l34-26 34 26v38"/><path d="M26 54 68 20l42 34"/><path d="M40 46h56M46 40h44M52 34h32"/><rect x="58" y="62" width="18" height="24" rx="2"/><rect x="84" y="56" width="12" height="12" rx="1.5"/><path d="M90 56v12M84 62h12"/><path d="M110 86V70q8-14 16 0v16"/><circle cx="128" cy="30" r="7"/><path d="M128 16v4M128 40v4M114 30h4M138 30h4"/></svg>',
+// la brouette
+'<svg viewBox="0 0 160 96" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 86h140"/><path d="M30 44h70l-12 24H44z"/><path d="M100 44l26-14h12"/><circle cx="60" cy="76" r="9"/><path d="M60 68l-6-24M66 68l22-0"/><path d="M42 40q10-14 22-4 12-12 24 2"/><path d="M118 86V58M112 64l6-6 6 6"/></svg>',
+// le châtaignier
+'<svg viewBox="0 0 160 96" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 86h140"/><path d="M80 86V56M80 66l-12-8M80 62l12-10"/><path d="M50 50q-14-22 10-30 6-14 22-8 18-8 26 8 20 4 12 26-6 14-24 10-10 8-24 2-16 6-22-8z"/><path d="M118 80q4-8 10 0M124 74v-4"/><circle cx="40" cy="80" r="3"/><circle cx="48" cy="82" r="2"/></svg>',
+// la tasse et le carnet
+'<svg viewBox="0 0 160 96" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 86h140"/><rect x="34" y="40" width="52" height="46" rx="4"/><path d="M42 52h36M42 62h30M42 72h22"/><path d="M98 58h28v18a10 10 0 0 1-10 10h-8a10 10 0 0 1-10-10z"/><path d="M126 62h4a6 6 0 0 1 0 12h-4"/><path d="M106 50q-4-6 0-12M116 50q-4-6 0-12"/></svg>'];
+
+(function(){
+ var inEmb=window.parent!==window;
+ var st=document.createElement('style');st.textContent=
+  (inEmb?'html.scep-emb :is(.sh,.act,.filters,.chh,.mat,.wk,.dh,ul,ol) .pri:not(.scep-ea):not(.mdates),html.scep-emb .sh .pri{background:color-mix(in srgb,var(--acc) 15%,var(--card));color:var(--ink);border-color:color-mix(in srgb,var(--acc) 38%,transparent)}html.scep-emb .scep-hadd{display:none!important}':'')+
+  ':root{--card:var(--bg)}'+
+  '.num,.amt,td.r,.big,.big2,.big3{font-variant-numeric:tabular-nums}'+
+  '.pill,.tag.open,.tag.taken,.tag.fixed{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;font-size:12.5px;font-weight:600;letter-spacing:.01em;background:var(--soft);color:var(--ink)}.pill::before,.tag.open::before,.tag.taken::before,.tag.fixed::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mute);flex:none}'+
+  '.pill.doing,.tag.taken{background:color-mix(in srgb,#E3B54A 24%,var(--card))!important;color:var(--ink)!important}.pill.doing::before,.tag.taken::before{background:#D9A32E}'+
+  '.pill.done,.tag.fixed{background:color-mix(in srgb,var(--ok) 20%,var(--card))!important;color:var(--ink)!important}.pill.done::before,.tag.fixed::before{background:var(--ok)}'+
+  '.tag.open{background:color-mix(in srgb,var(--neg,#C0392B) 14%,var(--card))!important;color:var(--ink)!important}.tag.open::before{background:var(--neg,#C0392B)}'+
+  '.scep-ill{display:block;width:150px;max-width:50%;margin:14px auto 2px;color:color-mix(in srgb,var(--mute) 70%,transparent)}.scep-ill svg{width:100%;height:auto;display:block}p.empty{text-align:center}';
+ (document.head||document.documentElement).appendChild(st);
+ var h=function(t){var x=0;for(var i=0;i<t.length;i++)x=(x*31+t.charCodeAt(i))>>>0;return x};
+ var deco=function(){
+  document.querySelectorAll('p.empty:not([data-ill])').forEach(function(p){p.setAttribute('data-ill','1');var pv=p.previousElementSibling;if(pv&&pv.classList&&pv.classList.contains('scep-ill'))return;var d=document.createElement('div');d.className='scep-ill';d.setAttribute('aria-hidden','true');d.innerHTML=window.SCEP_ILL[h(p.textContent||'')%window.SCEP_ILL.length];p.before(d)});
+  if(inEmb){var f=document.getElementById('fab'),lab=f&&!f.hidden?(f.textContent||'').trim().replace(/^[+＋]\s*/,''):'';document.querySelectorAll('.scep-hadd').forEach(function(b){if(!lab||(b.textContent||'').trim().replace(/^[+＋]\s*/,'')!==lab)b.classList.remove('scep-hadd')});
+   if(lab){var b=Array.prototype.find.call(document.querySelectorAll('.sh button,.sh label'),function(x){return (x.textContent||'').trim().replace(/^[+＋]\s*/,'')===lab});if(b)b.classList.add('scep-hadd')}}};
+ var q=0;new MutationObserver(function(){if(q)return;q=1;requestAnimationFrame(function(){q=0;deco()})}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+ setTimeout(deco,300);
+})();
+
+(function(){if(window.parent===window)return;var P;try{P=window.parent;void P.document}catch(e){return}
+ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-pid]');if(!a||!P.SCEP_PROFILE)return;e.preventDefault();e.stopPropagation();P.SCEP_PROFILE(a.getAttribute('data-pid'))},true);
+ try{P.SCEP_AVCSS&&P.SCEP_AVCSS(document)}catch(e){}
+ var st=document.createElement('style');st.textContent='[data-pid]{cursor:pointer}';(document.head||document.documentElement).appendChild(st)})();
