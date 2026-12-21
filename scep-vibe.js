@@ -110,7 +110,7 @@ function stones(root){const w=root.querySelector('#hc-avancement');if(!w)return;
  const fs=[...w.querySelectorAll('rect.wf')].sort((a,b)=>+b.dataset.i-+a.dataset.i).slice(0,Math.min(6,Math.max(1,nw)));fs.reverse().forEach((r,i)=>{r.style.animationDelay=(i*.12)+'s';r.classList.add('drop')});buzz([10,50,10]);setTimeout(()=>toast(nw>1?`${nw} pierres de plus au mur 🧱`:'Une pierre de plus au mur 🧱'),300)}
 new MutationObserver(ms2=>{const h=$('#home');if(!h||!ms2.some(m=>m.addedNodes.length))return;rolls(h);stones(h);h.querySelectorAll('img[data-vbp]').forEach(async im=>{if(im.dataset.ok)return;im.dataset.ok=1;const u=await SCEP_OUT.signed(im.dataset.vbp);if(u)im.src=u})}).observe(document.getElementById('home')||document.body,{childList:true,subtree:true});
 let taps=0,tapT=null;
-addEventListener('click',e=>{const w=e.target.closest&&e.target.closest('.wall .wb');if(!w)return;e.preventDefault();e.stopImmediatePropagation();taps++;clearTimeout(tapT);
+addEventListener('click',e=>{const w=e.target.closest&&e.target.closest('.wall .wb');if(!w||e.target.closest('rect.wf[data-t]'))return;e.preventDefault();e.stopImmediatePropagation();taps++;clearTimeout(tapT);
  if(taps>=7){taps=0;const fs=[...w.querySelectorAll('rect.wf')];const r=fs[Math.floor(Math.random()*fs.length)];if(r){r.classList.remove('oups');void r.getBBox();r.classList.add('oups');setTimeout(()=>r.classList.remove('oups'),3500)}buzz(30);const ppl=(typeof mems==='function'?mems():[]).filter(m=>m.id!==me);const p=ppl[Math.floor(Math.random()*ppl.length)];toast(p?`Oups, c’est ${first(p.id)} qui l’a posée 😅`:'Oups, une pierre de travers 😅');return}
  tapT=setTimeout(()=>{const n=taps;taps=0;if(n<3)go('chantier','taches')},360)},true);
 
@@ -160,4 +160,119 @@ document.addEventListener('submit',e=>{if(sh&&sh.contains(e.target)&&dS){try{loc
 
 // ---------------------------------------------------------------- 39 · dates comme on parle
 VB.rel=d=>{if(!d)return '';const t=today();if(d===t)return 'aujourd’hui';if(d===addD(t,1))return 'demain';if(d===addD(t,-1))return 'hier';if(d>t&&d<=addD(t,6))return new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long'});return ''};
+
+// ================================================================ série 3 : titres, mur signé, occitan, saisons, cri, journal, horoscope, enquête, capsule, photo de groupe
+const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const mondayOf=d=>{const x=new Date(d+'T12:00'),k=(x.getDay()+6)%7;return addD(d,-k)};
+VB.mondayOf=mondayOf;VB.hash=hash;
+// ---- 72 · le titre de la semaine
+let TT={k:'',m:{}};
+VB.titleOf=id=>{if(!id)return null;const t0=Date.now()-7*864e5,d0=addD(today(),-7),k=[today(),(D.ch_tasks||[]).length,(D.ch_log||[]).length,(D.vh_meals||[]).length,(D.expenses||[]).length,(D.comments||[]).length].join('|');
+ if(TT.k!==k){TT.k=k;const S={w:{},c:{},p:{},m:{},b:{}},inc=(o,p,n=1)=>{if(p)o[p]=(o[p]||0)+n};
+  for(const t of D.ch_tasks||[])if(t.status==='done'&&ms(t.doneAt)>=t0)(t.who||[]).forEach(p=>inc(S.w,p,2));
+  for(const l of D.ch_log||[])if((l.date||'')>=d0){(l.who||[l.by]).forEach(p=>inc(S.w,p,1));inc(S.p,l.by,(l.photos||[]).length)}
+  for(const x of D.vh_meals||[])if((x.date||x.id||'')>=d0&&(x.date||x.id||'')<=today())(x.cook||[]).forEach(p=>inc(S.c,p));
+  for(const e of D.expenses||[])if(e.kind!=='transfer'&&(e.date||'')>=d0)inc(S.m,e.payer,e.amount||0);
+  for(const c of D.comments||[])if(ms(c.at)>=t0)inc(S.b,c.by);
+  const L=[['w','🏆','Bourreau de travail de la semaine',2],['c','🍲','Toque d’or de la semaine',1],['p','📸','Photographe de la semaine',3],['m','💶','Mécène de la semaine',2000],['b','💬','Pipelette de la semaine',6]],m={};
+  for(const [k2,e,lab,min] of L){const best=Object.entries(S[k2]).filter(([p,v])=>v>=min&&!m[p]&&(typeof mem!=='function'||mem(p))).sort((a,b)=>b[1]-a[1])[0];if(best)m[best[0]]=[e,lab]}
+  TT.m=m}
+ return TT.m[id]||null};
+// ---- 81 · le mot occitan du jour
+const OC=[['castanha','la châtaigne'],['ostal','la maison'],['pèira','la pierre'],['aiga','l’eau'],['fuòc','le feu'],['pan','le pain'],['solelh','le soleil'],['luna','la lune'],['nuèch','la nuit'],['nèu','la neige'],['vent','le vent'],['amic','l’ami'],['trabalh','le travail'],['bòsc','le bois, la forêt'],['lausa','la lauze'],['faissa','la terrasse cultivée'],['clèda','la clède, le séchoir à châtaignes'],['cabra','la chèvre'],['ase','l’âne'],['gat','le chat'],['bèl','beau'],['pichon','petit'],['ivèrn','l’hiver'],['estiu','l’été'],['prima','le printemps'],['fenèstra','la fenêtre'],['pòrta','la porte'],['teulada','la toiture'],['mercé','merci'],['adieu','bonjour, salut (oui, en occitan on dit adieu pour saluer)'],['bonjorn','bonjour'],['bona nuèch','bonne nuit'],['bon apetís','bon appétit']];
+function ocWord(){const d=today(),[w,f]=OC[hash('oc'+d)%OC.length];return `<p class="oc">🌰 Lo mot del jorn : <b lang="oc">${esc(w)}</b>, ${esc(f)}</p>`}
+// ---- 114 · le cri du hameau
+function cri(now){const h=hr();if(!me||!((h>=11&&h<15)||(h>=18&&h<23)))return '';let pr=[];try{pr=presentOn(now).filter(p=>p!==me)}catch(_){}if(!pr.length)return '';const last=LS.get('scep-cri',0);
+ return `<button class="cri" data-vb="cri"${Date.now()-last<6e5?' disabled':''}>🔔 Crier « À table ! » <small>à ${esc(pr.length>3?pr.length+' personnes':pr.map(first).join(', '))}</small></button>`}
+const _he=VB.helloExtra;VB.helloExtra=a=>{let h=_he(a);try{h+=ocWord()+cri(a.now)}catch(x){console.error(x)}return h};
+// ---- 116 · le journal du hameau (il parle à la première personne)
+VB.diary=w0=>{const w1=addD(w0,6),inW=d=>d&&d>=w0&&d<=w1,t0=Date.parse(w0+'T00:00'),t1=Date.parse(w1+'T23:59'),r=hash('j'+w0),pick=(a,i=0)=>a[(r>>>(i*3))%a.length];
+ const ppl=new Set();try{for(let d=w0;d<=w1;d=addD(d,1))presentOn(d).forEach(x=>ppl.add(x))}catch(_){}for(const l of (D.ch_log||[]))if(l.date>=w0&&l.date<=w1)(l.who||[l.by]).forEach(x=>x&&(typeof mem!=='function'||mem(x))&&ppl.add(x));const P=[...ppl];
+ const done=(D.ch_tasks||[]).filter(t=>t.status==='done'&&ms(t.doneAt)>=t0&&ms(t.doneAt)<=t1);
+ const logs=(D.ch_log||[]).filter(l=>inW(l.date)),ph=logs.reduce((a,l)=>a+(l.photos||[]).length,0);
+ const meals=(D.vh_meals||[]).filter(m=>inW(m.date||m.id)&&(m.cook||[]).length);
+ const iss=(D.vh_issues||[]).filter(x=>ms(x.at)>=t0&&ms(x.at)<=t1);
+ const mo=new Date(w0+'T12:00').getMonth(),SE=mo<2||mo===11?['J’ai eu froid aux lauzes, mais j’ai tenu bon.','La cheminée me manque quand personne ne vient.','Le givre a dessiné sur mes fenêtres.']:mo<5?['Les bourgeons reviennent sur mes faïsses.','J’ai senti le printemps monter par la vallée.','Les oiseaux nichent à nouveau sous mon toit.']:mo<8?['J’ai gardé la fraîcheur dans mes murs épais.','Les lézards ont pris le soleil sur mes pierres.','Il a fait chaud, je suis resté à l’ombre des châtaigniers.']:['Les châtaignes tombent autour de moi.','Le vent d’automne a fait chanter mes volets.','J’ai senti la première fumée de cheminée.'];
+ const L=[];
+ if(P.length>=2)L.push(pick([`Cette semaine, ${P.length} personnes ont dormi sous mes toits : ${P.map(first).join(', ')}.`,`J’ai eu de la visite : ${P.map(first).join(', ')}. Ça faisait du bruit, j’ai aimé.`],1));else if(P.length===1)L.push(`Une seule visite cette semaine : ${first(P[0])}. On a passé du temps tous les deux.`);else L.push(pick(['Personne n’est venu cette semaine. J’ai écouté le vent.','Une semaine calme : je me suis reposé.'],1));
+ if(done.length)L.push(done.length===1?`On m’a posé une pierre de plus : ${done[0].title.toLowerCase()}.`:`On m’a posé ${done.length} pierres, dont ${done[0].title.toLowerCase()}. Je me sens plus solide.`);
+ else if(logs.length)L.push(`On a travaillé sur moi ${logs.length>1?logs.length+' fois':'une fois'}, ça avance doucement.`);
+ if(meals.length)L.push(`Ça sentait bon dans ma cuisine : ${first(meals[0].cook[0])} était aux fourneaux.`);
+ else if(ph>=3)L.push(`On m’a pris en photo ${ph} fois. J’espère que j’étais bien coiffé.`);
+ if(iss.length&&L.length<3)L.push(`J’ai eu un petit bobo : ${iss[0].title.toLowerCase()}.`);
+ while(L.length<3)L.push(pick(SE,L.length+2));
+ return L.slice(0,3)};
+function diaryCard(now){const wd=new Date(now+'T12:00').getDay();if(wd!==1&&wd!==2)return '';const w0=addD(mondayOf(now),-7),k='scep-diary';if(LS.get(k,'')===w0)return '';const L=VB.diary(w0);
+ return `<section class="card vbcard" id="hc-diary"><p class="lab">🏡 Le journal du hameau</p><div class="dia">${L.map(x=>`<p>${esc(x)}</p>`).join('')}</div><div class="row" style="display:flex;gap:8px;margin-top:8px"><button class="btn sm ghost" data-vb="diax" data-v="${w0}">Merci, le hameau</button><button class="lnk" data-vb="dia" data-v="${w0}">Les semaines d’avant</button></div></section>`}
+// ---- 126 · l'horoscope du chantier
+const ASTRO={'Bélier':'Mars','Taureau':'Vénus','Gémeaux':'Mercure','Cancer':'la Lune','Lion':'le Soleil','Vierge':'Mercure','Balance':'Vénus','Scorpion':'Pluton','Sagittaire':'Jupiter','Capricorne':'Saturne','Verseau':'Uranus','Poissons':'Neptune'};
+VB.horo=(sign,w0)=>{const nm2=sign.replace(/^\S+\s/,''),pl2=ASTRO[nm2]||'Mars',r=hash(sign+w0),P=(a,i)=>a[(r>>>(i*4))%a.length];
+ const zone=P(['la dalle','les enduits','la charpente','le placo','la plomberie','le jardin','les faïsses','la toiture','le doublage','l’électricité'],0);
+ const T=(D.ch_tasks||[]).filter(t=>t.status!=='done'&&(t.who||[]).includes(me));const tk=T.length?T[r%T.length].title:null;
+ const a=P([`${pl2} entre dans ${zone}`,`${pl2} s’aligne avec ${zone}`,`${pl2} fait un détour par ${zone}`,`${pl2} se pose sur ${zone}`],1);
+ const b=tk?P([`ta patience fera des merveilles sur « ${tk} »`,`c’est la semaine pour avancer « ${tk} »`,`« ${tk} » t’appelle, ne fais pas semblant de ne pas entendre`,`les astres sont formels : « ${tk} » sera fini avant la pluie (peut-être)`],2):P(['une tâche facile t’attend, choisis-la avant les autres','tu vas retrouver un outil que tout le monde cherchait','quelqu’un aura besoin de toi pour porter quelque chose de lourd','ta bonne humeur montera le moral de toute l’équipe'],2);
+ const c=P(['la taloche','le niveau à bulle','la visseuse','le seau de 10 litres','le mètre ruban','la brouette','le cutter','la pince multiprise','l’escabeau','le crayon de charpentier'],3);
+ const d=P(['Évite les échelles mardi.','Bois un café avant de mesurer.','Ne prête pas ta visseuse jeudi.','Méfie-toi des chevilles de 6.','Mange une châtaigne pour la chance.','Mesure deux fois, coupe une fois.','Range ton outil, il ne reviendra pas tout seul.'],4);
+ return `${a} : ${b}. Outil porte-bonheur : ${c}. ${d}`};
+function horoCard(now){const wd=new Date(now+'T12:00').getDay();if(wd!==1&&wd!==2)return '';const w0=mondayOf(now),k='scep-horo';if(LS.get(k,'')===w0)return '';const s=(D.astro||[]).find(x=>x.id===me)?.sign;
+ if(!s)return LS.get('scep-horo-no',0)?'':`<section class="card vbcard" id="hc-horo"><p class="lab">🔮 L’horoscope du chantier</p><p style="margin:0">Chaque lundi, les astres te disent comment va se passer ta semaine sur le chantier. Rien de sérieux.</p><div class="row" style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" data-vb="astro">Choisir mon signe</button><button class="lnk" data-vb="horono">Non merci</button></div></section>`;
+ return `<section class="card vbcard" id="hc-horo"><p class="lab">🔮 Ton horoscope du chantier · ${esc(s)}</p><p style="margin:0">${esc(VB.horo(s,w0))}</p><div class="row" style="display:flex;gap:8px;margin-top:8px"><button class="btn sm ghost" data-vb="horox" data-v="${w0}">C’est noté</button></div></section>`}
+// ---- 158 · l'enquête · 91 · la capsule · 102 · la photo de groupe
+function enqCard(){const E=(D.enquetes||[]).filter(x=>!x.found);if(!E.length)return '';const e=E.sort((a,b)=>(b.at||0)-(a.at||0))[0],v=(D.enqvote||[]).filter(x=>x.enq===e.id).length,mine=(D.enqvote||[]).some(x=>x.enq===e.id&&x.by===me);
+ return `<section class="card vbcard" id="hc-enq"><button class="wb2" data-go="ensemble|enquetes"><p class="lab">🔍 L’enquête continue</p><p style="margin:0;font:600 17px/1.3 Bitter,Georgia,serif">${esc(e.title)}</p><p class="sub" style="margin:4px 0 0">${v?pl(v,'vote','votes'):'Pas encore de vote'}${mine?'':' · donne ton avis'}${E.length>1?` · ${E.length} enquêtes en cours`:''}</p></button></section>`}
+VB.pct=()=>{const T=(D.ch_tasks||[]).filter(t=>!/^x-/.test(t.zone||''));if(!T.length)return 0;return Math.round(T.reduce((a,t)=>a+(typeof tProgH==='function'?tProgH(t):t.status==='done'?1:0),0)*100/T.length)};
+VB.capOpen=c=>c.until==='fin'?VB.pct()>=100:(c.until||'9')<=today();
+function capCard(){const O=(D.capsule||[]).filter(VB.capOpen),seen=LS.get('scep-cap',[]),n=O.filter(c=>!seen.includes(c.id));if(!n.length)return '';
+ return `<section class="card vbcard" id="hc-cap"><p class="lab">💌 Une capsule temporelle s’est ouverte</p><p style="margin:0">${n.length>1?n.length+' messages scellés peuvent':'Un message scellé par '+esc(first(n[0].by))+' peut'} enfin être lu${n.length>1?'s':''}.</p><div class="row" style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" data-vb="cap" data-v="${esc(n.map(c=>c.id).join(','))}">Ouvrir</button></div></section>`}
+function grpCard(now){if(hr()<14)return '';let pr=[];try{pr=presentOn(now)}catch(_){}if(!pr.includes(me)||pr.length<3)return '';let tm=[];try{tm=presentOn(addD(now,1))}catch(_){}const wd=new Date(now+'T12:00').getDay();if(!(wd===0||!tm.includes(me)))return '';
+ if((D.groupe||[]).some(g=>g.date===now)||LS.get('scep-grp','')===now)return '';
+ return `<section class="card vbcard" id="hc-grp"><p class="lab">📸 Avant de partir : la photo de groupe !</p><p style="margin:0">Vous êtes ${pr.length} au hameau aujourd’hui (${esc(pr.map(first).join(', '))}). Une photo tous ensemble, elle ira dans l’album des week-ends.</p><div class="row" style="display:flex;gap:8px;margin-top:8px;align-items:center"><label class="btn sm" style="cursor:pointer">📷 Prendre la photo<input type="file" accept="image/*" data-vbg="${now}" hidden></label><button class="lnk" data-vb="grpx" data-v="${now}">Pas cette fois</button></div></section>`}
+document.addEventListener('change',async e=>{const f=e.target.closest&&e.target.closest('[data-vbg]');if(!f||!f.files?.[0])return;const d=f.dataset.vbg;toast('Envoi de la photo…');try{const path=await SCEP_OUT.upload(f.files[0],'groupe');await put('groupe',d,{date:d,path,by:me,at:Date.now(),ppl:presentOn(d)});try{window.HameauNews?.log({group:'Photo de groupe',text:`${nm(me)} a ajouté la photo de groupe du week-end 📸`,url:'/la-scep/#ensemble/journal'})}catch(_){}toast('Photo de groupe ajoutée à l’album 📸');rer()}catch(x){toast('Envoi impossible : '+(x.message||x))}});
+const _cards=VB.cards;VB.cards=a=>{let h=_cards(a);if(!me)return h;try{h=capCard()+grpCard(a.now)+h+diaryCard(a.now)+horoCard(a.now)+enqCard()}catch(x){console.error(x)}return h};
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-vb]');if(!b)return;const a=b.dataset.vb,v=b.dataset.v;
+ if(a==='cri'){let pr=[];try{pr=presentOn(today()).filter(p=>p!==me)}catch(_){}if(!pr.length)return;LS.set('scep-cri',Date.now());b.disabled=true;try{await window.HameauNews?.log({group:'Repas',text:`🔔 ${first(me)} crie : « À table ! »`,to:pr,urgent:true,url:'/la-scep/'})}catch(_){}buzz([20,40,20,40,60]);toast('« À table ! » 🔔 Le hameau t’a entendu');return}
+ if(a==='diax'){LS.set('scep-diary',v);return rer()}
+ if(a==='dia'){LS.set('scep-diary',v);go('ensemble','journal');return}
+ if(a==='horox'){LS.set('scep-horo',v);return rer()}
+ if(a==='horono'){LS.set('scep-horo-no',1);return rer()}
+ if(a==='astro'){$('#av')?.click();setTimeout(()=>document.querySelector('[data-m="astro"]')?.click(),300);return}
+ if(a==='cap'){LS.set('scep-cap',[...new Set([...LS.get('scep-cap',[]),...v.split(',')])]);go('ensemble','capsule');return}
+ if(a==='grpx'){LS.set('scep-grp',v);return rer()}});
+// ---- 106 · pierres signées · 76 · pierres qui brillent · 85 · le mur suit les saisons
+function wallX(h){const w=h.querySelector('#hc-avancement');if(!w||w.dataset.x)return;w.dataset.x=1;
+ const R2=[...w.querySelectorAll('rect.wf')].sort((a,b)=>+a.dataset.i-+b.dataset.i),T=(D.ch_tasks||[]).filter(t=>!/^x-/.test(t.zone||''));
+ const L=[...T.filter(t=>t.status==='done').sort((a,b)=>ms(a.doneAt)-ms(b.doneAt)),...T.filter(t=>t.status==='doing').sort((a,b)=>(a.start||'').localeCompare(b.start||''))];
+ if(L.length&&R2.length)R2.forEach((r,i)=>{const t=L[Math.min(L.length-1,Math.floor(i*L.length/R2.length))];r.dataset.t=t.id;const hard=(t.checks||[]).length>=5||(t.start&&t.doneAt&&ms(t.doneAt)-Date.parse(t.start)>=7*864e5)||t.urg==='urgent';if(hard&&t.status==='done'&&(i===0||R2[i-1].dataset.t!==t.id))r.classList.add('wd')});
+ const mo=new Date().getMonth(),wb=w.querySelector('.wb');if(!wb||reduce&&false)return;let k='',n=0;
+ if(mo===11||mo<2){k='snow';n=14}else if(mo>=8&&mo<=10){k='leaf';n=7}else if(mo>=2&&mo<=4){k='flow';n=6}else{k='sum';n=1}
+ const d=document.createElement('span');d.className='wdeco '+k;d.setAttribute('aria-hidden','true');let s2='',r3=hash(today()+k);const Rn=()=>(r3=(Math.imul(r3,1103515245)+12345)>>>0)/4294967296;
+ for(let i=0;i<n;i++){const x=(Rn()*96).toFixed(1),dl=(Rn()*6).toFixed(2),du=(5+Rn()*5).toFixed(2);
+  if(k==='snow')s2+=`<i style="left:${x}%;animation-delay:-${dl}s;animation-duration:${du}s;width:${(3+Rn()*3).toFixed(1)}px;height:${(3+Rn()*3).toFixed(1)}px"></i>`;
+  else if(k==='leaf')s2+=`<i style="left:${x}%;animation-delay:-${dl}s;animation-duration:${(7+Rn()*5).toFixed(2)}s">${['🍂','🍁','🍂'][i%3]}</i>`;
+  else if(k==='flow')s2+=`<b style="left:${(8+i*15+Rn()*6).toFixed(1)}%">${['🌼','🌸','🌷','🌼','🌸','🌱'][i%6]}</b>`;
+  else s2+=`<b style="left:${(20+Rn()*60).toFixed(1)}%">🦎</b>`}
+ d.innerHTML=s2;wb.appendChild(d)}
+function stonePop(r){const w=r.closest('#hc-avancement'),t=(D.ch_tasks||[]).find(x=>x.id===r.dataset.t);if(!w||!t)return;w.querySelector('.wpop')?.remove();const who=(t.who||[]).filter(Boolean),d=t.doneAt?new Date(ms(t.doneAt)).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'';
+ const p=document.createElement('div');p.className='wpop';p.innerHTML=`<b>${r.classList.contains('wd')?'✨ ':'🧱 '}${esc(t.title)}</b><span>${t.status==='done'?'Posée':'En train d’être posée'}${who.length?' par '+esc(who.map(first).join(' et ')):''}${d?', le '+esc(d):''}${ZN[t.zone]?' · '+esc(ZN[t.zone]):''}</span><button class="lnk" data-go="chantier|taches|opentask|${esc(JSON.stringify({id:t.id}))}">Voir la tâche</button>`;
+ const bb=r.getBoundingClientRect(),wb=w.getBoundingClientRect();p.style.left=Math.max(8,Math.min(wb.width-238,bb.left-wb.left+bb.width/2-115))+'px';p.style.top=(bb.top-wb.top-8)+'px';w.appendChild(p);buzz(8);
+ w.querySelectorAll('rect.sel').forEach(x=>x.classList.remove('sel'));w.querySelectorAll(`rect[data-t="${CSS.escape(t.id)}"]`).forEach(x=>x.classList.add('sel'));
+ clearTimeout(stonePop.t);stonePop.t=setTimeout(()=>{p.remove();w.querySelectorAll('rect.sel').forEach(x=>x.classList.remove('sel'))},4500)}
+addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.wall rect.wf[data-t]');if(!r)return;e.preventDefault();e.stopImmediatePropagation();stonePop(r)},true);
+new MutationObserver(()=>{const h=$('#home');if(h)wallX(h)}).observe(document.getElementById('home')||document.body,{childList:true,subtree:true});
+{const st=document.createElement('style');st.textContent=`.oc{margin:4px 0 0;font-size:13.5px;color:var(--mute)}.oc b{color:var(--ink);font-weight:600}
+.cri{margin-top:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 14.5px inherit;font-family:inherit;display:inline-flex;gap:6px;align-items:baseline}.cri small{font-weight:400;color:var(--mute);font-size:12.5px}.cri:disabled{opacity:.5}
+.dia p{margin:0 0 4px;font:italic 400 16px/1.4 Bitter,Georgia,serif}.wb2{all:unset;display:block;width:100%;cursor:pointer}
+.ttl{font-style:normal}
+.wall{position:relative}.wall rect.wf{cursor:pointer}.wall rect.wd{stroke:#E3B54A!important;stroke-width:1.6!important;animation:wglint 3.4s ease-in-out infinite}.wall rect.sel{stroke:var(--ink)!important;stroke-width:2!important;stroke-dasharray:none!important}
+@keyframes wglint{0%,100%{filter:none}50%{filter:brightness(1.3) drop-shadow(0 0 3px #F3D27A)}}
+.wpop{position:absolute;z-index:5;width:230px;transform:translateY(-100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:9px 11px;display:grid;gap:3px;font-size:13.5px;animation:wpop .18s ease-out}.wpop b{font-weight:600;font-size:14px}.wpop span{color:var(--mute)}.wpop .lnk{justify-self:start;padding:0}
+@keyframes wpop{from{opacity:0;transform:translateY(-92%)}to{opacity:1;transform:translateY(-100%)}}
+.wall .wb{position:relative;overflow:hidden}.wdeco{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.wdeco.snow i{position:absolute;top:-8px;border-radius:50%;background:#fff;box-shadow:0 0 2px rgba(0,0,0,.25);opacity:.9;animation:wsnow linear infinite}
+@keyframes wsnow{to{transform:translate(14px,190px)}}
+.wdeco.leaf i{position:absolute;top:-20px;font-style:normal;font-size:15px;animation:wleaf linear infinite}
+@keyframes wleaf{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(-18px,95px) rotate(160deg)}100%{transform:translate(10px,190px) rotate(320deg)}}
+.wdeco.flow b,.wdeco.sum b{position:absolute;bottom:2px;font-size:14px;font-weight:400}.wdeco.sum b{bottom:6px;font-size:16px}
+@media (prefers-reduced-motion:reduce){.wdeco i{animation:none;top:auto;bottom:4px}.wall rect.wd{animation:none}}`;document.head.appendChild(st)}
+
 })();

@@ -147,6 +147,7 @@ body.modal .fab{display:none}
  .toast{left:auto;right:24px;bottom:24px;width:360px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pn .ttl{font-style:normal;font-size:.85em;margin-left:3px}.wk .hab,.hab{width:100%;margin-top:8px;font-size:14px}
 </style>
 </head>
 <body>
@@ -228,7 +229,7 @@ const SECTIONS=[
  {id:'gestion',label:'Gestion',hidden:1,subs:[['budget','Budget','comptes','budget'],['artisans','Artisans','vie','artisans']]},
  {id:'lieu',label:'Le lieu',title:'Plan du hameau',hidden:1,subs:[['plan','Plan du hameau','scep','plan']]},
  {id:'atelier',label:'Atelier',title:'Atelier du chantier',hidden:1,subs:[['fiches','Fiches pratiques','scep','fiches'],['calcul','Calculateur','scep','calcul'],['benevoles','Bénévoles','scep','benevoles']]},
- {id:'ensemble',label:'Vie ensemble',hidden:1,subs:[['fetes','Fêtes','scep','fetes'],['chiffres','En chiffres','scep','chiffres'],['mois','Le hameau qui change','scep','mois'],['bd','La BD','scep','bd']]}];
+ {id:'ensemble',label:'Vie ensemble',hidden:1,subs:[['fetes','Fêtes','scep','fetes'],['chiffres','En chiffres','scep','chiffres'],['mois','Le hameau qui change','scep','mois'],['bd','La BD','scep','bd'],['journal','Journal du hameau','scep','journal'],['capsule','Capsule temporelle','scep','capsule'],['enquetes','L’enquête','scep','enquetes']]}];
 const EXTRA=[['reglages','Réglages','comptes','reglages'],['historique','Historique des remises à zéro','comptes','historique']];
 const secOf=id=>SECTIONS.find(s=>s.id===id);
 const ALIAS={'argent/quotidien':['argent','depenses','quotidien'],'argent/travaux':['argent','depenses','travaux'],'argent/charges':['argent','depenses','charges'],'argent/materiel':['chantier','materiel'],'argent/appels':['argent','soldes'],'argent/stocks':['venir','repas'],'argent/outils':['chantier','materiel'],'chantier/weekends':['chantier','planning','weekends'],'chantier/journal':['chantier','photos','journal'],'chantier/zones':['chantier','taches'],'vie/covoit':['vie','autres','trajets'],'vie/documents':['vie','autres','documents'],'vie/invites':['vie','autres','accueil'],'vie/histoire':['vie','autres','histoire'],'vie/livre':['vie','autres','livre'],'vie/artisans':['gestion','artisans'],'chantier/artisans':['gestion','artisans'],'argent/budget':['gestion','budget'],'vie/presences':['venir','presences'],'vie/repas':['venir','repas'],'vie/corvees':['venir','corvees'],'vie/calendrier':['venir','presences']};
@@ -246,7 +247,7 @@ const pcol=id=>{const ms=mems(),i=ms.findIndex(m=>m.id===id);return ms[i]?.color
 const pav=id=>mems().find(m=>m.id===id)?.avatar||'';
 const ini=id=>(nm(id)||'?').replace(/[^\p{L}]/gu,'').slice(0,2).toUpperCase()||'?';
 const avh=(id,cls='pa')=>{const a=pav(id);return `<i class="${cls}" style="--c:${pcol(id)}"${a?'':' data-ini'}>${esc(a||ini(id))}</i>`};
-const pname=id=>`<span class="pn">${avh(id)}${esc(nm(id))}</span>`;
+const pname=id=>{const tt=window.SCEP_VIBE?.titleOf?.(id);return `<span class="pn">${avh(id)}${esc(nm(id))}${tt?`<i class="ttl" title="${esc(tt[1])}" aria-label="${esc(tt[1])}">${tt[0]}</i>`:''}</span>`};
 const AVS=['🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🦉','🦄','🐝','🐞','🦋','🐢','🐙','🦀','🐬','🐳','🦔','🦦','🐿️','🦌','🐐','🐑','🐴','🐕','🐈','🌻','🌵','🌲','🍄','🌙','⭐','🔥','🌈','⚡','🍀','🍕','🥐','🍷','☕','🎸','🚲','⛰️','🛠️','🎨','📚','⚽','🏕️','🧗','🤿','🪵'];
 function setAvEl(){const m=mems().find(x=>x.id===me);if(!m)return;const a=m.avatar;$('#av').textContent=a||m.name.slice(0,2).toUpperCase();$('#av').style.background=pcol(me);$('#av').style.color='#fff';$('#av').style.fontSize=a?'17px':''}
 const lotName=id=>(cfg?.lots||[]).find(l=>l.id===id)?.name||'?';
@@ -315,7 +316,7 @@ const stateCb={};let sid=0;
 function askState(){return new Promise(res=>{const id=++sid;stateCb[id]=res;send('comptes',{type:'state',id});setTimeout(()=>{if(stateCb[id]){delete stateCb[id];res(null)}},6000)})}
 
 document.addEventListener('click',e=>{const wk=e.target.closest('[data-wk]');if(wk){weAct(wk.dataset.wk,wk);return}const qa=e.target.closest('[data-act]');if(qa){quickAct(qa.dataset.act,qa);return}
- const n=e.target.closest('[data-sec]');if(n){const s=n.dataset.sec;if(s==='argent'&&route.sec!=='argent'){delete lastSub.argent;go('argent','soldes');return}go(s,s===route.sec?'':lastSub[s]||'');return}
+ const n=e.target.closest('[data-sec]');if(n){const s=n.dataset.sec;if(s===navSec()){const fr=document.querySelector('iframe.on');try{if(fr)fr.contentWindow.scrollTo({top:0,behavior:'smooth'});else $('#home').scrollTo({top:0,behavior:'smooth'})}catch(_){}if(!route.sub||route.sub===(secOf(s)?.subs?.[0]?.[0]))return}if(s==='argent'&&route.sec!=='argent'){delete lastSub.argent;go('argent','soldes');return}go(s,s===route.sec?'':lastSub[s]||'');return}
  const c=e.target.closest('[data-sub]');if(c){go(route.sec,c.dataset.sub);return}
  const sg=e.target.closest('[data-seg]');if(sg){const t=target();segView[segKey()]=sg.dataset.seg;drawNav();if(t)send(t[2],{type:'go',view:sg.dataset.seg});return}
  const g=e.target.closest('[data-go]');if(g){const [a,b,w,opt]=g.dataset.go.split('|');go(a,b);if(w){const t=subEntry(a,b);if(t)send(t[2],{type:'add',what:w,opt:opt?JSON.parse(opt):{}})}}});
@@ -405,6 +406,9 @@ function guide(i){i=i||0;let g=$('#guide');if(!g){g=document.createElement('div'
 $('#bWho').onclick=()=>{const s=sheet(`<h2>${esc(nm(me)||'Moi')}</h2><div class="menu">
  <button data-m="color">Ma couleur et mon avatar<small>${pname(me)}pour te reconnaître partout</small></button>
  <button data-m="night">Sombre le soir<small>${(()=>{try{return localStorage.getItem('scep-night')==='0'}catch(_){return false}})()?'désactivé : l’appli suit ton téléphone':'activé : l’appli passe en sombre de 21 h à 7 h'}</small></button>
+ <button data-m="nmode">Rythme des notifications<small>${(D.notifprefs||[]).find(x=>x.id===me)?.mode==='digest'?'un résumé le soir, sauf quand on te tague':'tout de suite'}</small></button>
+ <button data-m="astro">Mon signe astro<small>${(()=>{const a=(D.astro||[]).find(x=>x.id===me);return a?esc(a.sign):'pour l’horoscope du chantier du lundi'})()}</small></button>
+ <button data-m="bug">Signaler un souci dans l’appli<small>avec une capture d’écran</small></button>
  <button data-m="reglages">Réglages<small>appartements, personnes</small></button>
  <button data-m="pw">Mon mot de passe</button>
  ${isAdmin?'<button data-m="pwa">Mots de passe des membres<small>admin</small></button>':''}
@@ -433,6 +437,10 @@ $('#bWho').onclick=()=>{const s=sheet(`<h2>${esc(nm(me)||'Moi')}</h2><div class=
   if(m==='xlsx'||m==='json'){closeAll();exportXlsx(m==='json').catch(x=>toast(x.message||'Échec de la sauvegarde'));return}
   if(m==='guide'){closeAll();return guide()}
   if(m==='autosave')return autoSaves();
+  if(m==='nmode'){const cur=(D.notifprefs||[]).find(x=>x.id===me)?.mode||'now';const s2=sheet(`<h2>Rythme des notifications</h2><div class="menu"><button data-nm="now">Tout de suite${cur==='now'?' ✓':''}<small>une notification à chaque nouveauté</small></button><button data-nm="digest">Un résumé le soir${cur==='digest'?' ✓':''}<small>une seule notification vers 19 h avec tout ce qui s’est passé. Quand on te tague ou qu’on te demande quelque chose directement, tu es prévenu tout de suite.</small></button></div>`);s2.onclick=async ev=>{const b=ev.target.closest('[data-nm]');if(!b)return;const d={mode:b.dataset.nm};D.notifprefs=[...(D.notifprefs||[]).filter(x=>x.id!==me),{id:me,...d}];try{await sb.from('kv').upsert({coll:'notifprefs',id:me,data:d,updated_at:new Date().toISOString()})}catch(_){}closeAll();toast(d.mode==='digest'?'Tu recevras un résumé chaque soir vers 19 h':'Tu seras prévenu tout de suite')};return}
+  if(m==='astro'){const SG=['♈ Bélier','♉ Taureau','♊ Gémeaux','♋ Cancer','♌ Lion','♍ Vierge','♎ Balance','♏ Scorpion','♐ Sagittaire','♑ Capricorne','♒ Verseau','♓ Poissons'],cur=(D.astro||[]).find(x=>x.id===me)?.sign;const s2=sheet(`<h2>Ton signe astro</h2><p class="sub">Pour l’horoscope du chantier, chaque lundi sur l’accueil. Rien de sérieux, promis.</p><div class="avg" style="grid-template-columns:repeat(3,1fr)">${SG.map(g=>`<button data-sg="${esc(g)}" style="font-size:14px;padding:10px 4px${g===cur?';outline:2px solid var(--acc)':''}">${esc(g)}</button>`).join('')}</div>`);s2.onclick=async ev=>{const b=ev.target.closest('[data-sg]');if(!b)return;const d={sign:b.dataset.sg};D.astro=[...(D.astro||[]).filter(x=>x.id!==me),{id:me,...d}];try{await sb.from('kv').upsert({coll:'astro',id:me,data:d,updated_at:new Date().toISOString()})}catch(_){}closeAll();toast('C’est noté : '+d.sign);renderHome()};return}
+  if(m==='bug'){const s2=sheet(`<h2>Signaler un souci</h2><p class="sub">Ce qui ne marche pas, ce qui est bizarre ou pas clair. Ça part dans la boîte à idées, rubrique Appli.</p><form id="bugf" class="oxf" style="display:grid;gap:10px"><label style="display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute)">Que s’est-il passé ?<textarea name="t" rows="4" required style="font:16px inherit;font-family:inherit;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink)" placeholder="Quand j’ajoute une dépense, le montant s’efface…"></textarea></label><label style="display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute)">Capture d’écran (facultatif)<input type="file" name="f" accept="image/*"></label><p class="sub" style="margin:0">Pour faire une capture : appuie en même temps sur les boutons volume bas et marche/arrêt (Android) ou côté et volume haut (iPhone), puis choisis-la ici.</p><button class="btn">Envoyer</button></form>`);
+   s2.querySelector('#bugf').onsubmit=async ev=>{ev.preventDefault();const F=ev.target,t=F.t.value.trim();if(!t)return;const bt=F.querySelector('.btn');bt.disabled=true;let path='';try{if(F.f.files?.[0]&&window.SCEP_OUT?.upload)path=await SCEP_OUT.upload(F.f.files[0],'bugs')}catch(_){}const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),d={title:t.split('\n')[0].slice(0,100),text:t+(location.hash?`\n\n(page : ${location.hash.slice(1)})`:''),cat:'appli',status:'new',by:me,at:Date.now(),bug:true,photo:path||null};D.ideas=[...(D.ideas||[]),{id,...d}];try{await sb.from('kv').upsert({coll:'ideas',id,data:d,updated_at:new Date().toISOString()});window.HameauNews?.log({group:'Idées',text:`${nm(me)} a signalé un souci dans l’appli : « ${d.title} »`,url:'/la-scep/#decider/idees'})}catch(x){bt.disabled=false;return toast('Envoi impossible : '+(x.message||x))}closeAll();toast('Merci ! C’est dans la boîte à idées 🐞')};return}
   if(m==='night'){let off=false;try{off=localStorage.getItem('scep-night')==='0';localStorage.setItem('scep-night',off?'1':'0')}catch(_){}window.SCEP_VIBE?.night();closeAll();toast(off?'L’appli passera en sombre le soir':'L’appli suit maintenant ton téléphone');return}
   if(m==='demo'){closeAll();if(window.SCEP_DEMO_TOUR)return window.SCEP_DEMO_TOUR(0);window.open('/la-scep/?demo=1','_blank','noopener');return}
   if(m==='notif'){closeAll();const sh=sheet('<h2>Notifications</h2><p class="sub" id="nMsg">Autorise les notifications quand le téléphone te le demande.</p>');await window.HameauNews.enablePush(sh.querySelector('#nMsg'));return}
@@ -448,8 +456,9 @@ $('#bSearch').onclick=()=>{const s=sheet(`<h2>Rechercher</h2><input class="q" id
  q.oninput=run;run()};
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function index(){const o=[],add=(k,t,m,go,c)=>o.push({k,t,m,go,c,s:norm(t+' '+m)});
- for(const e of D.expenses||[])if(e.kind!=='transfer')add('Dépense',e.title,eur(e.amount)+' · '+nm(e.payer)+' · '+(e.cat||''),'argent|'+(e.page==='quotidien'?'quotidien':e.page),'g');
- for(const t of D.ch_tasks||[])add('Tâche',t.title,t.notes||'','chantier|taches|opentask|'+JSON.stringify({id:t.id}),'b');
+ for(const e of D.expenses||[])if(e.kind!=='transfer')add('Dépense',e.title,eur(e.amount)+' · '+Math.round(e.amount/100)+' € · '+nm(e.payer)+' · '+(e.cat||'')+' · '+(e.date?fdL(e.date):''),'argent|'+(e.page==='quotidien'?'quotidien':e.page),'g');
+ for(const t of D.ch_tasks||[])add('Tâche',t.title,[(t.who||[]).map(nm).join(', '),ZN[t.zone]||'',t.poste||'',t.notes||''].filter(Boolean).join(' · '),'chantier|taches|opentask|'+JSON.stringify({id:t.id}),'b');
+ for(const l of D.ch_log||[])add('Journal',(l.text||'Passage au chantier').slice(0,80),[fdL(l.date),(l.who||[l.by]).filter(Boolean).map(nm).join(', '),ZN[l.zone]||''].filter(Boolean).join(' · '),'chantier|photos');
  for(const d of D.vh_docs||[])add('Document',d.title,d.cat||'','vie|documents');
  for(const p of D.vh_pros||[])add('Artisan',p.name||p.title||'',(p.trade||p.job||'')+' '+(p.phone||''),'chantier|artisans');
  for(const m of D.ch_meet||[])add('Réunion',m.title,m.agenda||'','decider|reunions');
@@ -471,7 +480,7 @@ function index(){const o=[],add=(k,t,m,go,c)=>o.push({k,t,m,go,c,s:norm(t+' '+m)
  return o.filter(x=>x.t)}
 
 // ---------- données pour l'accueil et la recherche
-const COLLS=['vh_polls','vh_pollans','expenses','ch_tasks','vh_chores','votes','vote_ans','ch_meet','ch_meetans','ch_we','ch_wereg','ch_dispo','vh_stays','vh_meals','vh_rides','vh_docs','vh_pros','vh_dec','vh_stock','ch_mat','vh_choreduty','vh_issues','ch_buy','ch_buyans','nudge','vh_hist','vh_book','homeprefs','ch_log','vh_gstays','comments','cread','plans','fiches','events','evrsvp','volunteers','ideas','ideavote','monthly','mspots'];
+const COLLS=['vh_polls','vh_pollans','expenses','ch_tasks','vh_chores','votes','vote_ans','ch_meet','ch_meetans','ch_we','ch_wereg','ch_dispo','vh_stays','vh_meals','vh_rides','vh_docs','vh_pros','vh_dec','vh_stock','ch_mat','vh_choreduty','vh_issues','ch_buy','ch_buyans','nudge','vh_hist','vh_book','homeprefs','ch_log','vh_gstays','comments','cread','plans','fiches','events','evrsvp','volunteers','ideas','ideavote','monthly','mspots','photofav','capsule','enquetes','enqvote','astro','groupe','cfollow','notifprefs'];
 async function load(){const {data,error}=await sb.from('kv').select('coll,id,data').in('coll',COLLS);if(error){const o={};for(const c of COLLS){try{o[c]=(JSON.parse(localStorage.getItem('hameau-kv-'+c)||'[]')).map(([id,d])=>({id,...d}))}catch(_){o[c]=[]}}D={...D,...o};if(route.sec==='accueil'||route.sec==='outils'||target()?.[2]==='scep')renderHome();return}
  const o={};for(const c of COLLS)o[c]=[];for(const r of data||[])o[r.coll].push({id:r.id,...r.data});D={...D,...o};try{localStorage.setItem('scep-D-'+me,JSON.stringify(D))}catch(_){}updBadges();pushTC();if(route.sec==='accueil'||route.sec==='outils'||target()?.[2]==='scep')renderHome()}
 let meteo=null;
@@ -497,7 +506,7 @@ function weCard(){if(!me)return '';const {fri,sat,sun,mon}=weWin(),dsp=(p,d)=>(D
  else{const day=[fri,sat,sun].find(d=>dsp(me,d)?.state==='oui'),no=dsp(me,sat)?.state==='non'&&dsp(me,sun)?.state==='non';
   if(day)h+=`<p class="wq">✓ Tu passes ${fdS(day)} dans la journée</p><div class="wb"><button class="lnk" data-wk="no">Je ne viens plus</button><button class="btn ghost" data-wk="edit">Modifier</button></div>`;
   else if(no)h+=`<p class="wq">Tu ne viens pas ce week-end.</p><div class="wb"><span></span><button class="btn ghost" data-wk="edit">Finalement je viens</button></div>`;
-  else h+=`<p class="wq">Tu viens ce week-end ?</p><div class="wb"><button class="btn ghost" data-wk="no">Non</button><button class="btn" data-wk="edit">Oui</button></div>`}
+  else{const hb=weHabit();h+=`<p class="wq">Tu viens ce week-end ?</p><div class="wb"><button class="btn ghost" data-wk="no">Non</button><button class="btn" data-wk="edit">Oui</button></div>${hb?`<button class="btn ghost hab" data-wk="habit">🔁 Comme d’habitude : ${esc(fdS(addD(fri,hb[0])))} → ${esc(fdS(addD(fri,hb[1])))}</button>`:''}`}}
  const gl=[...new Set([sat,sun].flatMap(d=>(D.vh_gstays||[]).filter(x=>x.from<=d&&(x.to||x.from)>=d).map(x=>x.name)))];
  h+=here.length||gl.length?`<p class="sub" style="margin:8px 0 0">Déjà prévu${here.length+gl.length>1?'s':''} : ${here.map(pname).join(' ')}${gl.length?' '+gNames(gl):''}</p>`:'';
  return h+'</section>'}
@@ -517,7 +526,9 @@ async function digest(){try{const now=new Date();if(now.getDay()!==0||now.getHou
  const nS=addD(S,6),pres=new Set();for(const x of D.vh_stays||[])if(x.from<=nS&&(x.to||x.from)>=addD(S,6))pres.add(x.person);for(const x of D.ch_dispo||[])if(x.date===nS&&x.state==='oui')pres.add(x.person);
  const T=(D.ch_tasks||[]).filter(t=>!/^x-/.test(t.zone||'')),p=T.length?Math.round(T.filter(t=>t.status==='done').length*100/T.length):0;
  window.HameauNews?.log({group:'Rappels',text:`Résumé de la semaine : ${bits.length?bits.join(', '):'semaine calme'}. Chantier à ${p} %.${pres.size?` Le week-end prochain, ${pres.size} personne${pres.size>1?'s':''} prévue${pres.size>1?'s':''}.`:' Pense à indiquer si tu viens le week-end prochain.'}`,url:'/la-scep/#accueil',by:''})}catch(_){}}
+function weHabit(){const {fri}=weWin(),C={};for(const x of (D.vh_stays||[]).filter(x=>x.person===me&&x.from<fri)){const d=new Date(x.from+'T12:00'),f=addD(x.from,(5-d.getDay()+7)%7-(d.getDay()===6?7:d.getDay()===0?7:0));const a=Math.round((Date.parse(x.from)-Date.parse(f))/864e5),b=Math.round((Date.parse(addD(x.to||x.from,1))-Date.parse(f))/864e5);if(a<-1||a>2||b<1||b>4)continue;const k=a+'|'+b;C[k]=(C[k]||0)+1}const best=Object.entries(C).sort((x,y)=>y[1]-x[1])[0];return best&&best[1]>=2?best[0].split('|').map(Number):null}
 function weAct(a,el){const {fri,sat,sun,mon}=weWin();
+ if(a==='habit'){const hb=weHabit();if(!hb)return;const from=addD(fri,hb[0]),dep=addD(fri,hb[1]);send('vie',{type:'add',what:'weekend',opt:{fri,from,dep,guests:0}});D.vh_stays=(D.vh_stays||[]).filter(x=>!(x.person===me&&x.from>=addD(fri,-1)&&(x.to||x.from)<=addD(fri,4)));D.vh_stays.push({id:'tmp',person:me,from,to:addD(dep,-1),guests:0});renderHome();toast('C’est noté, comme d’habitude 🔁');setTimeout(load,3000);return}
  if(a==='edit'){weEdit=true;return renderHome()}if(a==='cancel'){weEdit=false;return renderHome()}
  if(a==='g-'||a==='g+'){const b=$('#wg');b.textContent=Math.max(0,Math.min(30,(+b.textContent||0)+(a==='g+'?1:-1)));return}
  const mineOut=()=>{D.vh_stays=(D.vh_stays||[]).filter(x=>!(x.person===me&&x.from>=addD(fri,-1)&&(x.to||x.from)<=addD(fri,4)))};
@@ -541,7 +552,7 @@ const gOnS=d=>(D.vh_gstays||[]).filter(x=>x.from<=d&&(x.to||x.from)>=d);
 const gNames=L=>L.map(n=>`<span class="pn"><i style="--c:#9aa3a8"></i>${esc(n)} <small class="sub">invité</small></span>`).join(' ');
 const presentOn=d=>{const pr=new Set();for(const x of D.vh_stays||[])if(x.from<=d&&(x.to||x.from)>=d)pr.add(x.person);for(const x of D.ch_dispo||[])if(x.date===d&&x.state==='oui')pr.add(x.person);return [...pr].filter(mem)};
 let lastPh=null;
-function latestPhoto(){let best=null;const cand=(p,d,t,z,c)=>{if(typeof p!=='string'||!p)return;const k=(d||'')+'|'+String(c||0).padStart(15,'0');if(!best||k>best.k)best={p,d,t,z,k}};
+function latestPhoto(){let best=null;const FV=new Set((D.photofav||[]).map(x=>x.p||x.id)),lim=addD(today(),-10);const cand=(p,d,t,z,c)=>{if(typeof p!=='string'||!p)return;const k=(FV.has(p)&&(d||'')>=lim?'1':'0')+(d||'')+'|'+String(c||0).padStart(15,'0');if(!best||k>best.k)best={p,d,t,z,k}};
  for(const l of D.ch_log||[])(l.photos||[]).forEach((p,i)=>cand(p?.p||p,l.date,l.text,l.zone,(+l.createdAt||0)+i));
  for(const t of D.ch_tasks||[])(t.photos||[]).forEach((p,i)=>{if(p&&p.d)cand(p.p,p.d,t.title,t.zone,i)});return best}
 async function signPh(){const b=latestPhoto(),im=$('#hph');if(!b||!im)return;if(lastPh&&lastPh.p===b.p&&lastPh.t>Date.now()-50*60e3){im.src=lastPh.u;return}
@@ -549,7 +560,7 @@ async function signPh(){const b=latestPhoto(),im=$('#hph');if(!b||!im)return;if(
 // ---------- page « Plus d’outils »
 const TOOLS=[['Le lieu',[['🗺️','Plan du hameau','lieu|plan','Les pièces, aujourd’hui et demain',1],['🕰️','Histoire','vie|histoire','La frise des grandes étapes du hameau'],['📁','Documents','vie|documents','Actes, assurances, devis, plans']]],
  ['Chantier',[['📘','Fiches pratiques','atelier|fiches','Comment faire, étape par étape',1],['🧮','Calculateur','atelier|calcul','Les matériaux pour une pièce',1],['🙌','Bénévoles','atelier|benevoles','Celles et ceux qui viennent aider',1],['🧰','Artisans','gestion|artisans','Le carnet d’adresses des pros'],['📈','Budget','gestion|budget','Les travaux prévus et ce qui est dépensé']]],
- ['Vie ensemble',[['🎉','Fêtes','ensemble|fetes','Qui vient, qui ramène quoi',1],['📊','En chiffres','ensemble|chiffres','Le chantier en un coup d’œil',1],['📷','Le hameau qui change','ensemble|mois','La photo du mois, et le film de l’année',1],['📖','La BD de la semaine','ensemble|bd','Chaque dimanche, la semaine racontée en BD avec vos photos',1],['🚗','Covoiturage','vie|covoit','Proposer ou rejoindre un trajet'],['📖','Livre d’or','vie|livre','Les mots des invités et des amis'],['🏡','Fiche invités','vie|invites','Ce que voient les invités, et leurs codes']]],
+ ['Vie ensemble',[['🎉','Fêtes','ensemble|fetes','Qui vient, qui ramène quoi',1],['📊','En chiffres','ensemble|chiffres','Le chantier en un coup d’œil',1],['📷','Le hameau qui change','ensemble|mois','La photo du mois, et le film de l’année',1],['📖','La BD de la semaine','ensemble|bd','Chaque dimanche, la semaine racontée en BD avec vos photos',1],['🏡','Journal du hameau','ensemble|journal','Le hameau raconte sa semaine, et l’album des photos de groupe',1],['💌','Capsule temporelle','ensemble|capsule','Des messages scellés jusqu’à la fin du chantier',1],['🔍','L’enquête','ensemble|enquetes','Un objet a disparu ? Suspects, indices, votes',1],['🚗','Covoiturage','vie|covoit','Proposer ou rejoindre un trajet'],['📖','Livre d’or','vie|livre','Les mots des invités et des amis'],['🏡','Fiche invités','vie|invites','Ce que voient les invités, et leurs codes']]],
  ['Décider',[['💡','Boîte à idées','decider|idees','Proposer une idée, voter 👍',1],['💬','Discussions','decider|discussions','Les échanges sur les tâches, achats et réunions'],['📊','Sondages','decider|sondages','Une question rapide au groupe'],['📆','Réunions','decider|reunions','Trouver une date, l’ordre du jour, le compte rendu'],['🗳️','Votes','decider|votes','Les votes aux tantièmes de la copro'],['📜','Décisions','decider|decisions','Le registre de ce qui a été décidé']]],
  ['Au quotidien',[['⚠️','Problèmes','vie|problemes','Une fuite, une panne : le signaler et suivre']]],
  ['Réglages et aide',[['⚙️','Réglages','plus|reglages','Appartements, personnes, mots de passe'],['🎓','Visite guidée','demo','Découvrir l’appli avec de fausses données']]]];
@@ -648,7 +659,8 @@ function mentionsOf(t){const T=nrmS(t),o=new Set();if(/@tous\b/.test(T))mems().f
 async function markSeen(ids){if(!ids.length||!me)return;const S={...cSeen()};ids.forEach(i=>S[i]=1);D.cread=[...(D.cread||[]).filter(x=>x.id!==me),{id:me,seen:S}];try{await sb.from('kv').upsert({coll:'cread',id:me,data:{seen:S},updated_at:new Date().toISOString()})}catch(_){}renderHome();updBadges()}
 function openThread(c,id){if(!cfg||!me){setTimeout(()=>openThread(c,id),600);return}const T=THT[c]||['Élément',''],title=thTitle(c,id);
  const draw=()=>{const L=thMsgs(c,id);
-  const s=sheet(`<h3 style="margin:6px 0 2px">💬 ${esc(title)}</h3><p class="sub" style="margin:0 0 8px">${esc(T[0])}${T[1]?` · <button class="lnk" data-tgo="1">Ouvrir</button>`:''}</p>
+  const fk=c+'~'+id,fon=(D.cfollow||[]).some(x=>x.id===fk+'|'+me&&x.on),auto=thMsgs(c,id).some(x=>x.by===me)||[(thItem(c,id)||{}).by,(thItem(c,id)||{}).payer,...((thItem(c,id)||{}).who||[])].includes(me);
+   const s=sheet(`<h3 style="margin:6px 0 2px">💬 ${esc(title)}</h3><p class="sub" style="margin:0 0 8px">${esc(T[0])}${T[1]?` · <button class="lnk" data-tgo="1">Ouvrir</button>`:''} · ${auto?'<span title="Tu reçois les nouveaux messages">🔔 Tu suis cette discussion</span>':`<button class="lnk" data-fol="${esc(fk)}">${fon?'🔔 Suivie · ne plus suivre':'🔕 Suivre la discussion'}</button>`}</p>
   ${L.length?`<ul class="cm">${L.map(x=>`<li class="${x.by===me?'me':''}"><div class="ch">${pname(x.by)}<small>${esc(cWhen(x.at))}</small></div><p>${cFmt(x.text)}</p>${window.HameauNews?.rxHtml?.('cm~'+x.id)||''}${x.by===me?`<button class="lnk cdel" data-cdel="${esc(x.id)}">Supprimer</button>`:''}</li>`).join('')}</ul>`:'<p class="empty">Pas encore de message. Pose une question, propose une idée, tague quelqu’un avec @.</p>'}
   <form id="cmf"><div class="tagr"><span class="sub">Taguer :</span>${mems().filter(m=>m.id!==me).map(m=>`<button type="button" data-tag="${esc((m.name||'').split(' ')[0])}">@${esc((m.name||'').split(' ')[0])}</button>`).join('')}<button type="button" data-tag="tous">@tous</button></div>
   <textarea name="t" rows="3" maxlength="2000" placeholder="Écris un message… Tape @ suivi d’un prénom pour prévenir quelqu’un"></textarea><button class="btn">Envoyer</button></form>`);
@@ -658,11 +670,12 @@ function openThread(c,id){if(!cfg||!me){setTimeout(()=>openThread(c,id),600);ret
    if(tg){const ta=s.querySelector('textarea');const v=ta.value;ta.value=v+(v&&!/\s$/.test(v)?' ':'')+'@'+tg.dataset.tag+' ';ta.focus();return}
    if(dl){const cid=dl.dataset.cdel,old=(D.comments||[]).find(x=>x.id===cid);if(!old)return;await sb.from('kv').delete().eq('coll','comments').eq('id',cid);D.comments=(D.comments||[]).filter(x=>x.id!==cid);pushTC();draw();renderHome();
     undoToast('Message supprimé',async()=>{const {id:_,...d}=old;const {error}=await sb.from('kv').upsert({coll:'comments',id:cid,data:d,updated_at:new Date().toISOString()});if(error)throw error;D.comments=[...(D.comments||[]),old];pushTC();if(!$('#sheet').hidden&&$('#cmf'))draw();renderHome()})}};
+  {const fb=s.querySelector('[data-fol]');if(fb)fb.onclick=async()=>{const fk=fb.dataset.fol,cur=(D.cfollow||[]).find(x=>x.id===fk+'|'+me),on=!(cur&&cur.on),d={k:fk,by:me,on};D.cfollow=[...(D.cfollow||[]).filter(x=>x.id!==fk+'|'+me),{id:fk+'|'+me,...d}];try{await sb.from('kv').upsert({coll:'cfollow',id:fk+'|'+me,data:d,updated_at:new Date().toISOString()})}catch(_){}toast(on?'🔔 Tu seras prévenu des nouveaux messages':'🔕 Tu ne suis plus cette discussion');draw()}}
   s.querySelector('#cmf').onsubmit=async e=>{e.preventDefault();const ta=e.target.elements.t,t=ta.value.trim();if(!t)return;const bt=e.target.querySelector('.btn');bt.disabled=true;
    const mentions=mentionsOf(t),cid=Date.now().toString(36)+Math.random().toString(36).slice(2,6),data={ref:{c,id},text:t,by:me,at:new Date().toISOString(),mentions};
    const {error}=await sb.from('kv').upsert({coll:'comments',id:cid,data,updated_at:data.at});if(error){bt.disabled=false;return toast('Envoi impossible : '+error.message)}
    D.comments=[...(D.comments||[]),{id:cid,...data}];pushTC();
-   const it=thItem(c,id)||{},own=[it.by,it.taker,...(it.who||[])].filter(Boolean),parts=[...new Set([...thMsgs(c,id).map(x=>x.by),...own])].filter(x=>x&&x!==me&&!mentions.includes(x)),url='/la-scep/#fil~'+c+'~'+id,ex=t.length>90?t.slice(0,90)+'…':t;
+   const it=thItem(c,id)||{},own=[it.by,it.taker,it.payer,...(it.who||[])].filter(Boolean),fol=(D.cfollow||[]).filter(x=>x.k===c+'~'+id&&x.on).map(x=>x.by),parts=[...new Set([...thMsgs(c,id).map(x=>x.by),...own,...fol])].filter(x=>x&&x!==me&&!mentions.includes(x)),url='/la-scep/#fil~'+c+'~'+id,ex=t.length>90?t.slice(0,90)+'…':t;
    if(mentions.length)window.HameauNews?.log({group:'Discussions',text:`${nm(me)} t’a tagué sur « ${title} » : « ${ex} »`,url,to:mentions});
    if(parts.length)window.HameauNews?.log({group:'Discussions',text:`${nm(me)} a écrit sur « ${title} » : « ${ex} »`,url,to:parts});
    draw();renderHome()};
@@ -719,7 +732,7 @@ async function start(){let {data:{session}}=await sb.auth.getSession();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();loadMoney();loadMeteo()}})}
 start();
 </script>
-<script src="/scep-outils.js?v=7"></script>
-<script src="/scep-vibe.js?v=4"></script>
+<script src="/scep-outils.js?v=8"></script>
+<script src="/scep-vibe.js?v=5"></script>
 </body>
 </html>
