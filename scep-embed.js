@@ -114,3 +114,18 @@
  document.addEventListener('focusin',function(e){if(e.target.closest&&e.target.closest('dialog'))setTimeout(function(){fit();showFocus()},320)},true);
  document.addEventListener('close',function(){setTimeout(fit,0)},true);
 })();
+// ---- Lot UX : bouton + discret au défilement, marge en bas, « Nouveau » qui s'efface, bouton Enregistrer toujours visible, retour au même endroit
+(function(){
+ if(window.parent===window)return;var P;try{P=window.parent;void P.document}catch(e){return}
+ var R=document.documentElement;R.classList.add('scep-emb');
+ var st=document.createElement('style');st.textContent='html.scep-emb body{padding-bottom:96px}'+
+  'dialog form>.btns:last-child,dialog form>.foot:last-child{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:3}';
+ (document.head||R).appendChild(st);
+ // 1 · le bouton + se fait petit quand on descend
+ var ly=0;addEventListener('scroll',function(){var y=scrollY;if(Math.abs(y-ly)<12)return;try{P.SCEP_FAB&&P.SCEP_FAB(y>ly&&y>80)}catch(e){}ly=y},{passive:true});
+ // 6 · « Nouveau » : seulement depuis ta dernière visite, et il s'efface une minute après avoir été vu
+ var K='scep-nw',S;try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){S={}}
+ window.SCEP_NEW=function(id,at){var seen=0;try{seen=P.SCEP_VIBE&&P.SCEP_VIBE.seen()||0}catch(e){}at=typeof at==='number'?at:Date.parse(at)||0;if(!seen||!at||at<=seen||at<Date.now()-14*864e5||!id)return false;var now=Date.now();if(S[id]&&now-S[id]>60000)return false;if(!S[id]){S[id]=now;try{var ks=Object.keys(S);if(ks.length>400)ks.sort(function(a,b){return S[a]-S[b]}).slice(0,200).forEach(function(k){delete S[k]});localStorage.setItem(K,JSON.stringify(S))}catch(e){}}return true};
+ // 32 · après une fenêtre, on revient exactement là où on était
+ var saved=null;new MutationObserver(function(ms){ms.forEach(function(m){var d=m.target;if(d.tagName!=='DIALOG')return;if(d.open){if(saved==null)saved=scrollY}else if(saved!=null){var y=saved;saved=null;var back=function(){if(Math.abs(scrollY-y)>4)scrollTo(0,y)};requestAnimationFrame(back);setTimeout(back,120);setTimeout(back,450)}})}).observe(R,{subtree:true,attributes:true,attributeFilter:['open']});
+})();
