@@ -149,6 +149,8 @@ body.modal .fab{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .pn .ttl{font-style:normal;font-size:.85em;margin-left:3px}.wk .hab,.hab{width:100%;margin-top:8px;font-size:14px}
 .tw .twl{list-style:none;margin:6px 0 0;padding:0;display:grid}.tw .twl button{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;padding:10px 2px;border-top:1px solid var(--line);cursor:pointer;font-size:14.5px}.tw .twl li:first-child button{border-top:0}.tw .twl button span:nth-child(2){flex:1}.tw .twl button span:last-child{color:var(--mute)}.tw{margin-bottom:12px}
+.funband{grid-column:1/-1;min-width:0}.funband .lab{margin:4px 0 8px}.funband .fbs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:0 14px 6px;scrollbar-width:none;align-items:stretch}.funband .fbs>section{flex:0 0 84%;scroll-snap-align:center;margin:0;min-width:0}@media(min-width:900px){.funband .fbs>section{flex-basis:46%}}
+.menu.mg .mgl{margin:16px 0 2px;font-size:12.5px;font-weight:700;color:var(--mute);letter-spacing:.02em}.menu.mg .mgl:first-child{margin-top:4px}.menu.mg button{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:8px 2px}.menu.mg button small{margin-left:0;font-size:13px;font-weight:400}.menu.mg button .pn{font-weight:400}
 </style>
 </head>
 <body>
@@ -226,7 +228,7 @@ const SECTIONS=[
  {id:'argent',label:'Argent',subs:[['soldes','Solde','comptes','bilan'],['depenses','Dépenses','comptes','depenses',[['depenses','Tout'],['quotidien','Quotidien'],['travaux','Travaux'],['charges','Charges']]]]},
  {id:'outils',label:'Plus',title:'Plus',subs:[]},
  {id:'decider',label:'Décider',hidden:1,subs:[['discussions','Discussions','scep','discussions'],['sondages','Sondages','vie','sondages'],['reunions','Réunions','chantier','reunions'],['votes','Votes','comptes','votes'],['decisions','Décisions','vie','decisions'],['idees','Boîte à idées','scep','idees']]},
- {id:'vie',label:'Au hameau',hidden:1,subs:[['problemes','Problèmes','vie','problemes'],['autres','Autres','vie','trajets',[['trajets','Covoiturage'],['documents','Documents'],['histoire','Histoire'],['livre','Livre d’or'],['accueil','Fiche invités']]]]},
+ {id:'vie',label:'Au hameau',hidden:1,subs:[['problemes','Problèmes','vie','problemes'],['autres','Infos du hameau','vie','trajets',[['trajets','Covoiturage'],['documents','Documents'],['histoire','Histoire'],['livre','Livre d’or'],['accueil','Fiche invités']]]]},
  {id:'gestion',label:'Gestion',hidden:1,subs:[['budget','Budget','comptes','budget'],['artisans','Artisans','vie','artisans']]},
  {id:'lieu',label:'Le lieu',title:'Plan du hameau',hidden:1,subs:[['plan','Plan du hameau','scep','plan']]},
  {id:'atelier',label:'Atelier',title:'Atelier du chantier',hidden:1,subs:[['fiches','Fiches pratiques','scep','fiches'],['calcul','Calculateur','scep','calcul'],['benevoles','Bénévoles','scep','benevoles']]},
@@ -278,13 +280,16 @@ function navHtml(){const B=badges(),cur=navSec();return SECTIONS.filter(s=>!s.hi
 window.SCEP_FAB=d=>document.body.classList.toggle('fabsm',!!d);
 {let ly=0;document.addEventListener('scroll',e=>{if(e.target.id!=='home')return;const y=e.target.scrollTop;if(Math.abs(y-ly)<12)return;SCEP_FAB(y>ly&&y>80);ly=y},true)}
 function updBadges(){$('#bot').innerHTML=navHtml();$('#side').innerHTML=navHtml();if(!$('#pend')?.hidden)showPend()}
+const SUBGRP={decider:[['votes',['sondages','votes'],'Votes',{sondages:'Sondages rapides',votes:'Votes aux tantièmes'}],['idees',['idees','decisions'],'Idées',{idees:'Boîte à idées',decisions:'Décisions'}]]},lastGrp={};
 function drawNav(){document.body.classList.remove('fabsm');$('#bot').innerHTML=navHtml();$('#side').innerHTML=navHtml();
  const s=secOf(route.sec),subs=s?s.subs:[],ex=EXTRA.find(x=>x[0]===route.sub);
  $('#title').textContent=ex?ex[1]:s?(s.title||s.label):'';
  const show=subs.length>1&&!ex;$('#subs').hidden=!show;document.body.classList.toggle('has-subs',show);
- $('#subs').innerHTML=subs.map(([k,l])=>`<button class="chip${route.sub===k?' on':''}" data-sub="${k}"${route.sub===k?' aria-current="page"':''}>${l}</button>`).join('');
+ const GR=SUBGRP[route.sec]||[],grOf=k=>GR.find(g=>g[1].includes(k));
+  $('#subs').innerHTML=subs.filter(([k])=>{const g=grOf(k);return !g||g[1][0]===k}).map(([k,l])=>{const g=grOf(k),on=g?g[1].includes(route.sub):route.sub===k;return `<button class="chip${on?' on':''}" data-sub="${g?(on?route.sub:(lastGrp[g[0]]||k)):k}"${on?' aria-current="page"':''}>${g?g[2]:l}</button>`}).join('');
  const on=$('#subs .chip.on');if(on)on.scrollIntoView({inline:'nearest',block:'nearest'});
- const t=!ex&&s?s.subs.find(x=>x[0]===route.sub):null,g=t&&t[4];$('#seg2').hidden=!g;document.body.classList.toggle('has-seg',!!g);
+ const t=!ex&&s?s.subs.find(x=>x[0]===route.sub):null,g=t&&t[4],gg=!ex&&grOf(route.sub);if(gg)lastGrp[gg[0]]=route.sub;$('#seg2').hidden=!(g||gg);document.body.classList.toggle('has-seg',!!(g||gg));
+ if(gg&&!g){$('#seg2').innerHTML=gg[1].map(k=>{const e=subs.find(x=>x[0]===k);return `<button class="sg${k===route.sub?' on':''}" data-sub="${k}"${k===route.sub?' aria-current="page"':''}>${esc(gg[3][k]||e?.[1]||k)}</button>`}).join('')}
  if(g){const cur=segView[segKey()]||t[3];$('#seg2').innerHTML=g.map(([v,l])=>`<button class="sg${v===cur?' on':''}" data-seg="${v}"${v===cur?' aria-current="page"':''}>${l}</button>`).join('')}}
 function parse(h){const [a,b]=(h||'').replace(/^#/,'').split('/');if(a==='plus'){const ex=EXTRA.find(x=>x[0]===b);if(ex)return {sec:'plus',sub:b}}
  const s=secOf(a);if(!s)return {sec:'accueil',sub:''};const sub=s.subs.find(x=>x[0]===b)?b:(lastSub[s.id]||s.subs[0]?.[0]||'');return {sec:a,sub}}
@@ -406,23 +411,27 @@ function guide(i){i=i||0;let g=$('#guide');if(!g){g=document.createElement('div'
  g.onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const a=b.dataset.g;if(a==='next')return guide(i+1);g.remove();try{localStorage.setItem('scep-guide-'+me,'1')}catch(_){}if(a==='pres')go('vie','presences');if(a==='demo')window.open('/la-scep/?demo=1','_blank','noopener')};g.querySelector('[data-g]:last-child').focus()}
 
 // ---------- menu Plus
-$('#bWho').onclick=()=>{const s=sheet(`<h2>${esc(nm(me)||'Moi')}</h2><div class="menu">
+$('#bWho').onclick=()=>{const s=sheet(`<h2>${esc(nm(me)||'Moi')}</h2><div class="menu mg">
+ <p class="mgl">Moi</p>
  <button data-m="color">Ma couleur et mon avatar<small>${pname(me)}pour te reconnaître partout</small></button>
- <button data-m="night">Sombre le soir<small>${(()=>{try{return localStorage.getItem('scep-night')==='0'}catch(_){return false}})()?'désactivé : l’appli suit ton téléphone':'activé : l’appli passe en sombre de 21 h à 7 h'}</small></button>
  <button data-m="nmode">Rythme des notifications<small>${(D.notifprefs||[]).find(x=>x.id===me)?.mode==='digest'?'un résumé le soir, sauf quand on te tague':'tout de suite'}</small></button>
+ <button data-m="notif">Notifications<small>${window.HameauNews?.pushOk?.()&&Notification.permission==='granted'?'activées':'à activer'}</small></button>
  <button data-m="astro">Mon signe astro<small>${(()=>{const a=(D.astro||[]).find(x=>x.id===me);return a?esc(a.sign):'pour l’horoscope du chantier du lundi'})()}</small></button>
+ <button data-m="night">Sombre le soir<small>${(()=>{try{return localStorage.getItem('scep-night')==='0'}catch(_){return false}})()?'désactivé : l’appli suit ton téléphone':'activé : l’appli passe en sombre de 21 h à 7 h'}</small></button>
+ <button data-m="pw">Mon mot de passe</button>
+ <p class="mgl">L’appli</p>
  <button data-m="bug">Signaler un souci dans l’appli<small>avec une capture d’écran</small></button>
  <button data-m="reglages">Réglages<small>appartements, personnes</small></button>
- <button data-m="pw">Mon mot de passe</button>
  ${isAdmin?'<button data-m="pwa">Mots de passe des membres<small>admin</small></button>':''}
- <button data-m="notif">Notifications<small>${window.HameauNews?.pushOk?.()&&Notification.permission==='granted'?'activées':'à activer'}</small></button>
  <button data-m="guide">Présentation de l’appli<small>3 écrans pour découvrir La Scep</small></button>
  <button data-m="demo">Démo et visite guidée<small>essayer toute l’appli avec de fausses données</small></button>
+ <button data-m="stock">Espace photos et documents<small id="stoTxt">…</small></button>
+ <p class="mgl">Sauvegardes</p>
  <button data-m="xlsx">Sauvegarde Excel<small>toutes les données dans un fichier</small></button>
  <button data-m="json">Sauvegarde complète<small>fichier technique (JSON) pour tout restaurer</small></button>
  <button data-m="autosave">Sauvegardes automatiques<small>une copie complète chaque lundi</small></button>
  <button data-m="historique">Historique des remises à zéro</button>
- <button data-m="stock">Espace photos et documents<small id="stoTxt">…</small></button>
+ <p class="mgl"></p>
  <button data-m="out">Déconnexion</button></div>
  <p class="sub">Anciennes adresses : <a href="/comptes-hameau/?classic=1" target="_blank">comptes</a> · <a href="/chantier-hameau/?classic=1" target="_blank">chantier</a> · <a href="/vie-hameau/?classic=1" target="_blank">vie</a></p>`);
  storage().then(t=>{const el=$('#stoTxt');if(el)el.textContent=t});
@@ -547,7 +556,7 @@ function quickAct(v,el){const [app,a,id,x]=v.split('|');const li=el.closest('li'
  toast(a==='voteCast'?'Vote enregistré':'Réponse enregistrée');renderHome();updBadges();setTimeout(load,3000)}
 const sunOf=d=>{const w=new Date(d+'T12:00:00').getDay();return w?addD(d,7-w):d};
 const choreDue=(ch,S)=>!ch.done||addD(ch.done,Math.max(7,+ch.freq||7))<=S;
-const HOMEC=[['jour','Aujourd’hui sur le chantier'],['avancement','Le mur du chantier'],['todo','À faire pour toi'],['photo','Dernière photo du chantier'],['weekend','Le week-end'],['solde','Mon solde'],['materiel','Matériel à acheter'],['semaine','La semaine à venir']];
+const HOMEC=[['jour','Aujourd’hui sur le chantier'],['todo','À faire pour toi'],['weekend','Le week-end'],['solde','Mon solde'],['avancement','Le mur du chantier'],['photo','Dernière photo du chantier'],['materiel','Matériel à acheter'],['semaine','La semaine à venir']];
 function homePrefs(){const p=(D.homeprefs||[]).find(x=>x.id===me)||{},all=HOMEC.map(c=>c[0]);let o=(p.order||[]).map(k=>['question','reponse','taches'].includes(k)?'todo':k).filter((k,i,a)=>all.includes(k)&&a.indexOf(k)===i);all.forEach((k,i)=>{if(!o.includes(k))o.splice(Math.min(i,o.length),0,k)});return {order:o,hidden:(p.hidden||[]).filter(k=>all.includes(k))}}
 const fdL=(d,o)=>new Date(d+'T12:00').toLocaleDateString('fr-FR',o||{day:'numeric',month:'short'});
 const tProgH=t=>t.status==='done'?1:(t.checks||[]).length?t.checks.filter(x=>x.d).length/t.checks.length:(t.prog||0)/100;
@@ -629,9 +638,10 @@ function renderHome(){if(route.sec==='outils')return renderTools();if(target()?.
  let sub;if(wa){const k=presentOn(now).length+gOnS(now).length;sub=k?`${k} personne${k>1?'s':''} au hameau aujourd’hui.`:'Personne n’a encore dit qu’il était là.'}
  else if(wn){const k=presentOn(wn.start).length+gOnS(wn.start).length;sub=k?`${new Date(wn.start+'T12:00').getDay()===6||new Date(wn.start+'T12:00').getDay()===5?'Ce week-end':'Le '+fdL(wn.start)}, ${k} personne${k>1?'s':''} ${k>1?'montent':'monte'} au hameau.`:`Week-end de chantier le ${fdL(wn.start)}.`}
  else sub=n?`${n} chose${n>1?'s':''} pour toi.`:['Rien ne t’attend. Va ramasser des châtaignes 🌰','Rien ne t’attend, profite !','Rien à faire pour toi. Le hameau tient tout seul.','Rien ne t’attend. Les loirs dorment tranquilles.'][new Date().getDate()%4];
- const VB=window.SCEP_VIBE,hx=VB?VB.helloExtra({wa,now}):'',VC=VB?VB.cards({wa,now}):'';
+ const VB=window.SCEP_VIBE,hx=VB?VB.helloExtra({wa,now}):'',V2=VB&&VB.cards2?VB.cards2({wa,now}):{top:VB?VB.cards({wa,now}):'',fun:[]},VC=V2.top;
  const hello=`<section class="hello"><h2>${wa?'Bon week-end':hr<5||hr>=18?'Bonsoir':'Bonjour'}${first?(wa?', ':' ')+esc(first):''}</h2><p>${esc(sub)}</p>${hx}</section>`;
  const P=homePrefs();let h='<div class="grid">'+hello+urg+VC;const ord=C.jour?['jour',...P.order.filter(k=>k!=='jour')]:P.order;for(const k of ord)if(!P.hidden.includes(k)&&C[k])h+=C[k];
+ if(V2.fun.length)h+=V2.fun.length===1?V2.fun[0]:`<section class="funband"><p class="lab">Pour le plaisir <span class="sub" style="font:400 13px inherit;font-family:inherit">· ${V2.fun.length} · fais glisser</span></p><div class="fbs">${V2.fun.join('')}</div></section>`;
  h+=`<div class="hfoot"><button class="lnk" data-hp="1">Personnaliser l’accueil</button></div></div>`;
  el.innerHTML=instHtml()+h;signPh()}
 function homeCustom(){const P=homePrefs();let o=[...P.order],hid=new Set(P.hidden);
@@ -735,7 +745,7 @@ async function start(){let {data:{session}}=await sb.auth.getSession();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();loadMoney();loadMeteo()}})}
 start();
 </script>
-<script src="/scep-outils.js?v=8"></script>
-<script src="/scep-vibe.js?v=5"></script>
+<script src="/scep-outils.js?v=9"></script>
+<script src="/scep-vibe.js?v=6"></script>
 </body>
 </html>
