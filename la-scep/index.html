@@ -627,7 +627,7 @@ function index(){const o=[],add=(k,t,m,go,c)=>o.push({k,t,m,go,c,s:norm(t+' '+m)
  return o.filter(x=>x.t)}
 
 // ---------- données pour l'accueil et la recherche
-const COLLS=['vh_polls','vh_pollans','expenses','ch_tasks','vh_chores','votes','vote_ans','ch_meet','ch_meetans','ch_we','ch_wereg','ch_dispo','vh_stays','vh_meals','vh_rides','vh_docs','vh_pros','vh_dec','vh_stock','ch_mat','vh_choreduty','vh_issues','ch_buy','ch_buyans','nudge','vh_hist','vh_book','homeprefs','ch_log','vh_gstays','comments','cread','plans','fiches','events','evrsvp','volunteers','ideas','ideavote','monthly','mspots','photofav','capsule','enquetes','enqvote','astro','groupe','cfollow','notifprefs','avphoto','onboard','enqdef','enqpeine'];
+const COLLS=['vh_polls','vh_pollans','expenses','ch_tasks','vh_chores','votes','vote_ans','ch_meet','ch_meetans','ch_we','ch_wereg','ch_dispo','vh_stays','vh_meals','vh_rides','vh_docs','vh_pros','vh_dec','vh_stock','ch_mat','vh_choreduty','vh_issues','ch_buy','ch_buyans','nudge','vh_hist','vh_book','homeprefs','ch_log','vh_gstays','comments','cread','plans','fiches','events','evrsvp','volunteers','ideas','ideavote','monthly','mspots','photofav','capsule','enquetes','enqvote','astro','groupe','cfollow','notifprefs','avphoto','onboard','enqdef','enqpeine','enqrep'];
 async function load(){const {data,error}=await sb.from('kv').select('coll,id,data').in('coll',COLLS);if(error){const o={};for(const c of COLLS){try{o[c]=(JSON.parse(localStorage.getItem('hameau-kv-'+c)||'[]')).map(([id,d])=>({id,...d}))}catch(_){o[c]=[]}}D={...D,...o};if(route.sec==='accueil'||route.sec==='outils'||target()?.[2]==='scep')renderHome();return}
  const o={};for(const c of COLLS)o[c]=[];for(const r of data||[])o[r.coll].push({id:r.id,...r.data});D={...D,...o};try{localStorage.setItem('scep-D-'+me,JSON.stringify(D))}catch(_){}updBadges();pushTC();avSign();if(route.sec==='accueil'||route.sec==='outils'||target()?.[2]==='scep')renderHome()}
 let meteo=null;
@@ -888,7 +888,7 @@ async function start(){let {data:{session}}=await sb.auth.getSession();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();loadMoney();loadMeteo()}})}
 start();
 </script>
-<script src="/scep-outils.js?v=12"></script>
+<script src="/scep-outils.js?v=13"></script>
 <script src="/scep-vibe.js?v=9"></script>
 </body>
 </html>
