@@ -52,12 +52,42 @@ const SAIS={hiver:{n:'Hiver',sky:['#16202A','#2B3B49'],day:['#8FA6B5','#D3DDE2']
 const saison=()=>{const f=/[?&]saison=(\w+)/.exec(location.search);if(f&&SAIS[f[1]])return f[1];const m=today().slice(5);return m>='12-21'||m<'03-20'?'hiver':m<'06-21'?'printemps':m<'09-22'?'ete':'automne'};
 const WX=c=>c==null?'':c<=1?'ciel clair':c<=3?'nuages':c<=48?'brouillard':c<=57?'bruine':c<=67?'pluie':c<=77?'neige':c<=82?'averses':c<=86?'neige':'orage';
 let sceneK='';
+// le hameau vu de la route, d'après photo : trois maisons, le mur de soutènement, la vigne
+function hamo(s,n,R){const q=(c,k=40)=>n?`color-mix(in srgb,${c} ${k}%,#0C1311)`:c,P=(d,f,x='')=>`<path d="${d}" fill="${f}"${x}/>`,hv=s==='hiver',W=[q('#B9AF9C'),q('#CBC1AD'),q('#C3B59C'),q('#D0C4AC')],T=q(hv?'#8A4A35':'#A9573B'),T2=q('#7E3A28'),B=q('#8A5A38'),O=q('#C98B4C'),V=n?'#FFCF6B':'#33454F';
+ const win=(x,y,w,h,v)=>`<path d="M${x-1.600} ${y-1.600}h${w+3.200}v${h+3.200}h-${w+3.200}z" fill="${q('#E2D8C4')}"/><path d="M${x} ${y}h${w}v${h}h-${w}z" fill="${v||V}"/><path d="M${x+w/2} ${y}v${h}M${x} ${y+h/2}h${w}" stroke="${q('#7A4A2C',60)}" stroke-width=".9"/>`,vol=(x,y,h,c,k=1)=>`<path d="M${x} ${y}l${5*k} ${.7}v${h}l${-5*k} ${-.7}z" fill="${c}"/>`;
+ let g='';
+ // le grand cèdre derrière
+ g+=[[352,150,96,15],[372,150,78,19],[391,150,92,16]].map(([x,b,t,w])=>{const c=q(hv?'#35493C':'#3F5E3C');let d='';for(let i=0;i<5;i++){const y=t+(b-t)*i/5,k=w*(i+1.600)/6;d+=`M${x} ${y-7}L${x-k} ${y+17}H${x+k}z`}return P(d,c)}).join('');
+ // maison de droite et son toit de tuiles
+ g+=P('M311 138 388 148 400 151V214H311z',W[3])+P('M388 148 402 152V214H391z',q('#AFA187'))+P('M306 133 314 128 402 142.500 404 150 388 147.500 312 138.500z',T)+P('M306 133 312 138.500 388 147.500 404 150V152L388 150 311 141z',T2);
+ g+=P('M295 143V131h11v12z',q('#B7A78C'))+P('M293 129.500h15v2.500h-15z',q('#6E6455'))+P('M297 125h7l1.500 4.500h-10z',q('#4F4A42'));
+ // petite maison du milieu
+ g+=P('M270 147 312 151V214H270z',W[2])+P('M268 141 322 146.500 323 151 269 146.500z',T)+P('M269 146.500 323 151V153L269 148.500z',T2);
+ // maison de gauche
+ g+=P('M104 106 192 115V214H97z',W[0])+P('M95 94.500 192 108 192 116 104 107.500z',T)+P('M95 94.500 104 107.500 192 116V118.500L103 110z',T2);
+ // la haute maison
+ g+=P('M191 93 266 106 271 214H191z',W[1])+P('M183 81 272 99.500 275 106.500 192 94.500z',T)+P('M183 81 192 94.500V113L183 108z',T2)+P('M192 94.500 275 106.500 274.500 109 192 97.500z',T2);
+ g+=`<path d="M267 108l3 40 2 60" stroke="${q('#8E9A9C')}" stroke-width="2" fill="none"/>`;
+ // fenêtres et volets
+ g+=win(142,127,12,13)+P('M226 102.500h5.500v6h-5.500z',q('#3A342C'))+P('M223.500 113h11v17h-11z',q('#E2D8C4'))+P('M225 114.500h8v14h-8z',q('#A99E8A'))+win(229,143,9.500,16)+vol(227,142.500,17,O,-1.700)+P('M228 172h11v8h-11z',V);
+ g+=win(291.500,158,6.500,13)+vol(290,157.500,13.500,B,-1)+vol(299.500,157.500,13.500,B,1)+win(334,155,8,13)+vol(332.500,154.500,13.500,B,-1)+vol(343.500,154.500,13.500,B,1)+win(366,158,8,13)+vol(364.500,157.500,13.500,B,-1)+vol(375.500,157.500,13.500,B,1)+win(350,183,8,13,n?'#3B3A30':V)+vol(348.500,182.500,13.500,B,-1)+vol(359.500,182.500,13.500,B,1)+win(380,186,7,13);
+ // mur de soutènement en pierre sèche
+ const m='M0 214 60 206 118 196 186 176 250 183 320 193 400 204V300H0z',id='hm'+s+(n?1:0);g+=`<clipPath id="${id}"><path d="${m}"/></clipPath>`+P(m,q('#6B6353',36))+`<g clip-path="url(#${id})">`;const C=['#8C826E','#7D7462','#9A8F78','#857A68','#A39880'].map(c=>q(c,34));
+ for(let r=0;r<11;r++){let x=-R()*20;while(x<400){const w=11+R()*17,y=170+r*9+(x<186?(186-x)*.19:(x-186)*.13);g+=`<rect x="${x.toFixed(1)}" y="${(y+R()*1.500).toFixed(1)}" width="${(w-1.300).toFixed(1)}" height="${(7+R()*1.200).toFixed(1)}" rx="2.200" fill="${C[R()*5|0]}"/>`;x+=w}}
+ g+=P('M262 262V212q0-3 3-3h15q3 0 3 3v50z',q('#2B2119',70))+P('M259 205h27v4.500h-27z',q('#A89C84',44))+P('M317 262v-38q0-3 3-3h11q3 0 3 3v38z',q('#1B1712',70))+'</g>';
+ // la vigne
+ const F={hiver:['#7A6A55','#6A5B49','#87765E'],printemps:['#7FA24E','#93B85C','#6A8E44'],ete:['#4F7F3A','#64964A','#3F6B32'],automne:['#B4562C','#C98A3A','#8F3F28']}[s].map(c=>q(c,44)),bl=(a,b,w,h,k,z)=>{let o='';for(let i=0;i<k;i++){const t=R()*6.283,u=Math.sqrt(R());o+=`<circle cx="${(a+Math.cos(t)*u*w).toFixed(1)}" cy="${(b+Math.sin(t)*u*h).toFixed(1)}" r="${(z*(.6+R()*.7)).toFixed(1)}" fill="${F[R()*3|0]}"/>`}return o};
+ if(hv){let o='';for(let i=0;i<26;i++){const x=126+R()*48;o+=`M${(148+(x-148)*.35).toFixed(1)} 216Q${(x-6+R()*12).toFixed(1)} ${(178+R()*14).toFixed(1)} ${x.toFixed(1)} ${(146+R()*26).toFixed(1)}`}g+=`<path d="${o}" stroke="${F[0]}" stroke-width="1.300" fill="none" opacity=".9"/>`+bl(150,190,30,20,16,2)}
+ else g+=bl(148,178,27,34,80,7)+bl(190,206,34,16,46,5.500)+bl(60,214,46,8,26,5);
+ if(hv){const N=n?'#93A5B0':'#F3F7F9';g+=P('M95 94.500 192 108 191.500 111 100 98.500z',N)+P('M183 81 272 99.500 273 102.500 187 85.500z',N)+P('M268 141 322 146.500 322 148.500 268.500 143.500z',N)+P('M306 133 314 128 402 142.500 402.500 145 315 131.500 308 135z',N)+P('M293 128h15v2h-15z',N)+`<path d="M0 214 60 206 118 196 186 176 250 183 320 193 400 204" stroke="${N}" stroke-width="3.500" fill="none"/>`}
+ return g}
 function scene(){const s=saison(),S=SAIS[s],h=new Date().getHours(),n=h>=(s==='ete'?21:s==='hiver'?17:19)||h<(s==='ete'?6:8),c=meteo?.c,rain=c>=51&&c<=67||c>=80&&c<=82||c>=95,snow=c>=71&&c<=77||c===85||c===86,sk=n?S.sky:S.day;let r=7;const R=()=>(r=(r*9301+49297)%233280)/233280;let x='';
  if(n&&!(c>3))for(let i=0;i<34;i++)x+=`<circle cx="${R()*400|0}" cy="${R()*150|0}" r="${(.6+R()*1.100).toFixed(1)}" fill="#fff" opacity="${(.4+R()*.6).toFixed(2)}"/>`;
- if(!(c>3)||n)x+=n?'<path d="M112 70a19 19 0 1 0 17 27a15 15 0 0 1-17-27z" fill="#F3EED9"/>':'<circle cx="306" cy="96" r="46" fill="#fff" opacity=".22"/><circle cx="306" cy="96" r="25" fill="#FBE7A1"/>';
+ if(!(c>3)||n)x+=n?'<path d="M56 56a19 19 0 1 0 17 27a15 15 0 0 1-17-27z" fill="#F3EED9"/>':'<circle cx="58" cy="78" r="40" fill="#fff" opacity=".22"/><circle cx="58" cy="78" r="22" fill="#FBE7A1"/>';
  const cr=['M0 205 50 168 104 190 168 142 232 184 296 152 346 180 400 156V300H0z','M0 232 62 204 132 226 206 194 284 226 348 206 400 220V300H0z','M0 262 Q100 236 200 256T400 246V300H0z'];
- let g=cr.map((d,i)=>`<path d="${d}" fill="${n?`color-mix(in srgb,${S.h[i]} ${48-i*8}%,#0A100D)`:S.h[i]}"/>`).join('');
+ const cc=(d,i)=>`<path d="${d}" fill="${n?`color-mix(in srgb,${S.h[i]} ${48-i*8}%,#0A100D)`:S.h[i]}"/>`;let g=cc(cr[0],0),g2;
  if(s==='hiver')g+='<g fill="#EEF4F7" opacity="'+(n?.55:.95)+'"><path d="m168 142 18 12-9 1-7 6-8-5-10 4z"/><path d="m50 168 14 6-9 2-6 4-8-4z"/><path d="m296 152 14 8-8 1-6 5-7-4-7 2z"/></g>';
+ g+=cc(cr[1],1)+hamo(s,n,R)+cc(cr[2],2);
  if(s==='printemps')for(let i=0;i<9;i++){const X=18+i*46+R()*14|0,Y=246+R()*14|0;g+=`<g class="sway" style="animation-delay:-${i}s"><path d="M${X} ${Y+18}q-3-14-9-20m9 20q1-16 5-24m-5 24q6-12 12-15" stroke="#4C6B35" stroke-width="2" fill="none"/><g fill="#F2C230"><circle cx="${X-9}" cy="${Y-3}" r="4"/><circle cx="${X-5}" cy="${Y-9}" r="3.400"/><circle cx="${X+5}" cy="${Y-7}" r="4.200"/><circle cx="${X+9}" cy="${Y-1}" r="3.400"/><circle cx="${X+12}" cy="${Y+4}" r="3"/></g></g>`}
  if(s==='ete')g+=`<path d="M0 262Q90 246 180 262T400 256V300H0z" fill="${n?'#1F4745':'#4E9C98'}"/><path d="M40 274h60M190 280h80M300 270h50" stroke="#fff" opacity=".35" stroke-width="2" stroke-linecap="round"/>`;
  if(s==='automne')for(let i=0;i<6;i++){const X=30+i*66+R()*20|0;g+=`<g><circle cx="${X}" cy="262" r="8" fill="#7A8B3A"/><path d="M${X-9} 262h18M${X} 253v18M${X-6} 256l12 12M${X+6} 256l-12 12" stroke="#7A8B3A" stroke-width="1.500"/><ellipse cx="${X}" cy="263" rx="4.500" ry="4" fill="#6B3418"/></g>`}
