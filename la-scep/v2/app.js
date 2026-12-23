@@ -236,7 +236,7 @@ function openCl(h){const u='#'+h;clOn=true;$('#clx').innerHTML=ic('back')+'Retou
 const clLoad=u=>{clF=document.createElement('iframe');clF.title='Page de l’appli';clF.allow='camera';clF.src='/la-scep/?int=1'+u;$('#cl').appendChild(clF)};
 function shutCl(){if(!clOn)return;clOn=false;$('#cl').classList.remove('on');db?.reload&&db.reload();draw()}
 const openItem=(path,c,id)=>openCl('open:'+encodeURIComponent(path)+'~'+c+'~'+encodeURIComponent(id));
-addEventListener('popstate',()=>{if(shOn)return shut(true);if(clOn&&!history.state?.c)return shutCl();route()});
+addEventListener('popstate',()=>{if(location.hash.startsWith('#open:'))return route();if(shOn)return shut(true);if(clOn&&!history.state?.c)return shutCl();route()});
 
 // ---------- fiche tâche
 const ST=[['todo','À faire'],['doing','En cours'],['done','Finie']];
@@ -464,7 +464,25 @@ function draw(force){if(!ready)return;const w=hold-Date.now();if(w>0&&!force){cl
  if(shOn&&shK?.startsWith('task:')&&!sheet.contains(document.activeElement?.closest?.('input')||null)){const t=L('ch_tasks').find(x=>x.id===shK.slice(5));if(t){const y=SB.scrollTop;taskS(t.id,{keep:1});SB.scrollTop=y}}}
 let q=0;const later=()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;draw()})};
 function go(t,quiet){if(t===tab){$('#p-'+tab).scrollTo({top:0,behavior:calm()?'auto':'smooth'});return}const o=TABS.map(x=>x&&x[0]),d=Math.sign(o.indexOf(t)-o.indexOf(tab));$('#p-'+tab).classList.remove('on');tab=t;const p=$('#p-'+t);p.classList.add('on');draw(1);if(!quiet)history.pushState(null,'','#'+t);if(!calm())p.animate([{opacity:0,transform:`translateX(${24*d}px)`},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.9,.25,1)'})}
-function route(){const h=location.hash.slice(1);if(P[h]){if(h!==tab)go(h,true)}else if(!h||h==='accueil'){if(tab!=='jour')go('jour',true)}else{history.replaceState(null,'','#'+tab);openCl(h)}}
+// ---------- où mène une notification : le bon écran de la nouvelle appli, sinon la page complète
+function dest(url,ref){url=url||'/la-scep/';let m;const W=k=>{A.wid(k);return true},has=(c,id)=>L(c).find(x=>x.id===id),cl=(path)=>ref?.c&&ref?.id?openItem(path,ref.c,ref.id):openCl('open:'+encodeURIComponent(path));
+ $('.hn-bd')?.remove();if(shOn){shOn=false;shut2()}if(clOn){clOn=false;$('#cl').classList.remove('on')}
+ if(/[?&]demo=1/.test(url))return void window.open('/la-scep/?demo=1','_blank','noopener');
+ if(m=/#fil~([^~]+)~(.+)$/.exec(url)){const c=decodeURIComponent(m[1]),id=decodeURIComponent(m[2]);if(c==='ch_tasks'&&has(c,id)){if(tab!=='chantier')go('chantier');ZF=null;return taskS(id)}return openCl('fil~'+m[1]+'~'+m[2])}
+ if(ref?.c==='ch_tasks'){if(tab!=='chantier')go('chantier');ZF=null;return has('ch_tasks',ref.id)?taskS(ref.id):toast('Cette tâche n’existe plus')}
+ if(ref?.c==='expenses'){argF='tout';if(tab!=='argent')go('argent');else draw(1);return has('expenses',ref.id)?expS(ref.id):toast('Cette dépense n’existe plus')}
+ if(m=/^\/(comptes|chantier|vie)-hameau\/?#?([a-z]*)/.exec(url)){const k=m[2];
+  if(m[1]==='comptes'){if(['quotidien','travaux','charges'].includes(k)){argF=k;argG='date';argN=5;go2('argent');const e=$('#p-argent .cps');return e&&setTimeout(()=>e.scrollIntoView({block:'center'}),260)}if(k==='votes'&&L('votes').some(v=>v.status!=='clos'))return W('votes');if(k==='budget')return W('budget');if(!k||k==='bilan')return go2('argent');return cl(url)}
+  if(m[1]==='chantier'){if(!k||k==='taches')return go2('chantier');if(k==='materiel')return W('acheter');if(k==='weekends'&&nextWe()&&(!ref?.id||ref.id===nextWe().id))return W('we');return cl(url)}
+  if(['sejours','presences','calendrier',''].includes(k)){const x=ref?.id&&(has('vh_stays',ref.id)||has('vh_gstays',ref.id));calV='mois';calD=x&&x.from>=today()?x.from:today();const a=today().split('-'),b=calD.split('-');calO=(b[0]-a[0])*12+(b[1]-a[1]);return go2('hameau')}
+  if(k==='sondages'&&L('vh_polls').some(p=>E.v.pollOpen(p)&&(!ref?.id||p.id===ref.id)))return W('sondages');
+  const w={repas:'cuisine',corvees:'corvee',stocks:'stocks',trajets:'trajets',livre:'livre',documents:'documents',decisions:'decisions',artisans:'artisans'}[k];return w?W(w):cl(url)}
+ if(/^\/la-scep/.test(url)){const h=url.split('#')[1]||'';if(h==='nouveautes')return A.news();if(!h||h==='accueil')return go2('jour');if(P[h])return go2(h);const w={'ensemble/fetes':'fetes','ensemble/bd':'bd','ensemble/journal':'diaire','decider/idees':'idees','decider/votes':'votes','decider/sondages':'sondages','venir/repas':'cuisine','venir/corvees':'corvee'}[h];return w?W(w):openCl(h)}
+ go2('jour')}
+const go2=t=>{if(t===tab){draw(1);$('#p-'+t).scrollTo({top:0})}else go(t)};
+const ouvre=h=>{const [p,c,i]=h.slice(5).split('~');dest(decodeURIComponent(p),c&&i?{c:decodeURIComponent(c),id:decodeURIComponent(i)}:null)};
+navigator.serviceWorker?.addEventListener('message',e=>{const d=e.data;if(!d||!d.scepOpen)return;e.ports?.[0]?.postMessage('ok');const f=()=>ready?dest(d.scepOpen,d.ref||null):setTimeout(f,200);f()});
+function route(){const h=location.hash.slice(1);if(P[h]){if(h!==tab)go(h,true)}else if(!h||h==='accueil'){if(tab!=='jour')go('jour',true)}else{history.replaceState(null,'','#'+tab);h.startsWith('open:')?ouvre(h):dest('/la-scep/#'+h)}}
 function annonce(){const a=L('annonce').filter(x=>x.active!==false&&!L('annseen').some(y=>y.id===x.id+'|'+me)).sort((x,y)=>(x.at||0)-(y.at||0))[0];if(!a||shOn||clOn)return;openS(`<div style="text-align:center;padding:10px 0 4px">${a.icon?`<p style="font-size:44px;line-height:1">${esc(a.icon)}</p>`:''}<p class="f" style="font-size:23px;line-height:1.4;margin:12px 0 22px;white-space:pre-line">${esc(a.t)}</p><button class="btn w" data-a="annx" data-v="${esc(a.id)}">${esc(a.btn||'Fermer')}</button></div>`)}
 
 // ---------- démarrage
@@ -478,7 +496,7 @@ async function start(){let {data:{session}}=await sb.auth.getSession();if(!sessi
  const me0=async()=>{const m=mems().find(x=>(x.email||'').toLowerCase()===mail);if(!m){try{const {data:g}=await sb.rpc('is_guest');if(g){location.replace('/la-scep/invite/');return}}catch(_){}boot();$('#login').hidden=false;$('#lgErr').textContent=`L’adresse ${mail} n’est pas encore dans la liste de la copro. Demande à Alexandre de l’ajouter.`;return}
   me=m.id;LS.set('hameau-me',me);sync();
   let n=0;const got=new Set(),fin=()=>{if(ready)return;ready=true;sync();draw(1);faces();boot();route();setTimeout(annonce,900);setTimeout(()=>{if(!clF&&navigator.onLine)clLoad('#accueil')},7000);setTimeout(()=>E.v.syncDuty().catch(()=>{}),4000);
-   window.HameauNews?.init({sb,app:'scep',silent:true,getMe:()=>me,mount:'#hn',onCount:n=>{unseen=n;later()},onLink:(u,r)=>{const m=/^\/la-scep\/#(fil~.+)$/.exec(u||'');m?openCl(m[1]):openCl('open:'+encodeURIComponent(u)+(r?.c&&r?.id?'~'+r.c+'~'+encodeURIComponent(r.id):''))}})};
+   window.HameauNews?.init({sb,app:'scep',silent:true,getMe:()=>me,mount:'#hn',onCount:n=>{unseen=n;later()},onLink:(u,r)=>dest(u,r)})};
   for(const c of COLLS)db.collection(c).onSnapshot(s=>{D[c]=s.docs.map(d=>({id:d.id,...d.data()}));got.add(c);sync();if(c==='avphoto'&&ready)faces();if(!ready&&got.size===COLLS.length)fin();later()},e=>{got.add(c);console.error(c,e);if(got.size===COLLS.length)fin()});setTimeout(()=>got.size&&fin(),6000);
   loadMeteo();setInterval(()=>document.hidden||loadMeteo(),18e5);setInterval(()=>document.hidden||later(),6e4)};
  db.doc('config/main').onSnapshot(s=>{cfg=s.exists?s.data():null;if(cfg&&first){first=false;me0()}else if(cfg){sync();later()}},e=>{boot();$('#login').hidden=false;$('#lgErr').textContent='Impossible de charger les données. Vérifie ta connexion.'})}
