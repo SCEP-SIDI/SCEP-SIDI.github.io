@@ -208,8 +208,8 @@ var STOR={upload:function(path,file){return new Promise(function(res){var fr=new
  getPublicUrl:function(p){return {data:{publicUrl:urlFor(p)}}},
  download:function(p){return fetch(urlFor(p)).then(function(r){return r.blob()}).then(function(b){return {data:b,error:null}})}};
 var USER={id:'demo-lou',email:'lou@demo.lascep.fr',user_metadata:{},app_metadata:{}},SES={access_token:'demo',token_type:'bearer',user:USER};
-function exitDemo(){try{sessionStorage.removeItem('scep-demo')}catch(_){}try{top.location.href='/la-scep/'}catch(_){location.href='/la-scep/'}}
-function resetDemo(){var o=[];for(var i=0;i<RL.length;i++){var k=RL.key(i);if(k&&k.indexOf('scepdemo')===0)o.push(k)}o.forEach(function(k){RL.removeItem(k)});try{top.location.href='/la-scep/?demo=1'}catch(_){location.reload()}}
+function exitDemo(){try{sessionStorage.removeItem('scep-demo')}catch(_){}try{top.location.href='/la-scep/v2/'}catch(_){location.href='/la-scep/v2/'}}
+function resetDemo(){var o=[];for(var i=0;i<RL.length;i++){var k=RL.key(i);if(k&&k.indexOf('scepdemo')===0)o.push(k)}o.forEach(function(k){RL.removeItem(k)});try{top.location.href='/la-scep/v2/?demo=1'}catch(_){location.reload()}}
 var CLIENT={
  auth:{getSession:function(){return P({data:{session:SES},error:null})},getUser:function(){return P({data:{user:USER},error:null})},
   onAuthStateChange:function(){return {data:{subscription:{unsubscribe:function(){}}}}},
@@ -257,82 +257,59 @@ function art(path){var k=(String(path).split('/').pop()||'').split('-')[0],r=rnd
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">'+s+'<rect x="616" y="560" width="176" height="30" rx="15" fill="rgba(255,255,255,.75)"/><text x="704" y="581" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" fill="#333">Photo de démo</text></svg>'}
 
 // ---------- bandeau et visite guidée (uniquement dans la page principale)
-if(window.top!==window||!/^\/la-scep\/?$/.test(location.pathname))return;
+if(window.top!==window||!/^\/la-scep\/v2\/?(index\.html)?$/.test(location.pathname))return;
+// [onglet, titre, texte, élément à montrer, action à lancer avant]
 var ST=[
- ['accueil','Bienvenue dans la démo','Tout est inventé ici : un hameau fictif, huit habitants et quelques mois de chantier. Tu joues Lou, qui vit dans l’appart Lou & Sam. Ce que tu fais reste sur ton appareil : clique partout, rien ne casse.'],
- ['accueil','La barre du bas','Quatre onglets pour l’essentiel : l’Accueil, Je viens (présences, repas, corvées), le Chantier et l’Argent. Tous les autres outils, comme les votes, les sondages, les problèmes ou les documents, sont rangés dans Plus. Une pastille rouge compte ce qui attend ta réponse ; en entrant, une carte liste ces choses une par une : touche-en une pour y aller.',{top:'#bot:not([hidden]),#side'}],
- ['accueil','Le mur du chantier','En haut de l’accueil, l’avancement du chantier se monte comme un mur en pierres sèches : une pierre de plus à chaque tâche avancée. Touche-le pour voir les tâches, ou « Voir le plan ». Pendant un week-end chantier, l’accueil change : d’abord qui est là, les tâches du jour et qui cuisine.',{top:'#hc-avancement'}],
- ['accueil','À faire pour toi','Tout ce qui t’attend, dans une seule liste triée : en rouge les urgences, en jaune les questions et les réponses à donner, en vert tes tâches. Lou n’a pas encore voté pour le couvreur ni répondu au sondage : on peut répondre directement d’ici.',{top:'#hc-todo'}],
- ['accueil','Annoncer sa venue','La carte du week-end permet de dire en deux gestes quel jour tu arrives, quand tu repars et si tu viens avec des invités.',{txt:'week-end'}],
- ['accueil','Le bouton +','Il ajoute n’importe quoi depuis n’importe où : une dépense, des courses, une tâche, une présence, une réunion. Pour une photo, ton téléphone te laisse choisir : en prendre une ou en reprendre dans ta galerie.',{top:'#fab'}],
- ['accueil','La dernière photo','La photo la plus récente du journal de chantier s’affiche en grand, avec sa légende. Touche-la pour voir toutes les photos, de la plus récente à la plus ancienne.',{top:'#hc-photo'}],
- ['accueil','Ton accueil, à ta façon','Tout en bas, « Personnaliser l’accueil » : choisis les cartes à afficher et leur ordre. Ça ne change rien pour les autres.',{top:'[data-hp]'}],
- ['accueil','Actualiser','Sur téléphone, tire n’importe quelle page vers le bas depuis tout en haut : une flèche apparaît, et la page se recharge quand tu lâches.'],
- ['accueil','Quoi de neuf et recherche','La cloche résume tout ce qui s’est passé depuis ta dernière visite, rangé par rubrique. La loupe cherche partout : une dépense, une tâche, un artisan, une décision, une discussion. Sous les nouvelles, les messages et les photos, 🙂 permet de réagir sans écrire.',{top:'#bBell'}],
- ['argent/soldes','Qui doit quoi','Le solde de chacun et de chaque appartement. Positif : on te doit de l’argent. « Qui doit quoi » calcule le plus petit nombre de virements pour tout équilibrer.'],
- ['argent/quotidien','Les dépenses du quotidien','Courses, repas, gaz : partagés à parts égales entre les personnes cochées. Les habitués sont cochés d’office, Jules (occasionnel) ne l’est pas. Ajoute une dépense et regarde les soldes bouger.'],
- ['argent/travaux','Les travaux','Les achats du chantier sont partagés aux tantièmes de chaque appartement, et suivis à part des dépenses du quotidien.'],
- ['argent/budget','Le budget des travaux','Poste par poste, ce qui a été dépensé face à ce qui était prévu. Tout le monde est prévenu quand un poste dépasse 90 %.'],
- ['chantier/taches','Les tâches du chantier','Rangées par zone : chaque appartement, les parties communes, l’administratif. Une tâche peut partir d’un modèle (placo, carrelage…) avec ses étapes à cocher, et être marquée urgente ou facile.'],
- ['chantier/taches','Dire où on en est','Sur une tâche sans étapes, « Où on en est ? » note l’avancement en pourcentage, avec un mot sur ce qui a été fait. Chez Inès et Malik, le sol est retiré à 70 %.',{app:'chantier',sel:'[data-a="tprog"]',pick:'a-clem'}],
- ['chantier/taches','La fiche d’une tâche','Touche une tâche : sa fiche s’ouvre avec qui s’en occupe, quand, l’avancement, les photos avant/après, le matériel et le journal. Le bouton « Modifier » ouvre le formulaire. Et si tu supprimes par erreur, « Annuler » rattrape tout pendant quelques secondes.',{app:'chantier',sel:'li[data-a="task"]',pick:'a-alex'}],
- ['outils','La page Plus','Tous les autres outils, rangés en tuiles : Le lieu, Chantier, Vie ensemble, Décider, Au quotidien, Réglages. Les tuiles orange marquées NOUVEAU viennent d’arriver. Une pastille montre où quelque chose t’attend.',{top:'#home .tools'}],
- ['lieu/plan','Le plan du hameau','Touche un appartement pour voir ses pièces. Chez Lou et Sam, passe de « Aujourd’hui » à « Demain ✨ » pour voir ce que deviendra la grange, ou « Comparer » pour glisser de l’un à l’autre. Une pastille orange compte les tâches en cours dans chaque pièce.',{top:'#home .pv'}],
- ['lieu/plan','Dessiner un plan','« Modifier ce plan » ouvre l’éditeur : on pose des pièces, on les étire du doigt ou on tape leurs mesures, on ajoute portes, fenêtres, prises et poêle. On peut repasser par-dessus le PDF de l’archi après l’avoir mis à l’échelle.'],
- ['atelier/fiches','Les fiches pratiques','Les bonnes méthodes du hameau, étape par étape, avec les erreurs à éviter et qui sait faire. Certaines sont visibles des bénévoles.'],
- ['atelier/calcul','Le calculateur','Choisis un ouvrage et une pièce du plan : les mesures se remplissent toutes seules, et la liste du matériel part en un geste dans les achats.'],
- ['ensemble/fetes','Les fêtes','Qui vient, et qui ramène quoi : touche « Je m’en occupe ». Les anniversaires reviennent tout seuls chaque année.'],
- ['ensemble/chiffres','Le hameau en chiffres','L’avancement, les week-ends, les bénévoles, les dépenses… Et une rétrospective à montrer à tout le monde.'],
- ['atelier/benevoles','Les bénévoles','Leurs savoir-faire, leurs venues, et un message tout prêt pour les inviter au prochain week-end.'],
- ['decider/idees','La boîte à idées','Propose une idée pour le hameau ou pour l’appli, vote 👍 pour celles des autres, et suis ce qu’elles deviennent.'],
- ['decider/discussions','Les discussions','Chaque tâche, problème, achat et réunion a son bouton 💬 Discussion. Écris @prénom pour poser une question : la personne est prévenue, et la question apparaît en haut de son accueil. Ici, toutes les discussions, les plus récentes d’abord.'],
- ['chantier/weekends','Les week-ends chantier','Chacun dit s’il vient. « Préparer le week-end » rassemble les tâches, le matériel et qui sera là, puis un compte rendu garde la trace de ce qui a été fait.'],
- ['chantier/photos','Photos et journal','Les photos racontent l’avancement. Pour chaque tâche, on choisit une photo « avant » et une « après », et on peut tout télécharger par période.'],
- ['chantier/materiel','Le matériel','La liste d’achat, le calculateur de quantités (placo, carrelage, isolant, enduit…) et les achats à valider : ici, chacun vote pour choisir le perforateur.',{app:'chantier',sel:'[data-a="calc"]'}],
- ['vie/presences','Qui est là ?','Un seul calendrier pour les présences, les séjours, les invités et les jours de chantier. Touche un jour pour dire si tu es là.'],
- ['vie/repas','Repas et courses','On se propose pour cuisiner, on note le menu, et la liste de courses se remplit au fil de la semaine.'],
- ['vie/corvees','Les corvées du dimanche','Un binôme fait toutes les corvées du dimanche. L’appli le choisit parmi les présents, en tournant pour que tout le monde y passe.'],
- ['vie/problemes','Signaler un problème','Une fuite, une panne : on le signale avec une photo, tout le monde est prévenu, et on voit qui s’en occupe jusqu’à la réparation.'],
- ['vie/livre','Le livre d’or','Les mots laissés par les invités depuis leur espace, et les vôtres. Un souvenir, un merci, une anecdote du chantier.'],
- ['vie/histoire','L’histoire du hameau','Les grandes étapes du projet en photos. Le diaporama est fait pour montrer le hameau aux visiteurs : essaie-le.',{app:'vie',sel:'[data-a="histshow"]'}],
- ['decider/sondages','Les sondages','Pour les petites questions du quotidien : une personne, une voix. Pizza ou raclette samedi soir ?'],
- ['decider/votes','Les votes aux tantièmes','Pour les décisions de la copro : chaque voix pèse les tantièmes de son appartement. On peut changer d’avis jusqu’à la clôture.'],
- ['decider/reunions','Les réunions','On propose plusieurs dates, chacun dit ce qui lui convient, et le compte rendu alimente le registre des décisions.'],
- ['decider/decisions','Le registre des décisions','Toutes les décisions au même endroit. Quand on en écrit une nouvelle, l’appli rappelle ce qui a déjà été décidé sur le même sujet.'],
- ['vie/invites','Les invités','Un code à 6 chiffres ouvre aux invités un espace simple : la fiche d’accueil, les photos et les avant / après, les tâches faciles, le livre d’or, les courses et le covoiturage.'],
- ['vie/presences','Quand les invités viennent','Les invités annoncent eux-mêmes leur venue depuis leur espace. Ici, Julie vient ce week-end : elle apparaît avec la mention « invité » dans le calendrier, les lits, les repas et sur l’accueil.',{app:'vie',sel:'tr.gst'}],
- ['accueil','Ton menu','En touchant ton prénom : les réglages, ta couleur et ton avatar (une cinquantaine au choix, ou ton propre emoji), les notifications et les sauvegardes Excel de toutes les données.',{top:'#bWho'}],
- ['accueil','À toi de jouer','La visite est finie. Ajoute une dépense, coche une étape, signale un problème : rien ne quitte ton appareil. Le bandeau « Démo » en haut permet de relancer la visite, de tout remettre à zéro ou de quitter la démo.']];
-var CSS='.dmB{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:2100;display:flex;gap:4px;align-items:center;background:#e8893a;color:#2a1405;border-radius:20px;padding:3px 4px 3px 12px;font:700 13px/1 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2)}.dmB button{border:0;background:rgba(255,255,255,.55);color:#2a1405;border-radius:16px;padding:6px 10px;font:600 12px system-ui,sans-serif;cursor:pointer}'+
- '.dmM{position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:2101;background:#fff;color:#1b2226;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:6px;display:grid;min-width:230px}.dmM button{border:0;background:none;text-align:left;padding:12px 14px;font:15px system-ui,sans-serif;border-radius:10px;cursor:pointer;color:inherit}.dmM button:hover{background:#f1f4f5}'+
- '.dmT{position:fixed;left:50%;transform:translateX(-50%);bottom:88px;width:min(460px,calc(100vw - 20px));z-index:2000;background:#1b2226;color:#fff;border-radius:16px;padding:14px 16px 12px;box-shadow:0 12px 34px rgba(0,0,0,.4);font:15px/1.45 system-ui,sans-serif}.dmT h3{margin:0 0 4px;font-size:17px}.dmT p{margin:0 0 10px}.dmT .dmR{display:flex;gap:8px;align-items:center}.dmT small{opacity:.6;margin-right:auto}.dmT button{border:0;border-radius:10px;padding:9px 14px;font:600 14px system-ui,sans-serif;cursor:pointer}.dmT .n{background:#e8893a;color:#2a1405}.dmT .g{background:rgba(255,255,255,.14);color:#fff}.dmT .x{position:absolute;top:6px;right:8px;background:none;color:#fff;font-size:22px;padding:4px 8px}'+
- '@media(min-width:900px){.dmT{bottom:24px}}';
-var DH='.dmHi{outline:3px solid #e8893a!important;outline-offset:3px;border-radius:10px;box-shadow:0 0 0 9px rgba(232,137,58,.3)!important;transition:box-shadow .3s}';
-function css(doc,t,id){if(doc.getElementById(id))return;var s=doc.createElement('style');s.id=id;s.textContent=t;(doc.head||doc.documentElement).appendChild(s)}
-var cur=-1,card=null,hiEl=null,tmr=0;
-var keep=0;function unhi(){if(hiEl)try{hiEl.classList.remove('dmHi')}catch(_){}hiEl=null;clearTimeout(tmr);clearInterval(keep)}
-function appFrame(app){var l=document.querySelectorAll('iframe');for(var i=0;i<l.length;i++)if((l[i].src||'').indexOf('/'+app+'-hameau/')>=0)return l[i];return null}
-function findHi(h){if(!h)return null;var el=null,i,l;
- if(h.top){l=h.top.split(',');for(i=0;i<l.length&&!el;i++){var c=document.querySelector(l[i]);if(c&&c.getClientRects().length)el=c}}
- else if(h.txt){l=document.querySelectorAll('#home .card');for(i=0;i<l.length;i++)if(l[i].getClientRects().length&&l[i].textContent.indexOf(h.txt)>=0){el=l[i];break}}
- else if(h.app){var f=appFrame(h.app);try{var d=f&&f.contentDocument;if(d){css(d,DH,'dmHiCss');if(h.pick){var se=[].slice.call(d.querySelectorAll('select')).filter(function(x){return x.querySelector('option[value="'+h.pick+'"]')})[0];if(se&&se.value!==h.pick){se.value=h.pick;se.dispatchEvent(new Event('change',{bubbles:true}));se.dispatchEvent(new Event('input',{bubbles:true}))}}el=d.querySelector(h.sel)}}catch(_){}}
- return el}
-function hilite(h,tries){unhi();if(!h)return;var el=findHi(h);if(!el){if((tries||0)<14)tmr=setTimeout(function(){hilite(h,(tries||0)+1)},300);return}
- hiEl=el;el.classList.add('dmHi');try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}
- keep=setInterval(function(){if(hiEl&&hiEl.isConnected)return;var e2=findHi(h);if(e2){hiEl=e2;e2.classList.add('dmHi')}},700)}
-function show(i){cur=i;var s=ST[i];if(!s)return endTour();try{FS.setItem('demo-tour',String(i))}catch(_){}
- var want='#'+s[0];if(location.hash!==want)location.hash=want;
- if(!card){card=document.createElement('div');card.className='dmT';card.setAttribute('role','dialog');card.setAttribute('aria-live','polite');document.body.appendChild(card);
-  card.addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(!b)return;var a=b.dataset.t;if(a==='n')show(cur+1);else if(a==='p')show(cur-1);else if(a==='x')endTour();else if(a==='r')resetDemo()})}
- var last=i===ST.length-1;
- card.innerHTML='<button class="x" data-t="x" aria-label="Fermer la visite">×</button><h3>'+s[1]+'</h3><p>'+s[2]+'</p><div class="dmR"><small>'+(i+1)+' / '+ST.length+'</small>'+(i?'<button class="g" data-t="p">Précédent</button>':'')+(last?'<button class="g" data-t="r">Remettre à zéro</button><button class="n" data-t="x">Terminer</button>':'<button class="n" data-t="n">Suivant</button>')+'</div>';
- unhi();tmr=setTimeout(function(){hilite(s[3],0)},700)}
-function endTour(){unhi();if(card){card.remove();card=null}cur=-1;try{FS.setItem('demo-tour','done')}catch(_){}}
+ ['jour','Bienvenue dans la démo','Tout est inventé ici : un hameau fictif, huit habitants et quelques mois de chantier. Tu joues Lou. Ce que tu fais reste sur ton appareil : touche partout, rien ne casse.'],
+ ['jour','Ce qui t’attend','Le plus urgent d’abord. On répond directement sur la carte, et elle disparaît quand c’est traité. Toute la carte se touche, pas seulement son bouton.','#p-jour .todo'],
+ ['jour','Un problème, en une touche','Voici ce qui s’ouvre en touchant la fuite : la photo, qui s’en occupe et la discussion. Tire la fiche vers le bas pour la fermer.','#sheet.on',function(A){A.iss('i1')}],
+ ['jour','Les visages','Un appui long sur un visage ouvre la fiche de la personne : quand elle vient, et ce que vous vous devez.','#p-jour .avs'],
+ ['hameau','Qui est là ?','Touche ta case pour dire Là, Dort, Peut-être ou Absent. « + Séjour » note plusieurs nuits d’un coup, avec tes invités.','#p-hameau .cal'],
+ ['hameau','Les corvées','Un binôme par dimanche, choisi parmi les présents. Coche ce qui est fait, ou échange ton tour.','#pg .card',function(A){A.pg('corvees')}],
+ ['hameau','Les repas','« Je cuisine » pour se proposer. Touche un jour pour écrire le menu et dire qui mange là.','#h-rep .card',function(){hgo('h-rep')}],
+ ['hameau','Tout le reste','Les autres pages sont rangées en trois groupes : Décider, Pratique, Souvenirs et jeux.','#h-pag .card',function(){hgo('h-pag')}],
+ ['hameau','Décider ensemble','Les sondages rapides et les votes aux tantièmes sont au même endroit. Touche une réponse, c’est voté.','#pg .todo',function(A){A.pg('sondages')}],
+ ['chantier','Les zones du chantier','Un anneau par appartement ou partie commune. Il se remplit quand les tâches avancent.','#p-chantier .zs'],
+ ['chantier','Les tâches d’une zone','Rangées par métier. Le rond à gauche finit une tâche, « 3/5 » déplie ses étapes, et le mur gagne une pierre à chaque tâche finie.','#sheet.on',function(){document.querySelector('#p-chantier [data-a=zone][data-v=a-alex]').click()}],
+ ['chantier','Le journal','Les photos du chantier, jour par jour, avec un filtre par zone ou par personne.','#pg .card',function(A){A.pg('journal')}],
+ ['argent','Qui doit quoi','Ton solde en une phrase, et le plus petit nombre de virements pour que tout le monde soit quitte.','#p-argent .card'],
+ ['argent','Les dépenses','Les cinq dernières, puis « Afficher plus ». « Par personne » montre ce que chacun a avancé.','#p-argent .seg:has([data-a=argg])'],
+ ['jour','Le bouton +','Ajoute n’importe quoi depuis n’importe où : une dépense, des courses, une tâche, une photo, un séjour, un problème.','#nav .plus'],
+ ['jour','La loupe, la cloche et ton rond','La loupe cherche partout, même un montant. La cloche raconte ce qui s’est passé. Ton rond ouvre les réglages.','#p-jour .tools'],
+ ['jour','Ton accueil, à ta façon','Choisis tes cartes et leur ordre. Ça ne change rien pour les autres.','#p-jour .hpb'],
+ ['jour','À toi de jouer','La visite est finie. Ajoute une dépense, coche une étape, réponds à un sondage. Le bouton « Démo » permet de revoir la visite, de tout remettre à zéro ou de quitter.']];
+var CSS='.dmB{position:fixed;left:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:21;height:38px;padding:0 16px;border:0;border-radius:19px;background:#F2C230;color:#18201C;font:700 14px "DM Sans",system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}'+
+ '.dmM{position:fixed;left:12px;bottom:calc(138px + env(safe-area-inset-bottom));z-index:101;background:var(--card);color:var(--ink);border-radius:20px;box-shadow:0 12px 34px rgba(0,0,0,.3);padding:6px;display:grid;min-width:240px}.dmM button{text-align:left;padding:13px 14px;font:600 15px "DM Sans",system-ui,sans-serif;border-radius:14px}'+
+ '.dmT{position:fixed;left:12px;right:12px;max-width:460px;margin:0 auto;z-index:100;background:#18201C;color:#EEF0EA;border-radius:22px;padding:16px 16px 14px;box-shadow:0 14px 40px rgba(0,0,0,.45);font:15px/1.45 "DM Sans",system-ui,sans-serif}.dmT.b{bottom:calc(16px + env(safe-area-inset-bottom))}.dmT.h{top:calc(12px + env(safe-area-inset-top))}.dmT h3{font-size:20px;margin:0 40px 5px 0;color:#fff}.dmT p{margin:0 0 13px}.dmT .dmR{display:flex;gap:8px;align-items:center}.dmT small{opacity:.65;margin-right:auto;font-size:13px}.dmT button{min-height:44px;border-radius:22px;padding:0 18px;font:700 14.5px "DM Sans",system-ui,sans-serif}.dmT .n{background:#F2C230;color:#18201C}.dmT .g{background:rgba(255,255,255,.14);color:#fff}.dmT .x{position:absolute;top:6px;right:6px;width:44px;padding:0;color:#fff;font-size:24px}'+
+ '.dmO{position:fixed;z-index:99;border:3px solid #F2C230;border-radius:24px;pointer-events:none;box-shadow:0 0 0 7px rgba(242,194,48,.28);transition:all .25s}html.dmV .dmB,html.dmV #nav:not(.dmN){visibility:hidden}';
+var cur=-1,card=null,ring=null,tmr=[],raf=0;
+function S2(){return window.SCEP2}
+function later(f,t){tmr.push(setTimeout(f,t))}
+function hgo(id){var e=document.getElementById(id),p=document.getElementById('p-hameau');if(e&&p)p.scrollTop=Math.max(0,e.offsetTop-70)}
+function on(s){return !!document.querySelector(s)}
+// referme ce qui est ouvert, un cran après l'autre, puis continue
+function clean(cb,n){n=n||0;var A=S2().A,sh=on('#sheet.on'),cl=on('#cl.on'),pg=on('#pg.on');if(n>8||!sh&&!cl&&!pg)return cb();if(sh)A.x();else if(cl)A.clx();else A.pgx();later(function(){clean(cb,n+1)},260)}
+function place(sel){cancelAnimationFrame(raf);var last='';(function f(){if(cur<0||!card)return;var e=sel&&document.querySelector(sel),r=e&&e.getBoundingClientRect();
+ if(!r||!r.width){if(ring)ring.style.opacity=0}else{if(!ring){ring=document.createElement('div');ring.className='dmO';document.body.appendChild(ring)}
+  var L=Math.max(4,r.left-5),T=Math.max(4,r.top-5),R=Math.min(innerWidth-4,r.right+5),B=Math.min(innerHeight-4,r.bottom+5),k=[L,T,R,B].map(Math.round).join();if(k!==last){last=k;ring.style.cssText='opacity:1;left:'+L+'px;top:'+T+'px;width:'+(R-L)+'px;height:'+Math.max(0,B-T)+'px'}}
+ raf=requestAnimationFrame(f)})()}
+function show(i){var s=ST[i];if(!s)return endTour();cur=i;tmr.forEach(clearTimeout);tmr=[];if(ring)ring.style.opacity=0;try{FS.setItem('demo-tour',String(i))}catch(_){}document.documentElement.classList.add('dmV');
+ if(!card){card=document.createElement('div');card.className='dmT b';card.setAttribute('role','dialog');card.setAttribute('aria-live','polite');document.body.appendChild(card);
+  card.addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(!b)return;var a=b.dataset.t;if(a==='n')show(cur+1);else if(a==='p')show(cur-1);else if(a==='x')endTour()})}
+ var end=i===ST.length-1;
+ card.innerHTML='<button class="x" data-t="x" aria-label="Fermer la visite">×</button><h3>'+s[1]+'</h3><p>'+s[2]+'</p><div class="dmR"><small>'+(i+1)+' sur '+ST.length+'</small>'+(i?'<button class="g" data-t="p">Retour</button>':'')+(end?'<button class="n" data-t="x">C’est parti</button>':'<button class="n" data-t="n">Suivant</button>')+'</div>';
+ cancelAnimationFrame(raf);document.getElementById('nav').classList.toggle('dmN',s[3]==='#nav .plus');
+ clean(function(){var Q=S2(),p=document.getElementById('p-'+s[0]);if(!p.classList.contains('on'))Q.go(s[0]);p.scrollTop=0;
+  later(function(){if(s[4])s[4](Q.A);later(function(){var e=s[3]&&document.querySelector(s[3]);
+   if(e&&!s[4]&&s[3]!=='#nav .plus'){var r=e.getBoundingClientRect(),v=innerHeight;if(r.bottom>v-230)p.scrollTop+=Math.min(r.top-90,r.bottom-(v-240))}
+   later(function(){var e=s[3]&&document.querySelector(s[3]),r=e&&e.getBoundingClientRect();card.className='dmT '+(r&&r.width&&r.top+Math.min(r.height,200)/2>innerHeight*.5?'h':'b');place(s[3])},60)},s[4]?650:60)},320)})}
+function endTour(){tmr.forEach(clearTimeout);tmr=[];cancelAnimationFrame(raf);cur=-1;if(ring){ring.remove();ring=null}if(card){card.remove();card=null}document.documentElement.classList.remove('dmV');document.getElementById('nav').classList.remove('dmN');try{FS.setItem('demo-tour','done')}catch(_){}clean(function(){})}
 window.SCEP_DEMO_TOUR=function(i){show(i||0)};
-function bar(){var b=document.createElement('div');b.className='dmB';b.innerHTML='Démo<button data-d="menu" aria-haspopup="true">Options</button>';document.body.appendChild(b);var m=null;
- b.addEventListener('click',function(e){if(!e.target.closest('[data-d]'))return;if(m){m.remove();m=null;return}m=document.createElement('div');m.className='dmM';
+function bar(){var b=document.createElement('button');b.className='dmB';b.textContent='Démo';b.setAttribute('aria-haspopup','true');document.body.appendChild(b);var m=null;
+ b.addEventListener('click',function(e){e.stopPropagation();if(m){m.remove();m=null;return}m=document.createElement('div');m.className='dmM';
   m.innerHTML='<button data-o="tour">Lancer la visite guidée</button><button data-o="reset">Remettre la démo à zéro</button><button data-o="exit">Quitter la démo</button>';document.body.appendChild(m);
-  m.addEventListener('click',function(ev){var o=ev.target.closest('[data-o]');if(!o)return;m.remove();m=null;if(o.dataset.o==='tour')show(0);else if(o.dataset.o==='reset')resetDemo();else exitDemo()})})}
-function boot(){css(document,CSS+DH,'dmCss');bar();var t=null;try{t=FS.getItem('demo-tour')}catch(_){}if(t==='done')return;var w=0;(function wait(){var hn=document.querySelector('.hn-bd');if(w++<60&&(w<8||hn&&hn.getClientRects().length)){setTimeout(wait,500);return}show(t&&!isNaN(+t)?+t:0)})()}
+  m.addEventListener('click',function(ev){var o=ev.target.closest('[data-o]');if(!o)return;m.remove();m=null;if(o.dataset.o==='tour')show(0);else if(o.dataset.o==='reset')resetDemo();else exitDemo()})});
+ document.addEventListener('click',function(e){if(m&&!m.contains(e.target)){m.remove();m=null}})}
+function boot(){var c=document.createElement('style');c.id='dmCss';c.textContent=CSS;document.head.appendChild(c);bar();var t=null;try{t=FS.getItem('demo-tour')}catch(_){}if(t==='done')return;var w=0;(function wait(){if(w++<80&&(!on('#p-jour .in')||on('#boot'))){setTimeout(wait,250);return}setTimeout(function(){show(0)},500)})()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
