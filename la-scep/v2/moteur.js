@@ -96,7 +96,7 @@ const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
 const fd=(s,o)=>s?pd(s).toLocaleDateString('fr-FR',o||{weekday:'short',day:'numeric',month:'short'}):'';
 const ZONES=[['a-tom','Appart Tom','Appartements'],['a-flo','Appart Flo','Appartements'],['a-antho','Appart Antho','Appartements'],['a-alex','Appart Alexandre & Megan','Appartements'],['a-clem','Appart Clément & Aurélie','Appartements'],['a-val','Appart Val','Appartements'],['c-salle','Salle commune','Parties communes'],['c-jardin','Jardin','Parties communes'],['b-toit','Toiture','Bâtiment entier'],['b-facade','Façade','Bâtiment entier'],['b-reseaux','Réseaux (eau, élec, assainissement)','Bâtiment entier'],['x-admin','Administratif (contrats, assurances, démarches)','Administratif et vie commune'],['x-vie','Vie commune (organisation, appli, entretien)','Administratif et vie commune']].map(([id,name,g])=>({id,name:(window.SCEP_DEMO_ZN||{})[id]||name,g}));
 const GROUPS=['Appartements','Parties communes','Bâtiment entier','Administratif et vie commune'];
-const POSTES=['Électricité','Plomberie','Toiture','Ouvertures','Chappes','Cloisons/Isolation/Peinture','Fenêtres','Façade','Échafaudage','Administratif','Organisation','Entretien','Autre'];
+const POSTES=['Électricité','Plomberie','Toiture','Ouvertures','Chappes','Cloisons/Isolation/Peinture','Fenêtres','Façade','Échafaudage','Démolition','Finitions','Administratif','Organisation','Entretien','Autre'];
 const zname=id=>ZONES.find(z=>z.id===id)?.name||'';
 const fdt=s=>{if(!s)return '';const [d,t]=s.split('T'),r=fd(d,{weekday:'long',day:'numeric',month:'long'})+(t?' à '+t.replace(':','h'):'');return r.charAt(0).toUpperCase()+r.slice(1)};
 const mWhen=m=>m.status!=='sondage'?((m.slots||[]).find(s=>s.id===m.chosen)?.dt||''):'';
