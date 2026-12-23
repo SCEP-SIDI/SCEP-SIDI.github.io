@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head><script src="/scep-demo.js"></script><script>/* choix de version : chacun ouvre la sienne ; int=1 = affichée dans la nouvelle version */
-(function(){try{var q=location.search,t=self===top;if(/[?&]int=1/.test(q)&&!t){window.SCEP_INT=1;document.documentElement.classList.add('int');return}if(t&&!/[?&]v=1/.test(q)&&localStorage.getItem('scep-ver')==='2')location.replace('/la-scep/v2/'+location.hash)}catch(_){}})();</script><script src="/scep-ptr.js" defer></script>
+(function(){try{var q=location.search,t=self===top;if(/[?&]int=1/.test(q)&&!t){window.SCEP_INT=1;document.documentElement.classList.add('int');return}if(t&&!/[?&]v=[13]/.test(q)&&localStorage.getItem('scep-ver')==='2')location.replace('/la-scep/v2/'+location.hash)}catch(_){}})();</script><script src="/scep-ptr.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>La Scep</title>
@@ -945,9 +945,10 @@ async function start(){let {data:{session}}=await sb.auth.getSession();
  $('#whoN').textContent=m.name.split(/\s|&/)[0];setAvEl();
  sb.from('admins').select('email').eq('email',email).maybeSingle().then(({data})=>{isAdmin=!!data}).catch(()=>{});
  apply();
+ // nouvelle version par défaut pour tout le monde, sauf choix contraire enregistré
+ if(!window.SCEP_INT&&self===top&&!/[?&]v=1/.test(location.search)&&!window.SCEP_DEMO&&sessionStorage.getItem('scep-demo')!=='1'){try{const {data,error}=await sb.from('kv').select('data').eq('coll','uiver').eq('id',me).maybeSingle();if(!error&&data?.data?.v!==1){try{localStorage.setItem('scep-ver','2')}catch(_){}location.replace('/la-scep/v2/'+location.hash);return}}catch(_){}}
  let fresh=false;try{if(!localStorage.getItem('scep-guide-'+me)){const {data:sn}=await sb.from('kv').select('id').eq('coll','seen').eq('id',session.user.id).maybeSingle();fresh=!sn;if(!fresh)localStorage.setItem('scep-guide-'+me,'1')}}catch(_){}
  if(fresh&&!window.SCEP_INT)guide();
- if(!window.SCEP_INT&&self===top)sb.from('kv').select('data').eq('coll','uiver').eq('id',me).maybeSingle().then(({data})=>{if(data?.data?.v===2&&!/[?&]v=1/.test(location.search)){try{localStorage.setItem('scep-ver','2')}catch(_){}location.replace('/la-scep/v2/'+location.hash)}}).catch(()=>{});
  window.HameauNews?.init({sb,app:'scep',silent:!!window.SCEP_INT,getMe:()=>me,mount:'#hnMount',onCount:n=>{const b=$('#bBadge');b.hidden=!n;b.textContent=n>9?'9+':n},onLink:(u,r)=>openUrl(u,r)});
  $('#bBell').onclick=()=>window.HameauNews?.check(true);
  frame('comptes');setTimeout(()=>{frame('chantier');frame('vie')},1500);
