@@ -3,165 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>La Scep · invités</title>
+<title>La Scep, espace invités</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#EEF0EA" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#101513" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
-<style>h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600}
-:root{color-scheme:light dark;--bg:light-dark(#EEF0EA,#101513);--card:light-dark(#FFFFFF,#1A221E);--ink:light-dark(#18201C,#EEF0EA);--mute:light-dark(#5C6660,#9AA49E);--line:light-dark(#DCE0D8,#26302B);--soft:light-dark(#E6E9E2,#222B27);--acc:light-dark(#234A37,#F2C230);--acc-ink:light-dark(#FFFFFF,#18201C);--acc-soft:light-dark(#DDE7E0,#36321B);--warn:light-dark(#C2472A,#E4785E);--warn-soft:light-dark(#F3DDD5,#3A2622);--blue:light-dark(#3E5A6E,#A9C0D0);--blue-soft:light-dark(#E2E8EC,#24313A);--moss:light-dark(#4D6B33,#8FB06C);--moss-soft:light-dark(#D9E2CC,#2E3A27);--broom:light-dark(#D9A430,#E3B54A);--stone2:light-dark(#B3B5AC,#4A5355);--s1:light-dark(#6F6B61,#8F897B);--s2:light-dark(#878071,#A69D88);--s3:light-dark(#5D615B,#7A7F78);--s4:light-dark(#9C937F,#B8AE97)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'DM Sans',system-ui,sans-serif;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
-button,input{font:inherit;color:inherit}button{cursor:pointer}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-header{position:sticky;top:0;z-index:5;background:var(--acc);color:var(--acc-ink);padding:calc(14px + env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;gap:10px}
-header h1{margin:0;font-size:20px;flex:1}
-header button{border:1px solid rgba(255,255,255,.4);background:transparent;color:inherit;border-radius:18px;height:36px;padding:0 12px;font-size:14px;font-weight:600}
-main{max-width:760px;margin:0 auto;padding:16px 14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
-h2{margin:0 0 6px;font-size:20px}h3{margin:0 0 4px;font-size:16px}
-.sub{color:var(--mute);font-size:14px;margin:4px 0 0}
-.t{white-space:pre-wrap;margin:6px 0 0}
-#lf textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);color:var(--ink);font:inherit;font-size:17px;resize:vertical}#lf input[type=file]{display:block;margin-top:6px;font-size:15px}
-.bk .t{font-family:Fraunces,Georgia,serif;font-size:18px;line-height:1.5}.bkp{display:block;width:100%;max-height:380px;object-fit:cover;border-radius:12px;margin-top:10px;background:var(--soft)}.bkd{background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;font-size:14px;padding:8px 0 0;cursor:pointer}
-.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 18px;border:0;border-radius:14px;background:var(--acc);color:var(--acc-ink);font-weight:700;text-decoration:none}.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
-#gsf{display:grid;gap:10px;margin-top:10px}#gsf .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#gsf label{display:grid;gap:4px;font-size:14px;color:var(--mute)}#gsf input[type=date]{height:52px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:var(--card);color:var(--ink);font-size:17px}.gwe{display:flex;flex-wrap:wrap;gap:8px}.gwe button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600}.gok{font-size:17px;margin:6px 0 10px}
-.ghost{background:var(--soft);color:var(--ink)}
-label{display:grid;gap:4px;font-weight:600;font-size:14px}
-input[type=text],input[inputmode]{height:52px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);font-size:18px}
-.code{letter-spacing:.4em;font-size:26px!important;text-align:center;font-weight:800}
-.err{color:var(--warn);font-size:14px;margin:0}
-nav.bot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:6}
-nav.bot button{height:64px;border:0;background:none;font-size:11px;padding:0 2px;white-space:nowrap;font-weight:700;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-nav.bot button.on{color:var(--acc)}
-nav.bot svg{width:22px;height:22px}
-.frise{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scroll-snap-type:x proximity}
-.cmps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}.cmps figure{margin:0}.cmps figcaption{font-size:14px;margin-top:6px}
-.cmp{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:12px;background:var(--soft);--p:50%;touch-action:pan-y}.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}.cmp .top{position:absolute;inset:0;clip-path:inset(0 0 0 var(--p))}.cmp .bar{position:absolute;top:0;bottom:0;left:var(--p);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.5);pointer-events:none}.cmp .lb{position:absolute;top:8px;font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:999px;pointer-events:none}.cmp .lb.l{left:8px}.cmp .lb.r{right:8px}.cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
-.frise img,.ph0{flex:none;width:140px;height:110px;object-fit:cover;border-radius:10px;background:var(--soft);scroll-snap-align:start}
-.zone{border-top:1px solid var(--line);padding:10px 0}
-.zone>button{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:4px 0;min-height:44px}
-.zone>button b{flex:1}
-.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:6px}.bar i{display:block;height:6px;background:var(--acc)}
-.task{background:var(--soft);border-radius:12px;padding:10px 12px;margin:8px 0}
-.pill{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;background:var(--card)}
-.cks{display:grid;gap:6px;margin-top:8px}
-.ck{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:6px 12px;text-align:left}
-.ck.on{color:var(--mute);text-decoration:line-through}
-.ck span{font-size:18px;flex:none}
-.shop{list-style:none;margin:8px 0 0;padding:0}.shop li{padding:10px 0;border-top:1px solid var(--line)}
-.row{display:flex;gap:8px}.row input{flex:1}
-.fab{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:30px;border:0;background:var(--acc);color:var(--acc-ink);box-shadow:0 8px 20px rgba(46,106,78,.38);font-size:30px;z-index:7}
-.toast{position:fixed;left:16px;right:16px;bottom:calc(90px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;font-weight:600;display:none;z-index:9}.toast.on{display:block}
-[hidden]{display:none!important}
-.vitj{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:16px;margin:0 0 12px}
-</style>
+<link rel="stylesheet" href="../v2/style.css?v=8">
+<style>.un{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}a.btn{text-decoration:none}#sb a:not(.btn),.jin a{color:var(--acc);font-weight:600}
+#join{position:fixed;inset:0;background:var(--bg);z-index:80;overflow:auto}#join .vit{display:block;width:100%;height:38vh;object-fit:cover}.jin{position:relative;max-width:440px;margin:0 auto;padding:26px 22px 40px}.jin h1{font-size:36px;letter-spacing:-.025em}#join .code{font-size:26px!important;font-weight:700;letter-spacing:.16em;text-align:center}
+.avap{position:relative;height:230px;border-radius:16px;overflow:hidden;background:var(--soft)}.avap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.avap .ap{clip-path:inset(0 0 0 var(--x))}.avap>i{position:absolute;top:0;bottom:0;left:var(--x);width:3px;margin-left:-1.5px;background:#fff}.avap>i:after{content:"‹ ›";position:absolute;left:-19px;top:calc(50% - 20px);width:40px;height:40px;border-radius:50%;background:#fff;color:#18201C;font:800 15px/38px 'DM Sans',sans-serif;text-align:center}.avap input{position:absolute;inset:0;width:100%;height:100%!important;min-height:0;opacity:0;cursor:ew-resize;padding:0}</style>
 </head>
 <body>
-<header><h1 id="ti">La Scep</h1><button id="out" hidden>Quitter</button></header>
-<main id="m"><p class="sub">Chargement…</p></main>
-<nav class="bot" id="nav" hidden></nav>
-<input type="file" id="file" accept="image/*" multiple hidden>
-<button class="fab" id="fab" aria-label="Ajouter une photo" hidden>+</button>
-<div class="toast" id="toast" role="status"></div>
-<script src="/scep-ptr.js" defer></script>
+<div id="boot" aria-hidden="true"><div class="bw"></div><b>La Scep</b></div>
+<main><div class="page on" id="p-sejour"></div><div class="page" id="p-hameau"></div><div class="page" id="p-chantier"></div><div class="page" id="p-souvenirs"></div></main>
+<nav class="nav" id="nav" aria-label="Navigation" hidden></nav>
+<div id="veil"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Fiche"><div class="grab"><i></i></div><div id="sb"></div></div>
+<div id="toast" role="status"></div>
+<div id="join" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="/comptes-hameau/config.js"></script>
-<script>
-'use strict';
-const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const C=window.HAMEAU||{},sb=window.supabase.createClient(C.url,C.key);
-let tt;const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2800)};
-const link=t=>esc(t).replace(/https:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/(?:\+33|0)[1-9](?:[ .-]?\d{2}){4}/g,p=>`<a href="tel:${p.replace(/[^\d+]/g,'')}">${p}</a>`);
-const ZONES=[['a-tom','Appart Tom','Appartements'],['a-flo','Appart Flo','Appartements'],['a-antho','Appart Antho','Appartements'],['a-alex','Appart Alexandre & Megan','Appartements'],['a-clem','Appart Clément & Aurélie','Appartements'],['a-val','Appart Val','Appartements'],['c-salle','Salle commune','Parties communes'],['c-jardin','Jardin','Parties communes'],['b-toit','Toiture','Bâtiment entier'],['b-facade','Façade','Bâtiment entier'],['b-reseaux','Réseaux (eau, élec, assainissement)','Bâtiment entier']];
-const fd=(d,o)=>d?new Date(d+'T12:00').toLocaleDateString('fr-FR',o||{day:'numeric',month:'short'}):'';
-const IC={l:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 7l1 2 2 .3-1.5 1.4.4 2.1L12 11.8l-1.9 1 .4-2.1L9 9.3l2-.3z"/>',b:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',p:'<rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/>',c:'<path d="m14 7 3-3 3 3-3 3"/><path d="M15.5 8.5 5 19l-1-1L14.5 7.5"/><path d="M3 21h8"/>',s:'<path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M6 6 5 3H2"/>',r:'<path d="M5 17h14v-5l-2-5H7l-2 5z"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/><path d="M5 12h14"/>'};
-const TABS=[['b','Bienvenue'],['p','Photos'],['c','Chantier'],['l','Livre d’or'],['s','Courses'],['r','Trajets']];
-let D=null,tab='b',open={},urls={},uid='';
-
-async function joinView(msg){$('#nav').hidden=true;$('#fab').hidden=true;$('#out').hidden=true;$('#ti').textContent='La Scep';
- let mem0={};try{mem0=JSON.parse(localStorage.getItem('scep-invite')||'{}')}catch(_){}const vit=sb.storage.from('vitrine').getPublicUrl('entree.jpg').data.publicUrl+'?d='+new Date().toISOString().slice(0,10);
- $('#m').innerHTML=`<img class="vitj" src="${esc(vit)}" alt="Le hameau" onerror="this.remove()"><section class="card"><h2>${mem0.name?'Te revoilà, '+esc(mem0.name)+' !':'Bienvenue au hameau'}</h2><p class="sub">Entre le code à 6 chiffres que t’a donné la personne qui t’invite, et ton prénom.</p>
- <form id="jf" style="display:grid;gap:12px;margin-top:12px"><label>Code d’invitation<input class="code" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••" value="${esc(mem0.code||'')}"></label>
- <label>Ton prénom<input type="text" name="name" maxlength="40" autocomplete="given-name" value="${esc(mem0.name||'')}"></label><p class="err" id="je">${esc(msg||'')}</p><button class="btn">Entrer</button></form>
- <p class="sub" style="margin-top:14px">Tu fais partie de la copro ? <a href="/la-scep/">Ouvre La Scep</a>.</p></section>`;
- $('#jf').onsubmit=async e=>{e.preventDefault();const f=e.target.elements,b=e.target.querySelector('button');b.disabled=true;$('#je').textContent='';
-  try{const r=await fetch(C.url+'/functions/v1/guest-join',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.key},body:JSON.stringify({code:f.code.value,name:f.name.value})});const j=await r.json();
-   if(!r.ok||!j.access_token){$('#je').textContent=j.error||'Impossible d’entrer pour l’instant.';return}
-   try{localStorage.setItem('scep-invite',JSON.stringify({code:String(f.code.value).replace(/\D/g,''),name:j.name||f.name.value}))}catch(_){}
-   await sb.auth.setSession({access_token:j.access_token,refresh_token:j.refresh_token});start()}
-  catch(x){$('#je').textContent='Pas de réseau ? Réessaie dans un instant.'}finally{b.disabled=false}}}
-
-function nav(){$('#nav').hidden=false;$('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${tab===k?'on':''}" data-t="${k}"${tab===k?' aria-current="page"':''}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${l}</button>`).join('');$('#fab').hidden=tab!=='p'}
-$('#nav').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;render();scrollTo(0,0)};
-
-const pdc=t=>{const d=t.end||t.start||'',n=new Date(),td=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');return d&&d>td?td:d};
-function allPhotos(){const o=[];for(const t of D.tasks||[])for(const p of t.photos||[])o.push({p:p?.p||p,d:(p&&p.d)||pdc(t),l:t.title});for(const x of D.logs||[])for(const p of x.photos||[])o.push({p:p?.p||p,d:x.date||'',l:x.text||''});return o.filter(x=>typeof x.p==='string')}
-async function signed(paths){const need=[...new Set(paths)].filter(p=>!urls[p]);for(let i=0;i<need.length;i+=100){const {data}=await sb.storage.from('tickets').createSignedUrls(need.slice(i,i+100),3600);(data||[]).forEach(r=>{if(r.signedUrl)urls[r.path]=r.signedUrl})}
- document.querySelectorAll('img[data-p]').forEach(i=>{if(urls[i.dataset.p])i.src=urls[i.dataset.p]})}
-const monday=d=>{const x=new Date(d+'T12:00'),w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return x.toISOString().slice(0,10)};
-const addD=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
-
-function render(){nav();const m=$('#m');let h='';
- if(tab==='b'){const w=D.welcome||{};const MS=D.mystays||[],WE=(D.we||[]).filter(x=>(x.end||x.start)>=new Date().toISOString().slice(0,10)).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,3),dep=x=>x.dep||addD(x.to||x.from,1),L={weekday:'long',day:'numeric',month:'long'};
-  const venue=`<section class="card"><h2>Tu viens quand ?</h2>${MS.map(x=>`<p class="gok">✓ Tu arrives le <b>${esc(fd(x.from,L))}</b> et tu repars le <b>${esc(fd(dep(x),L))}</b>${x.note?`<br><span class="sub">${esc(x.note)}</span>`:''}</p><div class="row"><button class="btn ghost" data-gse="${esc(x.id)}">Modifier</button><button class="bkd" data-gsd="${esc(x.id)}">Je ne viens plus</button></div>`).join('')}
-   ${MS.length?`<p style="margin:12px 0 0"><button class="bkd" data-gsnew="1">+ Une autre venue</button></p>`:'<p class="sub">Dis-nous quand tu viens : tu apparaîtras dans le planning du hameau (lits, repas, présents).</p>'}
-   <form id="gsf"${MS.length?' hidden':''}>${WE.length?`<div class="gwe">${WE.map(x=>`<button type="button" data-gwe="${esc(x.start)}|${esc(x.end||x.start)}">🔨 ${esc(x.title)} · ${esc(fd(x.start))}</button>`).join('')}</div>`:''}<div class="two"><label>J’arrive le<input type="date" name="a" required></label><label>Je repars le<input type="date" name="d" required></label></div><label>Un petit mot (facultatif)<input type="text" name="n" maxlength="140" placeholder="J’arrive en train vers 18 h"></label><button class="btn">Je viens</button></form></section>`;const S=[['venir','🚗','Comment venir'],['dormir','🛏️','Où dormir'],['regles','🏡','Règles de la maison'],['apporter','🎒','Quoi apporter'],['wifi','📶','Wi-Fi'],['contacts','📞','Contacts'],['pratique','🧭','Infos pratiques']];
-  h=venue+`<section class="card"><h2>${esc(w.titre||'Bienvenue au hameau')}</h2><p class="t">${esc(w.intro||'')}</p><p class="sub">Bonjour ${esc(D.me)} ! Ici tu peux voir les photos du chantier, ce qui avance, aider en cochant ce que tu as fait, ajouter des courses et monter dans un covoiturage.</p></section>`+
-   S.filter(([x])=>w[x]||(x==='venir'&&w.maps)).map(([x,i,t])=>`<section class="card"><h3><span aria-hidden="true">${i}</span> ${t}</h3><p class="t">${link(w[x]||'')}</p>${x==='venir'&&/^https:\/\//.test(w.maps||'')?`<p><a class="btn" href="${esc(w.maps)}" target="_blank" rel="noopener">Ouvrir l’itinéraire</a></p>`:''}</section>`).join('')}
- else if(tab==='p'){const ph=allPhotos(),G={};for(const x of ph){const we=(D.we||[]).find(w=>x.d&&addD(w.start,-1)<=x.d&&x.d<=addD(w.end||w.start,1));const k=we?'w'+we.id:x.d?'s'+monday(x.d):'z';(G[k]??={t:we?we.title+' · '+fd(we.start):x.d?'Semaine du '+fd(monday(x.d),{day:'numeric',month:'long'}):'Sans date',d:we?we.start:x.d||'',l:[]}).l.push(x)}
-  const gs=Object.values(G).sort((a,b)=>(b.d||'').localeCompare(a.d||''));gs.forEach(g=>{g.l=g.l.map((x,i)=>({...x,_i:i})).sort((a,b)=>(b.d||'').localeCompare(a.d||'')||b._i-a._i)});
-  const BA=(D.tasks||[]).map(t=>{const P=t.photos||[];let p=null;if(t.ba&&t.ba.a&&t.ba.b&&t.ba.a!==t.ba.b)p=[t.ba.a,t.ba.b];else{const a=P.find(x=>x?.k==='avant'),b=[...P].reverse().find(x=>x?.k==='après');if(a&&b)p=[a.p,b.p]}return p?{t,p}:null}).filter(Boolean);
-  h=`<section class="card"><h2>Avancement en photos</h2><p class="sub">${ph.length} photo${ph.length>1?'s':''}, de la plus récente à la plus ancienne. Touche + pour ajouter les tiennes.</p></section>`+(BA.length?`<section class="card"><h2>Avant / après</h2><p class="sub">Fais glisser sur la photo pour comparer.</p><div class="cmps">${BA.map(x=>`<figure><div class="cmp" style="--p:50%"><img data-p="${esc(x.p[0])}" alt="Avant : ${esc(x.t.title)}"><div class="top"><img data-p="${esc(x.p[1])}" alt="Après : ${esc(x.t.title)}"></div><span class="bar" aria-hidden="true"></span><span class="lb l">Avant</span><span class="lb r">Après</span><input type="range" min="0" max="100" value="50" aria-label="Glisser pour comparer avant et après"></div><figcaption>${esc(x.t.title)}</figcaption></figure>`).join('')}</div></section>`:'')+(gs.length?gs.map(g=>`<section class="card"><h3>${esc(g.t)}</h3><p class="sub">${g.l.length} photo${g.l.length>1?'s':''}</p><div class="frise">${g.l.map(x=>`<img data-p="${esc(x.p)}" alt="${esc(x.l)}" loading="lazy">`).join('')}</div></section>`).join(''):'<p class="sub">Pas encore de photos.</p>');
-  setTimeout(()=>signed([...ph.map(x=>x.p),...BA.flatMap(x=>x.p)]),0)}
- else if(tab==='c'){const T=D.tasks||[],mn=id=>(D.members||[]).find(m=>m.id===id)?.name||'';
-  h=`<section class="card"><h2>Plan du hameau</h2><p class="sub">Touche une partie du hameau pour voir ses tâches. Si tu as aidé, coche les cases de ce que tu as fait.</p></section>`;
-  {const E=T.filter(t=>t.easy&&t.status!=='done'&&ZONES.some(z=>z[0]===t.zone));if(E.length)h+=`<section class="card"><h2>Envie de donner un coup de main ?</h2><p class="sub">Des tâches faciles, sans expérience particulière.</p>${E.map(t=>{const cs=t.checks||[];return `<div class="task"><b>${esc(t.title)}</b> <span class="pill">${esc((ZONES.find(z=>z[0]===t.zone)||[])[1]||'')}</span>${cs.length?`<div class="cks">${cs.map((c,i)=>`<button class="ck${c.d?' on':''}" data-ck="${esc(t.id)}" data-i="${i}" aria-pressed="${!!c.d}"><span aria-hidden="true">${c.d?'☑':'☐'}</span>${esc(c.t)}</button>`).join('')}</div>`:''}</div>`}).join('')}</section>`}
-  for(const g of ['Appartements','Parties communes','Bâtiment entier']){h+=`<section class="card"><h3>${g}</h3>`+ZONES.filter(z=>z[2]===g).map(([id,name])=>{const l=T.filter(t=>t.zone===id),dn=l.filter(t=>t.status==='done').length,o=open[id];
-   return `<div class="zone"><button data-z="${id}" aria-expanded="${!!o}"><b>${esc(name)}</b><span class="sub" style="margin:0">${l.length?dn+'/'+l.length+' finies':'rien de prévu'}</span><span aria-hidden="true">${o?'▾':'▸'}</span></button>${l.length?`<div class="bar"><i style="width:${Math.round(dn*100/l.length)}%"></i></div>`:''}
-   ${o?l.sort((a,b)=>(a.status==='done')-(b.status==='done')).map(t=>{const cs=t.checks||[];return `<div class="task"><b>${t.easy&&t.status!=='done'?'⭐ ':''}${esc(t.title)}</b> <span class="pill">${t.status==='done'?'Fini':t.status==='doing'?'En cours':'À faire'}</span>${(t.who||[]).length?`<p class="sub">${esc(t.who.map(mn).filter(Boolean).join(', '))}</p>`:''}${cs.length?`<div class="cks">${cs.map((c,i)=>`<button class="ck${c.d?' on':''}" data-ck="${esc(t.id)}" data-i="${i}" aria-pressed="${!!c.d}"><span aria-hidden="true">${c.d?'☑':'☐'}</span>${esc(c.t)}</button>`).join('')}</div>`:''}</div>`}).join(''):''}</div>`}).join('')+`</section>`}}
- else if(tab==='r'){const L=(D.rides||[]).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))),mn=id=>(D.members||[]).find(m=>m.id===id)?.name||'?';
-  h=`<section class="card"><h2>Covoiturage</h2><p class="sub">Les trajets proposés par les gens du hameau. S’il reste de la place, tu peux monter : le conducteur est prévenu.</p></section>`+(L.length?L.map(r=>{const gp=r.gpass||[],mine=gp.some(x=>x.u===uid),left=(+r.seats||0)-(r.pass||[]).length-gp.length,who=[...(r.pass||[]).map(mn),...gp.map(x=>x.n)];return `<section class="card"><h3>${r.dir==='retour'?'Le hameau → '+esc(r.city):esc(r.city)+' → le hameau'}</h3><p class="sub">${esc(fd(r.date,{weekday:'long',day:'numeric',month:'long'}))}${r.time?' vers '+esc(r.time.replace(':','h')):''}</p><p>🚗 ${esc(mn(r.driver))} · <b>${left>0?left+' place'+(left>1?'s':'')+' libre'+(left>1?'s':''):'complet'}</b>${who.length?' · avec '+esc(who.join(', ')):''}</p>${r.note?`<p class="sub">${esc(r.note)}</p>`:''}<p style="margin-top:8px">${mine?`<button class="btn ghost" data-rd="${esc(r.id)}" data-j="0">Je ne viens plus</button>`:left>0?`<button class="btn" data-rd="${esc(r.id)}" data-j="1">Je monte</button>`:''}</p></section>`}).join(''):'<p class="sub" style="padding:0 4px">Aucun trajet prévu pour l’instant.</p>')}
- else if(tab==='l'){const B=D.book||[],dt=a=>new Date(+a).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
-  h=`<section class="card"><h2>Livre d’or</h2><p class="sub">Laisse un mot à toute la bande du hameau : un souvenir, un merci, une anecdote du chantier…</p><form id="lf" style="margin-top:12px;display:grid;gap:10px"><textarea name="t" rows="4" maxlength="1000" placeholder="Merci pour ce week-end…" aria-label="Ton message"></textarea><label class="sub" style="margin:0">Une photo avec ton mot ? (facultatif)<input type="file" name="f" accept="image/*"></label><button class="btn">Signer le livre d’or</button></form></section>`+
-   (B.length?B.map(x=>`<section class="card bk">${x.text?`<p class="t">${esc(x.text)}</p>`:''}${x.photo?`<img class="bkp" data-p="${esc(x.photo)}" alt="Photo de ${esc(x.name)}" loading="lazy">`:''}<p class="sub" style="margin:10px 0 0">— ${esc(x.name||'')}, le ${esc(dt(x.at))}</p>${x.mine?`<button class="bkd" data-bkdel="${esc(x.id)}">Supprimer mon message</button>`:''}</section>`).join(''):'<section class="card"><p class="sub">Personne n’a encore écrit : à toi l’honneur !</p></section>');
-  setTimeout(()=>signed(B.map(x=>x.photo).filter(Boolean)),0)}
- else{const S=D.shop||[];h=`<section class="card"><h2>Liste de courses</h2><p class="sub">Ajoute ce qui manque : tout le monde le verra.</p><form id="sf" class="row" style="margin-top:10px"><input type="text" name="n" maxlength="80" placeholder="Pain, café, piles…" aria-label="Article à ajouter"><button class="btn">Ajouter</button></form>
-  ${S.length?`<ul class="shop">${S.map(x=>`<li>${esc(x.name)}${x.qty?' · '+esc(x.qty):''}</li>`).join('')}</ul>`:'<p class="sub">La liste est vide.</p>'}</section>`}
- m.innerHTML=h;
- if(tab==='b')$('#gsf').onsubmit=async e=>{e.preventDefault();const F=e.target.elements,a=F.a.value,d=F.d.value;if(!a||!d)return toast('Choisis tes dates');if(d<a)return toast('La date de départ est avant l’arrivée');const bt=e.target.querySelector('button.btn');bt.disabled=true;
-  const {error}=await sb.rpc('guest_stay_set',{p_id:e.target.dataset.id||null,p_from:a,p_to:d,p_note:F.n.value.trim()});if(error){toast(error.message);bt.disabled=false;return}toast('C’est noté, à bientôt !');await load()};
- if(tab==='l')$('#lf').onsubmit=async e=>{e.preventDefault();const F=e.target.elements,t=F.t.value.trim(),f=F.f.files[0];if(!t&&!f)return toast('Écris un petit mot ou ajoute une photo');const bt=e.target.querySelector('button');bt.disabled=true;let path=null;
-  try{if(f){toast('Envoi de la photo…');const b=await shrink(f),ext=b.type==='image/webp'?'webp':b.type==='image/png'?'png':'jpg';path=`guests/${uid}/${new Date().getFullYear()}/${crypto.randomUUID()}.${ext}`;const {error}=await sb.storage.from('tickets').upload(path,b,{contentType:b.type||'image/jpeg'});if(error)throw error}
-   const {error}=await sb.rpc('guest_book_add',{p_text:t,p_photo:path});if(error)throw error;toast('Merci pour ton mot !');await load()}catch(er){toast('Impossible d’envoyer : '+(er.message||er));bt.disabled=false}};
- if(tab==='s')$('#sf').onsubmit=async e=>{e.preventDefault();const v=e.target.elements.n.value.trim();if(!v)return;const {error}=await sb.rpc('guest_shop_add',{p_name:v});if(error)return toast('Impossible d’ajouter : '+error.message);toast('Ajouté à la liste');await load()}}
-
-$('#m').addEventListener('click',async e=>{const z=e.target.closest('[data-z]');if(z){open[z.dataset.z]=!open[z.dataset.z];render();return}
- const rd=e.target.closest('[data-rd]');if(rd){rd.disabled=true;const {error}=await sb.rpc('guest_ride',{p_id:rd.dataset.rd,p_join:rd.dataset.j==='1'});if(error){toast(error.message);rd.disabled=false;return}toast(rd.dataset.j==='1'?'C’est noté, tu montes !':'C’est noté');await load();return}
- const gw=e.target.closest('[data-gwe]');if(gw){const [a,d]=gw.dataset.gwe.split('|'),f=$('#gsf');f.elements.a.value=a;f.elements.d.value=d;return}
- const gn=e.target.closest('[data-gsnew]');if(gn){const f=$('#gsf');f.hidden=false;delete f.dataset.id;f.reset();f.scrollIntoView({behavior:'smooth',block:'center'});return}
- const ge=e.target.closest('[data-gse]');if(ge){const x=(D.mystays||[]).find(s=>s.id===ge.dataset.gse);const f=$('#gsf');if(!x||!f)return;f.hidden=false;f.dataset.id=x.id;f.elements.a.value=x.from;f.elements.d.value=x.dep||addD(x.to||x.from,1);f.elements.n.value=x.note||'';f.querySelector('button.btn').textContent='Enregistrer';f.scrollIntoView({behavior:'smooth',block:'center'});return}
- const gs=e.target.closest('[data-gsd]');if(gs){if(!confirm('Tu ne viens plus ? On te retire du planning.'))return;gs.disabled=true;const {error}=await sb.rpc('guest_stay_del',{p_id:gs.dataset.gsd});if(error){toast(error.message);gs.disabled=false;return}toast('C’est noté');await load();return}
- const bd=e.target.closest('[data-bkdel]');if(bd){if(!confirm('Supprimer ton message du livre d’or ?'))return;bd.disabled=true;const {error}=await sb.rpc('guest_book_del',{p_id:bd.dataset.bkdel});if(error){toast(error.message);bd.disabled=false;return}toast('Message supprimé');await load();return}
- const c=e.target.closest('[data-ck]');if(c){c.disabled=true;const {data,error}=await sb.rpc('guest_check',{p_id:c.dataset.ck,p_i:+c.dataset.i});if(error){toast(error.message);c.disabled=false;return}
-  const t=D.tasks.find(x=>x.id===c.dataset.ck);if(t&&data){t.checks=data.checks;t.status=data.status}render();if(data?.status==='done')toast('Tâche finie, bravo !')}});
-
-async function shrink(file){if(!file.type.startsWith('image/')||file.size<350000)return file;try{const bm=await createImageBitmap(file);const k=Math.min(1,2000/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);const tb=(t,q)=>new Promise(r=>c.toBlob(b=>r(b),t,q));let b=await tb('image/webp',.82);if(!b||b.type!=='image/webp')b=await tb('image/jpeg',.82);return b&&b.size<file.size?b:file}catch(_){return file}}
-$('#fab').onclick=()=>$('#file').click();
-$('#file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const txt=(prompt('Un petit mot avec ta photo ? (facultatif)')||'').trim();let n=0;
- for(const f of fs){toast('Envoi de la photo '+(++n)+'/'+fs.length+'…');const b=await shrink(f),ext=b.type==='image/webp'?'webp':b.type==='image/png'?'png':'jpg',path=`guests/${uid}/${new Date().getFullYear()}/${crypto.randomUUID()}.${ext}`;
-  const {error}=await sb.storage.from('tickets').upload(path,b,{contentType:b.type||'image/jpeg'});if(error){toast('Envoi impossible : '+error.message);return}
-  const r=await sb.rpc('guest_photo',{p_path:path,p_text:txt});if(r.error){toast(r.error.message);return}}
- toast(fs.length>1?'Photos ajoutées, merci !':'Photo ajoutée, merci !');await load()};
-$('#out').onclick=async()=>{if(!confirm('Quitter ? Il te faudra un nouveau code pour revenir.'))return;await sb.auth.signOut();location.reload()};
-
-async function load(){const {data,error}=await sb.rpc('guest_data');if(error||!data){return false}D=data;$('#ti').textContent='La Scep · '+data.me;render();return true}
-async function start(){const {data:{session}}=await sb.auth.getSession();if(!session)return joinView();uid=session.user.id;
- const {data:mem}=await sb.rpc('is_member');if(mem){location.replace('/la-scep/');return}
- $('#out').hidden=false;if(!await load()){await sb.auth.signOut();joinView('Ton accès invité a été retiré ou n’existe plus. Demande un nouveau code.')}}
-start();
-
-document.addEventListener('input',e=>{const c=e.target.closest?.('.cmp');if(c&&e.target.type==='range')c.style.setProperty('--p',e.target.value+'%')});
-</script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
