@@ -282,3 +282,121 @@ return E};
 window.SCEP_OC=(()=>{const OC=[['castanha','la châtaigne'],['ostal','la maison'],['pèira','la pierre'],['aiga','l’eau'],['fuòc','le feu'],['pan','le pain'],['solelh','le soleil'],['luna','la lune'],['nuèch','la nuit'],['nèu','la neige'],['vent','le vent'],['amic','l’ami'],['trabalh','le travail'],['bòsc','le bois, la forêt'],['lausa','la lauze'],['faissa','la terrasse cultivée'],['clèda','la clède, le séchoir à châtaignes'],['cabra','la chèvre'],['ase','l’âne'],['gat','le chat'],['bèl','beau'],['pichon','petit'],['ivèrn','l’hiver'],['estiu','l’été'],['prima','le printemps'],['fenèstra','la fenêtre'],['pòrta','la porte'],['teulada','la toiture'],['mercé','merci'],['adieu','bonjour, salut (oui, en occitan on dit adieu pour saluer)'],['bonjorn','bonjour'],['bona nuèch','bonne nuit'],['bon apetís','bon appétit']];
 const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
 return d=>OC[hash('oc'+d)%OC.length]})();
+/* calculateur, plans, BD, chiffres, horoscope, journal : repris de la version classique */
+window.SCEP_PLUS=G=>{const {D,esc,nm,mem,today,addD,presentOn,tProgH,me}=G;
+return {...(()=>{const OX={};
+const lc=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const f1=n=>(Math.round(n*10)/10).toLocaleString('fr-FR');
+const f2=n=>(Math.round(n*100)/100).toLocaleString('fr-FR');
+const num=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)?x:0};
+const LV={g:'Vue générale',0:'Rez-de-ch.',1:'1er étage',2:'2e étage',3:'3e étage',t:'Terrain'};
+const RC=['#E4EFE8','#CFE3D6','#F4D9C6','#D8D3EE','#F6E7B4','#E8F1F6','#FFF6E6','#F2F0EA','#F7D7DE','#DDEBD3'];
+const area=r=>r.w*r.h/10000;
+function bounds(docs){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const d of docs){if(!d)continue;for(const r of d.rooms||[]){x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+r.w);y1=Math.max(y1,r.y+r.h)}for(const it of d.items||[]){x0=Math.min(x0,it.x-50);y0=Math.min(y0,it.y-50);x1=Math.max(x1,it.x+50);y1=Math.max(y1,it.y+50)}if(d.bg){x0=Math.min(x0,d.bg.x);y0=Math.min(y0,d.bg.y);x1=Math.max(x1,d.bg.x+d.bg.w);y1=Math.max(y1,d.bg.y+d.bg.h)}}
+ if(x0>x1){x0=0;y0=0;x1=1000;y1=700}const p=Math.max(x1-x0,y1-y0)*.06+30;return [x0-p,y0-p,x1-x0+2*p,y1-y0+2*p]}
+function roomTasks(zone,r){const n=lc(r.n);return (D.ch_tasks||[]).filter(t=>t.status!=='done'&&t.zone===zone&&(t.room===r.id||(n.length>2&&lc(t.title).includes(n))))}
+function planSvg(doc,o={}){const vb=o.vb||bounds([doc]),[,,W,Hh]=vb,fs=Math.max(W,Hh)/34,sw=Math.max(W,Hh)/180;let s='';
+ if(doc.bg&&o.bg!==false&&(o.edit||doc.bg.show))s+=`<image data-bgp="${esc(doc.bg.path)}" x="${doc.bg.x}" y="${doc.bg.y}" width="${doc.bg.w}" height="${doc.bg.h}" opacity="${doc.bg.op??.4}" preserveAspectRatio="none"/>`;
+ (doc.rooms||[]).forEach((r,i)=>{const sel=o.sel&&o.sel.t==='r'&&o.sel.i===i,a=area(r),cx=r.x+r.w/2,cy=r.y+r.h/2,small=Math.min(r.w,r.h)<fs*4;
+  s+=`<g data-ri="${i}" style="cursor:pointer"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${r.c||RC[i%RC.length]}" stroke="${sel?'#6B3D22':'#2b302d'}" stroke-width="${sel?sw*1.6:sw}"/>`;
+  s+=`<text x="${cx}" y="${cy-(small?0:fs*.15)}" font-size="${small?fs*.75:fs}" text-anchor="middle" font-weight="700" fill="#1F2A24">${esc(r.n||'Pièce')}</text>`;
+  if(!small&&!r.link)s+=`<text x="${cx}" y="${cy+fs*1.05}" font-size="${fs*.82}" text-anchor="middle" fill="#456">${f1(a)} m²</text>`;
+  if(r.link)s+=`<text x="${cx}" y="${cy+fs*1.05}" font-size="${fs*.75}" text-anchor="middle" fill="#6B3D22">ouvrir ›</text>`;
+  if(o.counts&&!r.link){const n=roomTasks(doc.zone,r).length;if(n)s+=`<circle cx="${r.x+r.w-fs*.9}" cy="${r.y+fs*.9}" r="${fs*.62}" fill="#A9452B"/><text x="${r.x+r.w-fs*.9}" y="${r.y+fs*1.17}" font-size="${fs*.75}" fill="#fff" text-anchor="middle" font-weight="800">${n}</text>`}
+  s+='</g>';
+  if(sel&&o.edit){const hr=fs*.55;s+=`<g fill="#fff" stroke="#6B3D22" stroke-width="${sw}"><circle data-h="br" cx="${r.x+r.w}" cy="${r.y+r.h}" r="${hr}"/></g><text x="${cx}" y="${r.y-fs*.35}" font-size="${fs*.8}" text-anchor="middle" fill="#6B3D22" font-weight="700">${f2(r.w/100)} m</text><text x="${r.x+r.w+fs*.4}" y="${cy}" font-size="${fs*.8}" fill="#6B3D22" font-weight="700">${f2(r.h/100)} m</text>`}});
+ (doc.items||[]).forEach((it,i)=>{const sel=o.sel&&o.sel.t==='i'&&o.sel.i===i,w=it.w||90,rot=it.r||0;
+  if(it.t==='pt')s+=`<text data-ii="${i}" x="${it.x}" y="${it.y+fs*.35}" font-size="${fs*1.1}" text-anchor="middle" style="cursor:pointer">${esc(it.k||'⚡')}</text>`;
+  else if(it.t==='door')s+=`<g data-ii="${i}" transform="rotate(${rot} ${it.x} ${it.y})"><line x1="${it.x-w/2}" y1="${it.y}" x2="${it.x+w/2}" y2="${it.y}" stroke="#fff" stroke-width="${sw*2.2}"/><path d="M${it.x-w/2} ${it.y} L${it.x-w/2} ${it.y-w} A${w} ${w} 0 0 1 ${it.x+w/2} ${it.y}" fill="none" stroke="#2b302d" stroke-width="${sw*.6}"/><rect x="${it.x-w/2}" y="${it.y-w}" width="${w}" height="${w}" fill="transparent"/></g>`;
+  else if(it.t==='win')s+=`<g data-ii="${i}" transform="rotate(${rot} ${it.x} ${it.y})"><rect x="${it.x-w/2}" y="${it.y-sw*1.4}" width="${w}" height="${sw*2.8}" fill="#9fd0ea" stroke="#2b302d" stroke-width="${sw*.4}"/><rect x="${it.x-w/2}" y="${it.y-30}" width="${w}" height="60" fill="transparent"/></g>`;
+  if(sel)s+=`<circle cx="${it.x}" cy="${it.y}" r="${fs*1.2}" fill="none" stroke="#6B3D22" stroke-width="${sw}" stroke-dasharray="${sw*2} ${sw}"/>`});
+ if(o.cal)o.cal.forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${fs*.45}" fill="#A9452B"/>`);
+ return `<svg viewBox="${vb.join(' ')}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`}
+const OUV={
+ cloison:{n:'Cloison placo',ic:'🧱',f:[['L','Longueur de la cloison (m)',4],['H','Hauteur (m)',2.5],['P','Nombre de portes',1],['F','Faces (1 ou 2)',2],['I','Isolant phonique ? (1 = oui, 0 = non)',1]],fiche:'cloison',
+  c:(v,m)=>{const S=Math.max(0,v.L*v.H-v.P*1.84),SF=S*v.F,k=1+m;return [['Plaques BA13 1,20 × 2,50 m',Math.ceil(SF*k/3),'',9],['Rails R48 (3 m)',Math.ceil(v.L*2*k/3),'',4.5],['Montants M48 (longueur ≥ hauteur)',Math.ceil((v.L/0.6+1+v.P*2)*k),'',5],['Vis TTPC 25',Math.ceil(SF*20*k/1000),'boîte(s) de 1000',14],['Bande à joint',Math.ceil(SF*1.4/150),'rouleau(x) de 150 m',6],['Enduit à joint',Math.ceil(SF*0.35/25),'sac(s) de 25 kg',22],...(v.I?[['Laine 45 mm',Math.ceil(S*k/6),'rouleau(x) d’environ 6 m²',28]]:[])]}},
+ doublage:{n:'Doublage isolé (mur)',ic:'🌫️',f:[['L','Longueur du mur (m)',4],['H','Hauteur (m)',2.5],['O','Ouvertures à déduire (m²)',1.5],['R','m² par rouleau de laine',4.3]],fiche:'isolation',
+  c:(v,m)=>{const S=Math.max(0,v.L*v.H-v.O),k=1+m;return [['Laine de verre',Math.ceil(S*k/v.R),'rouleau(x) de '+f1(v.R)+' m²',32],['Frein-vapeur hygrovariable',Math.ceil(S*1.15/60),'rouleau(x) de 60 m²',120],['Adhésif frein-vapeur',Math.ceil((v.L*2+v.H*2)/25),'rouleau(x) de 25 m',16],['Fourrures F530 (3 m)',Math.ceil((v.L/0.6+1)*Math.ceil(v.H/3)*k),'',3.5],['Suspentes',Math.ceil(S*2.5),'',0.4],['Plaques BA13 1,20 × 2,50 m',Math.ceil(S*k/3),'',9],['Vis TTPC 25',Math.ceil(S*20/1000),'boîte(s) de 1000',14],['Bande + enduit',Math.ceil(S*0.35/25),'sac(s) de 25 kg + 1 rouleau',28]]}},
+ plafond:{n:'Plafond placo',ic:'⬜',f:[['S','Surface du plafond (m²)',12],['I','Isolant ? (1 = oui, 0 = non)',1]],
+  c:(v,m)=>{const k=1+m;return [['Plaques BA13 1,20 × 2,50 m',Math.ceil(v.S*k/3),'',9],['Fourrures F530 (3 m)',Math.ceil(v.S/1.5*k),'',3.5],['Suspentes',Math.ceil(v.S*2.5),'',0.4],['Vis TTPC 25',Math.ceil(v.S*22/1000),'boîte(s) de 1000',14],['Bande + enduit',Math.ceil(v.S*0.35/25),'sac(s) de 25 kg + 1 rouleau',28],...(v.I?[['Laine de verre',Math.ceil(v.S*k/4.3),'rouleau(x) de 4,3 m²',32],['Frein-vapeur hygrovariable',Math.ceil(v.S*1.15/60),'rouleau(x) de 60 m²',120]]:[])]}},
+ osb:{n:'Plancher OSB',ic:'🪵',f:[['S','Surface (m²)',12],['E','Épaisseur (mm)',18]],fiche:'osb',
+  c:(v,m)=>[['Panneaux OSB3 '+v.E+' mm rainurés (2,50 × 0,675 m)',Math.ceil(v.S*(1+m)/1.69),'',v.E>18?24:19],['Vis bois 4,5 × 50',Math.ceil(v.S*15/500),'boîte(s) de 500',22],['Colle PU pour les rainures',Math.ceil(v.S/8),'cartouche(s)',9]]},
+ parquet:{n:'Parquet flottant',ic:'🟫',f:[['S','Surface (m²)',12],['C','m² par colis',2],['P','Périmètre de la pièce (m)',14]],
+  c:(v,m)=>[['Parquet',Math.ceil(v.S*(1+m)/v.C),'colis de '+f1(v.C)+' m²',v.C*28],['Sous-couche',Math.ceil(v.S*1.05/15),'rouleau(x) de 15 m²',35],['Plinthes (2,40 m)',Math.ceil(v.P*(1+m)/2.4),'',8]]},
+ carrelage:{n:'Carrelage',ic:'🔲',f:[['S','Surface (m²)',6],['M','m² par boîte',1.44],['J','Largeur du joint (mm)',3],['E','Double encollage ? (1 = oui, 0 = non)',1]],
+  c:(v,m)=>[['Carrelage',Math.ceil(v.S*(1+m)/v.M),'boîte(s) de '+f2(v.M)+' m²',v.M*25],['Colle à carrelage',Math.ceil(v.S*(v.E?6:4)/25),'sac(s) de 25 kg',18],['Joint',Math.ceil(v.S*0.15*v.J/5),'sac(s) de 5 kg',14],['Croisillons',Math.ceil(v.S/10),'sachet(s)',4]]},
+ peinture:{n:'Peinture',ic:'🖌️',f:[['P','Périmètre de la pièce (m)',14],['H','Hauteur (m)',2.5],['O','Ouvertures à déduire (m²)',3],['Pl','Surface du plafond (m², 0 si non)',12],['C','Nombre de couches',2]],
+  c:(v,m)=>{const S=Math.max(0,v.P*v.H-v.O)+v.Pl;return [['Sous-couche',Math.ceil(S*(1+m)/10/10),'pot(s) de 10 L',55],['Peinture',Math.ceil(S*v.C*(1+m)/10/10),'pot(s) de 10 L',75],['Rouleaux + bâche + adhésif',1,'kit',25]]}},
+ chaux:{n:'Enduit à la chaux',ic:'🏺',f:[['S','Surface (m²)',10],['E','Épaisseur (cm)',1.5]],fiche:'chaux',
+  c:(v,m)=>{const kg=v.S*v.E*15*(1+m);return [['Enduit chaux prêt à l’emploi',Math.ceil(kg/25),'sac(s) de 25 kg ('+Math.round(kg)+' kg)',19],['Gobetis d’accroche',Math.ceil(v.S/8),'sac(s) de 25 kg',16]]}},
+ chape:{n:'Chape',ic:'⬛',f:[['S','Surface (m²)',12],['E','Épaisseur (cm)',5]],
+  c:(v,m)=>{const V=v.S*v.E/100*(1+m);return [['Mortier de chape',Math.ceil(V*2000/35),'sac(s) de 35 kg ('+f2(V)+' m³)',7],['Bande périphérique',Math.ceil(v.S/10),'rouleau(x) de 25 m',8],['Film polyane',Math.ceil(v.S*1.15/25),'rouleau(x) de 25 m²',18]]}}};
+const LVL={1:['Facile','#6B3D22'],2:['Moyen','#B08900'],3:['Délicat','#A9452B']};
+function stats(p){const t=today(),from=p==='mois'?t.slice(0,8)+'01':p==='annee'?t.slice(0,4)+'-01-01':'0000';const inP=d=>d&&d>=from&&d<=t;const ms=x=>x?new Date(x).toISOString().slice(0,10):'';
+ const T=D.ch_tasks||[],done=T.filter(x=>x.status==='done'),doneP=p==='tout'?done:done.filter(x=>inP(ms(x.doneAt)||x.end||'')),prog=T.length?Math.round(T.reduce((s,x)=>s+tProgH(x),0)/T.length*100):0;
+ const we=(D.ch_we||[]).filter(w=>(w.end||w.start)<=t&&inP(w.start)),logs=(D.ch_log||[]).filter(l=>inP(l.date)),photos=logs.reduce((s,l)=>s+(l.photos||[]).length,0);
+ const vol=new Set([...(D.volunteers||[]).filter(v=>p==='tout'||(D.vh_gstays||[]).some(g=>lc(g.name).split(' ')[0]===lc(v.name).split(' ')[0]&&inP(g.from))).map(v=>lc(v.name)),...(D.vh_gstays||[]).filter(g=>inP(g.from)).map(g=>lc(g.name))]).size;
+ const trav=(D.expenses||[]).filter(e=>e.page==='travaux'&&inP(e.date)).reduce((s,e)=>s+(+e.amount||0),0);
+ const nights=(D.vh_stays||[]).filter(s=>inP(s.from)).reduce((s,x)=>s+Math.max(1,Math.round((new Date((x.to||x.from)+'T12:00')-new Date(x.from+'T12:00'))/864e5)),0);
+ const dec=(D.vh_dec||[]).filter(d=>inP(ms(d.at)||d.date||'')).length;
+ const months=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=d.toISOString().slice(0,7);months.push([d.toLocaleDateString('fr-FR',{month:'short'}),done.filter(x=>(ms(x.doneAt)||'').startsWith(k)).length+(D.ch_log||[]).filter(l=>(l.date||'').startsWith(k)).length])}
+ return {prog,done:doneP.length,we:we.length,logs:logs.length,photos,vol,trav,nights,dec,months}}
+function visits(v){const f=lc(v.name).split(' ')[0];const G=(D.vh_gstays||[]).filter(g=>lc(g.name).split(' ')[0]===f);return {n:G.length+(v.extra||0),last:G.map(g=>g.from).sort().pop()||v.last||'',next:G.map(g=>g.from).filter(d=>d>=today()).sort()[0]||''}}
+const l=document.createElement('link');
+const monday=d=>{const x=new Date(d+'T12:00'),k=(x.getDay()+6)%7;return addD(d,-k)};
+const ms2=t=>!t?0:typeof t==='number'?t:(Date.parse(t)||0);
+const dayName=d=>{const s=new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long'});return s.charAt(0).toUpperCase()+s.slice(1)};
+const fstn=id=>(nm(id)||'').split(/[ &]/)[0];
+const cut=(t,n)=>{t=String(t||'').trim();return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,'')+'…':t};
+function bdWeek(w0){const w1=addD(w0,6),inW=d=>d&&d>=w0&&d<=w1,t0=Date.parse(w0+'T00:00'),t1=Date.parse(w1+'T23:59');
+ const logs=(D.ch_log||[]).filter(l=>inW(l.date)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||ms2(a.createdAt)-ms2(b.createdAt));
+ const done=(D.ch_tasks||[]).filter(t=>t.status==='done'&&ms2(t.doneAt)>=t0&&ms2(t.doneAt)<=t1);
+ const exps=(D.expenses||[]).filter(e=>e.kind!=='transfer'&&inW(e.date)&&e.amount>=10000).sort((a,b)=>b.amount-a.amount);
+ const iss=(D.vh_issues||[]).filter(x=>ms2(x.at)>=t0&&ms2(x.at)<=t1);
+ const meals=(D.vh_meals||[]).filter(m=>inW(m.date||m.id)&&(m.cook||[]).length);
+ const book=(D.vh_book||[]).filter(b=>ms2(b.at)>=t0&&ms2(b.at)<=t1+864e5);
+ const ppl=new Set();for(const l of logs)(l.who||[l.by]).forEach(x=>x&&ppl.add(x));try{for(let d=w0;d<=w1;d=addD(d,1))presentOn(d).forEach(x=>ppl.add(x))}catch(_){}
+ const P=[];for(const l of logs)for(const p of (l.photos||[])){const pa=p?.p||p;if(pa&&typeof pa==='string')P.push({p:pa,l})}
+ // choisir jusqu'à 6 photos : d'abord le week-end, des journées et des auteurs différents
+ const we=d=>{const k=new Date(d+'T12:00').getDay();return k===0||k===6},FV=new Set((D.photofav||[]).map(x=>x.p||x.id));P.sort((a,b)=>(FV.has(b.p)-FV.has(a.p))||(we(b.l.date)-we(a.l.date)));const pick=[],seen=new Set();for(const x of P){const k=x.l.id;if(seen.has(k))continue;seen.add(k);pick.push(x);if(pick.length>=6)break}for(const x of P){if(pick.length>=6)break;if(!pick.includes(x))pick.push(x)}pick.sort((a,b)=>(a.l.date||'').localeCompare(b.l.date||''));
+ const T=[];if(done[0])T.push(cut(done[0].title,32));if(iss[0])T.push(cut(iss[0].title,28));if(ppl.size>=3)T.push(`${ppl.size} au hameau`);if(meals[0]&&T.length<3)T.push(`les fourneaux de ${fstn(meals[0].cook[0])}`);if(exps[0]&&T.length<3)T.push(cut(exps[0].title,24).toLowerCase());
+ return {w0,w1,logs,done,exps,iss,meals,book,ppl:[...ppl].filter(x=>typeof mem!=='function'||mem(x)),pick,title:T.slice(0,3).join(' · ')||'Une semaine tranquille',empty:!logs.length&&!done.length&&!exps.length&&!iss.length&&!meals.length&&!P.length}}
+function bdNum(w0){const ds=[...(D.ch_log||[]).map(l=>l.date),...(D.expenses||[]).map(e=>e.date)].filter(Boolean).sort();const f=ds[0]?monday(ds[0]):w0;return Math.max(1,Math.round((Date.parse(w0)-Date.parse(f))/(7*864e5))+1)}
+OX.bdLatest=()=>{const t=today(),wd=new Date(t+'T12:00').getDay(),h=new Date().getHours();return (wd===0&&h>=18)?monday(t):addD(monday(t),-7)};
+const PEINES=['3 jours de corvée de vaisselle','Le pain et les croissants pour tout le hameau un week-end','Porter tous les sacs de ciment du prochain week-end chantier','Corvée de toilettes sèches pendant un week-end','5 jours de corvées','L’apéro et le repas du samedi soir pour tout le monde','Privé de la meilleure chambre pendant un mois','10 jours d’exclusion du hameau'];
+return {OUV:OUV,planSvg:planSvg,bounds:bounds,area:area,roomTasks:roomTasks,bdWeek:bdWeek,bdNum:bdNum,bdLatest:OX.bdLatest,stats:stats,PEINES:PEINES,cut:cut,dayName:dayName,LV:LV,LVL:LVL,visits:visits,num:num,f1:f1}})(),...(()=>{const VB={};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hr=()=>new Date().getHours();
+const ms=t=>!t?0:typeof t==='number'?t:(Date.parse(t)||0);
+const first=id=>(nm(id)||'').split(/[ &]/)[0];
+function cook(now){const m=(D.vh_meals||[]).find(x=>(x.date||x.id)===now);const c=(m?.cook||[]).filter(Boolean);if(c.length)return `Ce soir, ${c.length>1?'ce sont':'c’est'} ${esc(c.map(first).join(' et '))} aux fourneaux 🍲`;if(hr()<19)return 'Personne ne cuisine encore ce soir. <button class="lnk" data-go="venir|repas" style="margin:0;padding:0">Je m’en charge</button>';return ''}
+const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const mondayOf=d=>{const x=new Date(d+'T12:00'),k=(x.getDay()+6)%7;return addD(d,-k)};
+VB.diary=w0=>{const w1=addD(w0,6),inW=d=>d&&d>=w0&&d<=w1,t0=Date.parse(w0+'T00:00'),t1=Date.parse(w1+'T23:59'),r=hash('j'+w0),pick=(a,i=0)=>a[(r>>>(i*3))%a.length];
+ const ppl=new Set();try{for(let d=w0;d<=w1;d=addD(d,1))presentOn(d).forEach(x=>ppl.add(x))}catch(_){}for(const l of (D.ch_log||[]))if(l.date>=w0&&l.date<=w1)(l.who||[l.by]).forEach(x=>x&&(typeof mem!=='function'||mem(x))&&ppl.add(x));const P=[...ppl];
+ const done=(D.ch_tasks||[]).filter(t=>t.status==='done'&&ms(t.doneAt)>=t0&&ms(t.doneAt)<=t1);
+ const logs=(D.ch_log||[]).filter(l=>inW(l.date)),ph=logs.reduce((a,l)=>a+(l.photos||[]).length,0);
+ const meals=(D.vh_meals||[]).filter(m=>inW(m.date||m.id)&&(m.cook||[]).length);
+ const iss=(D.vh_issues||[]).filter(x=>ms(x.at)>=t0&&ms(x.at)<=t1);
+ const mo=new Date(w0+'T12:00').getMonth(),SE=mo<2||mo===11?['J’ai eu froid aux lauzes, mais j’ai tenu bon.','La cheminée me manque quand personne ne vient.','Le givre a dessiné sur mes fenêtres.']:mo<5?['Les bourgeons reviennent sur mes faïsses.','J’ai senti le printemps monter par la vallée.','Les oiseaux nichent à nouveau sous mon toit.']:mo<8?['J’ai gardé la fraîcheur dans mes murs épais.','Les lézards ont pris le soleil sur mes pierres.','Il a fait chaud, je suis resté à l’ombre des châtaigniers.']:['Les châtaignes tombent autour de moi.','Le vent d’automne a fait chanter mes volets.','J’ai senti la première fumée de cheminée.'];
+ const L=[];
+ if(P.length>=2)L.push(pick([`Cette semaine, ${P.length} personnes ont dormi sous mes toits : ${P.map(first).join(', ')}.`,`J’ai eu de la visite : ${P.map(first).join(', ')}. Ça faisait du bruit, j’ai aimé.`],1));else if(P.length===1)L.push(`Une seule visite cette semaine : ${first(P[0])}. On a passé du temps tous les deux.`);else L.push(pick(['Personne n’est venu cette semaine. J’ai écouté le vent.','Une semaine calme : je me suis reposé.'],1));
+ if(done.length)L.push(done.length===1?`On m’a posé une pierre de plus : ${done[0].title.toLowerCase()}.`:`On m’a posé ${done.length} pierres, dont ${done[0].title.toLowerCase()}. Je me sens plus solide.`);
+ else if(logs.length)L.push(`On a travaillé sur moi ${logs.length>1?logs.length+' fois':'une fois'}, ça avance doucement.`);
+ if(meals.length)L.push(`Ça sentait bon dans ma cuisine : ${first(meals[0].cook[0])} était aux fourneaux.`);
+ else if(ph>=3)L.push(`On m’a pris en photo ${ph} fois. J’espère que j’étais bien coiffé.`);
+ if(iss.length&&L.length<3)L.push(`J’ai eu un petit bobo : ${iss[0].title.toLowerCase()}.`);
+ while(L.length<3)L.push(pick(SE,L.length+2));
+ return L.slice(0,3)};
+const ASTRO={'Bélier':'Mars','Taureau':'Vénus','Gémeaux':'Mercure','Cancer':'la Lune','Lion':'le Soleil','Vierge':'Mercure','Balance':'Vénus','Scorpion':'Pluton','Sagittaire':'Jupiter','Capricorne':'Saturne','Verseau':'Uranus','Poissons':'Neptune'};
+VB.horo=(sign,w0)=>{const nm2=sign.replace(/^\S+\s/,''),pl2=ASTRO[nm2]||'Mars',r=hash(sign+w0),P=(a,i)=>a[(r>>>(i*4))%a.length];
+ const zone=P(['la dalle','les enduits','la charpente','le placo','la plomberie','le jardin','les faïsses','la toiture','le doublage','l’électricité'],0);
+ const T=(D.ch_tasks||[]).filter(t=>t.status!=='done'&&(t.who||[]).includes(me));const tk=T.length?T[r%T.length].title:null;
+ const a=P([`${pl2} entre dans ${zone}`,`${pl2} s’aligne avec ${zone}`,`${pl2} fait un détour par ${zone}`,`${pl2} se pose sur ${zone}`],1);
+ const b=tk?P([`ta patience fera des merveilles sur « ${tk} »`,`c’est la semaine pour avancer « ${tk} »`,`« ${tk} » t’appelle, ne fais pas semblant de ne pas entendre`,`les astres sont formels : « ${tk} » sera fini avant la pluie (peut-être)`],2):P(['une tâche facile t’attend, choisis-la avant les autres','tu vas retrouver un outil que tout le monde cherchait','quelqu’un aura besoin de toi pour porter quelque chose de lourd','ta bonne humeur montera le moral de toute l’équipe'],2);
+ const c=P(['la taloche','le niveau à bulle','la visseuse','le seau de 10 litres','le mètre ruban','la brouette','le cutter','la pince multiprise','l’escabeau','le crayon de charpentier'],3);
+ const d=P(['Évite les échelles mardi.','Bois un café avant de mesurer.','Ne prête pas ta visseuse jeudi.','Méfie-toi des chevilles de 6.','Mange une châtaigne pour la chance.','Mesure deux fois, coupe une fois.','Range ton outil, il ne reviendra pas tout seul.'],4);
+ return `${a} : ${b}. Outil porte-bonheur : ${c}. ${d}`};
+VB.pct=()=>{const T=(D.ch_tasks||[]).filter(t=>!/^x-/.test(t.zone||''));if(!T.length)return 0;return Math.round(T.reduce((a,t)=>a+(typeof tProgH==='function'?tProgH(t):t.status==='done'?1:0),0)*100/T.length)};
+VB.capOpen=c=>c.until==='fin'?VB.pct()>=100:(c.until||'9')<=today();
+return {ASTRO:ASTRO,horo:VB.horo,diary:VB.diary,pct:VB.pct,capOpen:VB.capOpen,mondayOf:mondayOf}})()}};
