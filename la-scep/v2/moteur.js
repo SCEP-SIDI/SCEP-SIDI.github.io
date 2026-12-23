@@ -278,3 +278,7 @@ function makeDb(){const L=[],cache={},loading={};
  return {reload,enAttente:()=>Q.length,doc:p=>{const [c,i]=p.split('/');return ref(c,i)},collection:c=>({doc:i=>ref(c,i||crypto.randomUUID()),onSnapshot(cb,err){L.push({c,id:null,cb});if(cache[c])cb(snapCol(c));else load(c).catch(e=>err&&err(e));return()=>{}}})}}
 E.db=makeDb();for(const k of ['c','k','v'])E[k].set({db:E.db});
 return E};
+/* le mot occitan du jour : même liste et même tirage que la version classique */
+window.SCEP_OC=(()=>{const OC=[['castanha','la châtaigne'],['ostal','la maison'],['pèira','la pierre'],['aiga','l’eau'],['fuòc','le feu'],['pan','le pain'],['solelh','le soleil'],['luna','la lune'],['nuèch','la nuit'],['nèu','la neige'],['vent','le vent'],['amic','l’ami'],['trabalh','le travail'],['bòsc','le bois, la forêt'],['lausa','la lauze'],['faissa','la terrasse cultivée'],['clèda','la clède, le séchoir à châtaignes'],['cabra','la chèvre'],['ase','l’âne'],['gat','le chat'],['bèl','beau'],['pichon','petit'],['ivèrn','l’hiver'],['estiu','l’été'],['prima','le printemps'],['fenèstra','la fenêtre'],['pòrta','la porte'],['teulada','la toiture'],['mercé','merci'],['adieu','bonjour, salut (oui, en occitan on dit adieu pour saluer)'],['bonjorn','bonjour'],['bona nuèch','bonne nuit'],['bon apetís','bon appétit']];
+const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
+return d=>OC[hash('oc'+d)%OC.length]})();
