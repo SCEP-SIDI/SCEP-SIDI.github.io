@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="fr">
-<head><script src="/scep-demo.js"></script><script src="/scep-ptr.js" defer></script>
+<head><script src="/scep-demo.js"></script><script>/* choix de version : chacun ouvre la sienne ; int=1 = affichée dans la nouvelle version */
+(function(){try{var q=location.search,t=self===top;if(/[?&]int=1/.test(q)&&!t){window.SCEP_INT=1;document.documentElement.classList.add('int');return}if(t&&!/[?&]v=1/.test(q)&&localStorage.getItem('scep-ver')==='2')location.replace('/la-scep/v2/'+location.hash)}catch(_){}})();</script><script src="/scep-ptr.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>La Scep</title>
@@ -108,6 +109,7 @@ body.has-seg .stage{top:calc(var(--topH) + var(--subH) + 42px + env(safe-area-in
 .fab{transition:transform .22s ease,opacity .22s,width .28s cubic-bezier(.2,.8,.2,1),padding .28s;transform-origin:85% 85%}.fab .fl{max-width:0;overflow:hidden;white-space:nowrap;font-weight:700;font-size:15.5px;line-height:1;font-family:inherit;transition:max-width .28s cubic-bezier(.2,.8,.2,1),margin .28s}.fab.ext{width:auto!important;padding:0 20px 0 16px}.fab.ext .fl{max-width:200px;margin-left:8px}body.fabsm .fab{transform:scale(.7);opacity:.82}.fab{position:fixed;right:16px;bottom:calc(var(--botH) + 16px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:30px;border:0;background:var(--acc);color:var(--acc-ink);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(46,106,78,.38);z-index:21}
 .side{display:none}
 body.modal .fab{display:none}
+html.int,html.int.ltop{--topH:0px;--botH:0px}html.int .top,html.int .bot,html.int .side,html.int #boot,html.int #pend{display:none!important}html.int .fab{bottom:calc(20px + env(safe-area-inset-bottom))}html.int .stage,html.int .subs,html.int .seg2{left:0!important}
 .nbs{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--warn,#C2472A);color:#fff;font:700 11px/1 'DM Sans',system-ui,sans-serif;font-style:normal;vertical-align:1px}
 @property --topH{syntax:'<length>';inherits:true;initial-value:60px}
 html{transition:--topH .34s cubic-bezier(.2,.8,.2,1)}html.ltop{--topH:104px}
@@ -590,6 +592,7 @@ function guide(i){i=i||0;let g=$('#guide');if(!g){g=document.createElement('div'
 // ---------- menu Plus
 $('#bWho').onclick=()=>{const s=sheet(`<div class="mph">${avh(me,'pfa')}<div><b>${esc(nm(me)||'Moi')}</b><span class="sub">${esc(((cfg?.lots||[]).find(l=>l.id===mems().find(x=>x.id===me)?.lot)||{}).name||'')}</span><span class="mpa"><button type="button" class="lnk" data-myprof>Voir mon profil</button><label class="lnk" style="cursor:pointer">📷 ${AVU[me]?'Changer la photo':'Mettre ma photo'}<input type="file" accept="image/*" data-avup hidden></label></span></div></div><div class="menu mg">
  <p class="mgl">Moi</p><div class="mgg">
+${window.SCEP_INT?'':`<button data-m="v2">Essayer la nouvelle version<small>mêmes données, tu peux revenir quand tu veux</small></button>`}
  <button data-m="color">Ma couleur et mon avatar<small>${pname(me)}pour te reconnaître partout</small></button>
  <button data-m="nmode">Rythme des notifications<small>${(D.notifprefs||[]).find(x=>x.id===me)?.mode==='digest'?'un résumé le soir, sauf quand on te tague':'tout de suite'}</small></button>
  <button data-m="notif">Notifications<small>${window.HameauNews?.pushOk?.()&&Notification.permission==='granted'?'activées':'à activer'}</small></button>
@@ -632,6 +635,7 @@ $('#bWho').onclick=()=>{const s=sheet(`<div class="mph">${avh(me,'pfa')}<div><b>
   if(m==='astro'){const SG=['♈ Bélier','♉ Taureau','♊ Gémeaux','♋ Cancer','♌ Lion','♍ Vierge','♎ Balance','♏ Scorpion','♐ Sagittaire','♑ Capricorne','♒ Verseau','♓ Poissons'],cur=(D.astro||[]).find(x=>x.id===me)?.sign;const s2=sheet(`<h2>Ton signe astro</h2><p class="sub">Pour l’horoscope du chantier, chaque lundi sur l’accueil. Rien de sérieux, promis.</p><div class="avg" style="grid-template-columns:repeat(3,1fr)">${SG.map(g=>`<button data-sg="${esc(g)}" style="font-size:14px;padding:10px 4px${g===cur?';outline:2px solid var(--acc)':''}">${esc(g)}</button>`).join('')}</div>`);s2.onclick=async ev=>{const b=ev.target.closest('[data-sg]');if(!b)return;const d={sign:b.dataset.sg};D.astro=[...(D.astro||[]).filter(x=>x.id!==me),{id:me,...d}];try{await sb.from('kv').upsert({coll:'astro',id:me,data:d,updated_at:new Date().toISOString()})}catch(_){}closeAll();toast('C’est noté : '+d.sign);renderHome()};return}
   if(m==='bug'){const s2=sheet(`<h2>Signaler un souci</h2><p class="sub">Ce qui ne marche pas, ce qui est bizarre ou pas clair. Ça part dans la boîte à idées, rubrique Appli.</p><form id="bugf" class="oxf" style="display:grid;gap:10px"><label style="display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute)">Que s’est-il passé ?<textarea name="t" rows="4" required style="font:16px inherit;font-family:inherit;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink)" placeholder="Quand j’ajoute une dépense, le montant s’efface…"></textarea></label><label style="display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute)">Capture d’écran (facultatif)<input type="file" name="f" accept="image/*"></label><p class="sub" style="margin:0">Pour faire une capture : appuie en même temps sur les boutons volume bas et marche/arrêt (Android) ou côté et volume haut (iPhone), puis choisis-la ici.</p><button class="btn">Envoyer</button></form>`);
    s2.querySelector('#bugf').onsubmit=async ev=>{ev.preventDefault();const F=ev.target,t=F.t.value.trim();if(!t)return;const bt=F.querySelector('.btn');bt.disabled=true;let path='';try{if(F.f.files?.[0]&&window.SCEP_OUT?.upload)path=await SCEP_OUT.upload(F.f.files[0],'bugs')}catch(_){}const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),d={title:t.split('\n')[0].slice(0,100),text:t+(location.hash?`\n\n(page : ${location.hash.slice(1)})`:''),cat:'appli',status:'new',by:me,at:Date.now(),bug:true,photo:path||null};D.ideas=[...(D.ideas||[]),{id,...d}];try{await sb.from('kv').upsert({coll:'ideas',id,data:d,updated_at:new Date().toISOString()});window.HameauNews?.log({group:'Idées',text:`${nm(me)} a signalé un souci dans l’appli : « ${d.title} »`,url:'/la-scep/#decider/idees'})}catch(x){bt.disabled=false;return toast('Envoi impossible : '+(x.message||x))}closeAll();toast('Merci ! C’est dans la boîte à idées 🐞')};return}
+  if(m==='v2'){try{const {error}=await sb.from('kv').upsert({coll:'uiver',id:me,data:{v:2,at:Date.now()},updated_at:new Date().toISOString()});if(error)throw error;localStorage.setItem('scep-ver','2');location.href='/la-scep/v2/'}catch(x){toast('Impossible de changer pour l’instant : '+(x.message||x))}return}
   if(m==='night'){let off=false;try{off=localStorage.getItem('scep-night')==='0';localStorage.setItem('scep-night',off?'1':'0')}catch(_){}window.SCEP_VIBE?.night();closeAll();toast(off?'L’appli passera en sombre le soir':'L’appli suit maintenant ton téléphone');return}
   if(m==='demo'){closeAll();if(window.SCEP_DEMO_TOUR)return window.SCEP_DEMO_TOUR(0);window.open('/la-scep/?demo=1','_blank','noopener');return}
   if(m==='notif'){closeAll();const sh=sheet('<h2>Notifications</h2><p class="sub" id="nMsg">Autorise les notifications quand le téléphone te le demande.</p>');await window.HameauNews.enablePush(sh.querySelector('#nMsg'));return}
@@ -686,7 +690,7 @@ async function load(){const {data,error}=await sb.from('kv').select('coll,id,dat
  const o={};for(const c of COLLS)o[c]=[];for(const r of data||[])o[r.coll].push({id:r.id,...r.data});D={...D,...o};try{localStorage.setItem('scep-D-'+me,JSON.stringify(D))}catch(_){}updBadges();pushTC();avSign();if(route.sec==='accueil'||route.sec==='outils'||target()?.[2]==='scep')renderHome();showAnnonce()}
 // ---------- message affiché une seule fois à chacun
 let annOn=false;
-function showAnnonce(){if(annOn||!me||!mem(me))return;const a=(D.annonce||[]).filter(x=>x.active!==false&&!(D.annseen||[]).some(y=>y.id===x.id+'|'+me)).sort((x,y)=>(x.at||0)-(y.at||0))[0];if(!a)return;annOn=true;
+function showAnnonce(){if(window.SCEP_INT||annOn||!me||!mem(me))return;const a=(D.annonce||[]).filter(x=>x.active!==false&&!(D.annseen||[]).some(y=>y.id===x.id+'|'+me)).sort((x,y)=>(x.at||0)-(y.at||0))[0];if(!a)return;annOn=true;
  const o=document.createElement('div');o.className='ann';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Message');
  o.innerHTML=`<div class="annc">${a.icon?`<p class="anni" aria-hidden="true">${esc(a.icon)}</p>`:''}<p class="annt">${esc(a.t).replace(/\n/g,'<br>')}</p><button class="btn" type="button">${esc(a.btn||'Fermer')}</button></div>`;
  document.body.appendChild(o);const done=async()=>{o.classList.add('out');setTimeout(()=>o.remove(),400);annOn=false;const id=a.id+'|'+me,d={ann:a.id,by:me,at:Date.now()};D.annseen=[...(D.annseen||[]),{id,...d}];try{await sb.from('kv').upsert({coll:'annseen',id,data:d,updated_at:new Date().toISOString()})}catch(_){}setTimeout(showAnnonce,600)};
@@ -942,8 +946,9 @@ async function start(){let {data:{session}}=await sb.auth.getSession();
  sb.from('admins').select('email').eq('email',email).maybeSingle().then(({data})=>{isAdmin=!!data}).catch(()=>{});
  apply();
  let fresh=false;try{if(!localStorage.getItem('scep-guide-'+me)){const {data:sn}=await sb.from('kv').select('id').eq('coll','seen').eq('id',session.user.id).maybeSingle();fresh=!sn;if(!fresh)localStorage.setItem('scep-guide-'+me,'1')}}catch(_){}
- if(fresh)guide();
- window.HameauNews?.init({sb,app:'scep',getMe:()=>me,mount:'#hnMount',onCount:n=>{const b=$('#bBadge');b.hidden=!n;b.textContent=n>9?'9+':n},onLink:(u,r)=>openUrl(u,r)});
+ if(fresh&&!window.SCEP_INT)guide();
+ if(!window.SCEP_INT&&self===top)sb.from('kv').select('data').eq('coll','uiver').eq('id',me).maybeSingle().then(({data})=>{if(data?.data?.v===2&&!/[?&]v=1/.test(location.search)){try{localStorage.setItem('scep-ver','2')}catch(_){}location.replace('/la-scep/v2/'+location.hash)}}).catch(()=>{});
+ window.HameauNews?.init({sb,app:'scep',silent:!!window.SCEP_INT,getMe:()=>me,mount:'#hnMount',onCount:n=>{const b=$('#bBadge');b.hidden=!n;b.textContent=n>9?'9+':n},onLink:(u,r)=>openUrl(u,r)});
  $('#bBell').onclick=()=>window.HameauNews?.check(true);
  frame('comptes');setTimeout(()=>{frame('chantier');frame('vie')},1500);
  setTimeout(loadMoney,1200);load().then(()=>{setTimeout(digest,4000);setTimeout(morning,6000);setTimeout(nudges,9000)});loadMeteo();

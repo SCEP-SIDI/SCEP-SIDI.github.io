@@ -34,8 +34,8 @@ async function check(force){if(!o||open)return;
  const me=o.getMe?.()||'';let items=(rows||[]).map(r=>({...r.data,id:r.id,at:r.data.at||r.updated_at})).filter(a=>a.text&&(!a.to||!a.to.length||a.to.includes(me)));
  const fresh=items.filter(a=>(!last||a.at>last)&&a.by!==me);unseen=fresh.length;bell();
  if(force){show(fresh,last,false,items.slice(0,60));return}
- if(!last){await seen();if(items.length)show(items.slice(0,15),null,false);return}
- if(fresh.length)show(fresh,last,false)}
+ if(!last){await seen();if(items.length&&!o.silent)show(items.slice(0,15),null,false);return}
+ if(fresh.length&&!o.silent)show(fresh,last,false)}
 async function show(items,last,all,hist){open=true;let DIS={};try{DIS=JSON.parse(localStorage.getItem('hn-dis')||'{}')}catch(_){}items=items.filter(a=>!a.id||!DIS[a.id]);
  const td=new Date();const dk=a=>{const d=new Date(a.at),k=d.toDateString(),y=new Date(td-864e5).toDateString();return k===td.toDateString()?'Aujourd’hui':k===y?'Hier':d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase())};
  const G=[];items.forEach(a=>{const k=dk(a);let g=G.find(x=>x[0]===k);if(!g)G.push(g=[k,[]]);g[1].push(a)});
